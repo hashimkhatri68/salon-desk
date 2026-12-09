@@ -184,7 +184,7 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
     const fgSoft = goldHero ? 'rgba(15,39,71,0.8)' : 'rgba(255,255,255,0.85)';
     return (
       <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: bg, overflow: 'hidden' }, style]}>
-        <View style={{ position: 'absolute', right: -30, top: -30, width: 120, height: 120, borderRadius: 60, borderWidth: 14, borderColor: goldHero ? 'rgba(255,255,255,0.25)' : tint(colors.gold, 0.35) }} />
+        <View style={{ position: 'absolute', right: -45, top: -45, width: 110, height: 110, borderRadius: 55, borderWidth: 12, borderColor: goldHero ? 'rgba(255,255,255,0.25)' : tint(colors.gold, 0.35) }} />
         <Row gap={8}>
           {icon && (
             <View style={{ backgroundColor: goldHero ? colors.primary : colors.gold, borderRadius: 10, padding: 6 }}>
@@ -193,7 +193,7 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
           )}
           <Text style={{ flex: 1, color: goldHero ? colors.primary : colors.gold, fontSize: font.small, fontWeight: '700' }} numberOfLines={1}>{label}</Text>
         </Row>
-        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 30, fontWeight: '800', color: fg, marginTop: space(2) }}>{value}</Text>
+        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 26, fontWeight: '800', color: fg, marginTop: space(2) }}>{value}</Text>
         {sub ? <Text style={{ marginTop: 2, color: fgSoft, fontSize: font.small }} numberOfLines={1}>{sub}</Text> : null}
       </View>
     );
