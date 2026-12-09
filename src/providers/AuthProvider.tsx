@@ -80,9 +80,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { needsConfirmation: !data.session };
     },
     async signInStaff(shopCode, username, pin) {
+      const { data: shop, error: lookupErr } = await supabase.rpc('shop_for_code', { p_code: shopCode });
+      if (lookupErr) throw new Error(friendlyError(lookupErr.message));
+      const loginKey = (shop as { login_key?: string } | null)?.login_key;
+      if (!loginKey) throw new Error('Shop code not found. Ask the owner for the code in Settings.');
       const { error } = await supabase.auth.signInWithPassword({
-        email: staffEmail(shopCode, username),
-        password: staffPassword(shopCode, pin),
+        email: staffEmail(loginKey, username),
+        password: staffPassword(loginKey, pin),
       });
       if (error) throw new Error(/Invalid login/i.test(error.message) ? 'Shop code, username or PIN is wrong' : friendlyError(error.message));
     },

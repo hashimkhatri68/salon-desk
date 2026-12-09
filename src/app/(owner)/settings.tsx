@@ -13,6 +13,7 @@ export default function Settings() {
   const [name, setName] = useState(business.name);
   const [currency, setCurrency] = useState(business.currency);
   const [timezone, setTimezone] = useState(business.timezone);
+  const [shopCode, setShopCode] = useState(business.shop_code);
   const [threshold, setThreshold] = useState(String(business.variance_alert_threshold ?? 0));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -36,14 +37,14 @@ export default function Settings() {
   };
 
   useEffect(() => {
-    setName(business.name); setCurrency(business.currency); setTimezone(business.timezone);
+    setName(business.name); setShopCode(business.shop_code); setCurrency(business.currency); setTimezone(business.timezone);
     setThreshold(String(business.variance_alert_threshold ?? 0));
   }, [business]);
 
   const save = async () => {
     setBusy(true); setError(null); setMsg(null);
     try {
-      await updateBusiness({ name, currency: currency.toUpperCase(), timezone, threshold: parseAmount(threshold) ?? 0 });
+      await updateBusiness({ name, currency: currency.toUpperCase(), timezone, threshold: parseAmount(threshold) ?? 0, shopCode });
       await refreshProfile();
       setMsg('Saved');
     } catch (e) {
@@ -65,7 +66,9 @@ export default function Settings() {
 
       <SectionHeader title="Shop" />
       <Card>
-        <Muted style={{ marginBottom: space(3) }}>Shop code for staff sign in: <Muted style={{ fontWeight: '800', color: colors.ink }}>{business.shop_code}</Muted></Muted>
+        <Field label="Shop code (staff type this to sign in)" value={shopCode}
+          onChangeText={(t) => setShopCode(t.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 12))}
+          autoCapitalize="characters" autoCorrect={false} hint="3 to 12 letters or numbers, e.g. HAIR1. Staff keep their username and PIN." />
         <Field label="Shop name" value={name} onChangeText={setName} />
         <Field label="Currency (3 letters)" value={currency} onChangeText={(t) => setCurrency(t.toUpperCase().slice(0, 3))} autoCapitalize="characters" />
         <Field label="Time zone" value={timezone} onChangeText={setTimezone} autoCapitalize="none" hint="e.g. Asia/Karachi, Europe/London" />

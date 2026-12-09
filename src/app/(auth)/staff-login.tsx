@@ -28,11 +28,11 @@ export default function StaffLogin() {
   }, []);
 
   useEffect(() => {
-    const code = shopCode.trim().toUpperCase();
-    if (code.length < 4) { setShopName(null); return; }
+    const code = shopCode.replace(/\s/g, '').toUpperCase();
+    if (code.length < 3) { setShopName(null); return; }
     const t = setTimeout(async () => {
-      const { data } = await supabase.rpc('shop_name_for_code', { p_code: code });
-      setShopName((data as string | null) ?? '');
+      const { data } = await supabase.rpc('shop_for_code', { p_code: code });
+      setShopName((data as { name?: string } | null)?.name ?? '');
     }, 400);
     return () => clearTimeout(t);
   }, [shopCode]);

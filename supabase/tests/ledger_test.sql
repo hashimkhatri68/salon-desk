@@ -153,3 +153,23 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 select pg_temp.assert((select count(*) from sale_ledger) = 4, 'ben sees his 3 + late entry');
 reset role;
 \echo REPORT TESTS PASSED
+
+-- Shop code can be changed; login_key stays put; lookup works.
+do $$
+declare b businesses; j json;
+begin
+  select * into b from businesses order by created_at limit 1;
+  perform set_config('request.jwt.claim.sub', (select user_id::text from employees where business_id = b.id and role = 'owner' limit 1), true);
+  perform update_business(b.name, b.currency, b.timezone, 0, ' hair 1 ');
+  j := shop_for_code('Hair1');
+  assert j->>'login_key' = b.login_key, 'login_key must survive code change';
+  assert (select shop_code from businesses where id = b.id) = 'HAIR1';
+  begin
+    perform update_business(b.name, b.currency, b.timezone, 0, 'ab');
+    raise exception 'short code accepted';
+  exception when others then
+    assert sqlerrm like 'Shop code:%', sqlerrm;
+  end;
+  raise notice 'SHOP CODE TESTS PASSED';
+end $$;
+\echo SHOP CODE TESTS PASSED

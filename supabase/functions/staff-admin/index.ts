@@ -13,7 +13,7 @@ const cors = {
 
 export const staffEmail = (shopCode: string, username: string) =>
   `${username.toLowerCase()}.${shopCode.toLowerCase()}@staff.salon-app.local`;
-// Supabase needs >= 6 chars; the shop code pads short PINs. Sign-in attempts are rate limited by Supabase Auth.
+// Keyed by the shop's fixed login_key (not the changeable shop code). Supabase needs >= 6 chars; the key pads short PINs. Sign-in attempts are rate limited by Supabase Auth.
 export const staffPassword = (shopCode: string, pin: string) => `${shopCode.toUpperCase()}-${pin}`;
 
 type Body =
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
     if (meErr || !me?.id) return json(401, { error: 'Sign in again' });
     if (me.role !== 'owner') return json(403, { error: 'Only the owner can manage staff' });
 
-    const { data: biz } = await admin.from('businesses').select('shop_code').eq('id', me.business_id).single();
+    const { data: biz } = await admin.from('businesses').select('login_key').eq('id', me.business_id).single();
     if (!biz) return json(404, { error: 'Shop not found' });
 
     const body = (await req.json()) as Body;
@@ -67,8 +67,8 @@ Deno.serve(async (req) => {
       if (!['barber', 'cashier'].includes(body.role)) return json(400, { error: 'Role must be barber or cashier' });
 
       const { data: created, error } = await admin.auth.admin.createUser({
-        email: staffEmail(biz.shop_code, username),
-        password: staffPassword(biz.shop_code, body.pin),
+        email: staffEmail(biz.login_key, username),
+        password: staffPassword(biz.login_key, body.pin),
         email_confirm: true,
         user_metadata: { name: body.name.trim(), staff: true },
       });
@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
     if (body.action === 'reset_pin') {
       if (!pinOk(body.pin)) return json(400, { error: 'PIN must be 4 to 6 digits' });
       const { error } = await admin.auth.admin.updateUserById(emp.user_id, {
-        password: staffPassword(biz.shop_code, body.pin),
+        password: staffPassword(biz.login_key, body.pin),
       });
       if (error) return json(400, { error: error.message });
       await admin.from('audit_log').insert({

@@ -112,9 +112,10 @@ export async function upsertService(s: { id?: string | null; name: string; price
   }));
 }
 
-export async function updateBusiness(b: { name: string; currency: string; timezone: string; threshold: number }) {
+export async function updateBusiness(b: { name: string; currency: string; timezone: string; threshold: number; shopCode?: string }) {
   return unwrap(supabase.rpc('update_business', {
     p_name: b.name, p_currency: b.currency, p_timezone: b.timezone, p_variance_alert_threshold: b.threshold,
+    p_shop_code: b.shopCode ?? null,
   }));
 }
 
