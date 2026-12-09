@@ -99,7 +99,7 @@ export function Button({
 }) {
   const v = {
     primary: { bg: colors.primary, fg: '#fff', border: colors.primary },
-    success: { bg: colors.accent, fg: '#fff', border: colors.accent },
+    success: { bg: colors.gold, fg: colors.primary, border: colors.gold },
     secondary: { bg: colors.card, fg: colors.primary, border: colors.line },
     ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
     danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
@@ -164,7 +164,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
     <View style={styles.segment}>
       {options.map((o) => (
         <Pressable key={o.key} onPress={() => onChange(o.key)} style={[styles.segmentItem, value === o.key && styles.segmentOn]}>
-          <Text style={{ fontWeight: '700', fontSize: font.small, color: value === o.key ? '#fff' : colors.inkSoft }}>{o.label}</Text>
+          <Text style={{ fontWeight: '700', fontSize: font.small, color: value === o.key ? colors.primary : colors.inkSoft }}>{o.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -176,32 +176,34 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
   /** Solid coloured tile for the headline number. */
   hero?: boolean; color?: string; style?: StyleProp<ViewStyle>;
 }) {
-  const toneColor = { primary: colors.primary, accent: colors.accent, warn: colors.warn, ink: colors.indigo }[tone];
-  const c = color ?? (icon && metricColor[icon as string]) ?? toneColor;
+  const goldHero = tone === 'accent';
+  const c = color ?? (icon && metricColor[icon as string]) ?? colors.primary;
   if (hero) {
+    const bg = goldHero ? colors.gold : colors.primary;
+    const fg = goldHero ? colors.primary : '#fff';
+    const fgSoft = goldHero ? 'rgba(15,39,71,0.8)' : 'rgba(255,255,255,0.85)';
     return (
-      <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: c, overflow: 'hidden' }, style]}>
-        <View style={{ position: 'absolute', right: -30, top: -30, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.12)' }} />
-        <View style={{ position: 'absolute', right: 40, bottom: -50, width: 90, height: 90, borderRadius: 45, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+      <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: bg, overflow: 'hidden' }, style]}>
+        <View style={{ position: 'absolute', right: -30, top: -30, width: 120, height: 120, borderRadius: 60, borderWidth: 14, borderColor: goldHero ? 'rgba(255,255,255,0.25)' : tint(colors.gold, 0.35) }} />
         <Row gap={8}>
           {icon && (
-            <View style={{ backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 10, padding: 6 }}>
-              <Ionicons name={icon} size={16} color="#fff" />
+            <View style={{ backgroundColor: goldHero ? colors.primary : colors.gold, borderRadius: 10, padding: 6 }}>
+              <Ionicons name={icon} size={16} color={goldHero ? colors.gold : colors.primary} />
             </View>
           )}
-          <Text style={{ flex: 1, color: 'rgba(255,255,255,0.9)', fontSize: font.small, fontWeight: '600' }} numberOfLines={1}>{label}</Text>
+          <Text style={{ flex: 1, color: goldHero ? colors.primary : colors.gold, fontSize: font.small, fontWeight: '700' }} numberOfLines={1}>{label}</Text>
         </Row>
-        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 30, fontWeight: '800', color: '#fff', marginTop: space(2) }}>{value}</Text>
-        {sub ? <Text style={{ marginTop: 2, color: 'rgba(255,255,255,0.85)', fontSize: font.small }} numberOfLines={1}>{sub}</Text> : null}
+        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 30, fontWeight: '800', color: fg, marginTop: space(2) }}>{value}</Text>
+        {sub ? <Text style={{ marginTop: 2, color: fgSoft, fontSize: font.small }} numberOfLines={1}>{sub}</Text> : null}
       </View>
     );
   }
   return (
-    <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: tint(c, 0.09), borderWidth: 1, borderColor: tint(c, 0.18), shadowOpacity: 0, elevation: 0 }, style]}>
+    <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, borderWidth: 1, borderColor: tint(colors.gold, 0.35) }, style]}>
       <Row gap={8}>
         {icon && (
           <View style={{ backgroundColor: c, borderRadius: 10, padding: 6 }}>
-            <Ionicons name={icon} size={16} color="#fff" />
+            <Ionicons name={icon} size={16} color={colors.gold} />
           </View>
         )}
         <Muted style={{ flex: 1 }} numberOfLines={1}>{label}</Muted>
@@ -252,7 +254,7 @@ export function SectionHeader({ title, action }: { title: string; action?: React
   return (
     <Row style={{ justifyContent: 'space-between', marginTop: space(5), marginBottom: space(2) }}>
       <Row gap={8} style={{ flex: 1 }}>
-        <View style={{ width: 5, height: 20, borderRadius: 3, backgroundColor: colors.primary }} />
+        <View style={{ width: 5, height: 20, borderRadius: 3, backgroundColor: colors.gold }} />
         <H2 style={{ flex: 1 }}>{title}</H2>
       </Row>
       {action}
@@ -267,7 +269,7 @@ export function ListRow({ title, subtitle, right, onPress, icon, iconColor }: {
     <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.listRow, pressed && { backgroundColor: colors.bg }]}>
       {icon && (
         <View style={{ backgroundColor: iconColor ?? colors.primary, width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginRight: space(3) }}>
-          <Ionicons name={icon} size={19} color="#fff" />
+          <Ionicons name={icon} size={19} color={colors.gold} />
         </View>
       )}
       <View style={{ flex: 1 }}>
@@ -314,12 +316,12 @@ const styles = StyleSheet.create({
   },
   error: { color: colors.danger, marginTop: 4, fontSize: font.small },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  segment: { flexDirection: 'row', backgroundColor: colors.primarySoft, borderRadius: radius.md, padding: 3 },
+  segment: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.md, padding: 3, borderWidth: 1, borderColor: colors.line },
   segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: radius.sm },
-  segmentOn: { backgroundColor: colors.primary, ...shadow },
+  segmentOn: { backgroundColor: colors.gold, ...shadow },
   listRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: space(3), paddingHorizontal: space(1), minHeight: 56 },
   band: {
-    position: 'absolute', top: -400, left: 0, right: 0, height: 560, backgroundColor: tint(colors.primary, 0.1),
+    position: 'absolute', top: -400, left: 0, right: 0, height: 560, backgroundColor: colors.goldSoft,
     borderBottomLeftRadius: 40, borderBottomRightRadius: 40,
   },
   sheetBackdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' },

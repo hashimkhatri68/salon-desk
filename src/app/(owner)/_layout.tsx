@@ -4,7 +4,7 @@ import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import React from 'react';
 import { useAuth } from '@/providers/AuthProvider';
-import { colors, tabColor } from '@/theme';
+import { colors } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} size={size} color={color as string} />;
@@ -16,17 +16,17 @@ export default function OwnerTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.muted,
+        tabBarActiveTintColor: colors.gold,
+        tabBarInactiveTintColor: '#AFC0D8',
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-        tabBarStyle: { minHeight: 60 },
+        tabBarStyle: { minHeight: 60, backgroundColor: colors.primary, borderTopColor: colors.gold, borderTopWidth: 2 },
       }}
     >
-      <Tabs.Screen name="dashboard" options={{ tabBarActiveTintColor: tabColor.dashboard, title: 'Dashboard', tabBarIcon: icon('grid-outline') }} />
-      <Tabs.Screen name="transactions" options={{ tabBarActiveTintColor: tabColor.transactions, title: 'Transactions', tabBarIcon: icon('receipt-outline') }} />
-      <Tabs.Screen name="employees" options={{ tabBarActiveTintColor: tabColor.employees, title: 'Employees', tabBarIcon: icon('people-outline') }} />
-      <Tabs.Screen name="reports" options={{ tabBarActiveTintColor: tabColor.reports, title: 'Reports', tabBarIcon: icon('bar-chart-outline') }} />
-      <Tabs.Screen name="settings" options={{ tabBarActiveTintColor: tabColor.settings, title: 'Settings', tabBarIcon: icon('settings-outline') }} />
+      <Tabs.Screen name="dashboard" options={{ title: 'Dashboard', tabBarIcon: icon('grid-outline') }} />
+      <Tabs.Screen name="transactions" options={{ title: 'Transactions', tabBarIcon: icon('receipt-outline') }} />
+      <Tabs.Screen name="employees" options={{ title: 'Employees', tabBarIcon: icon('people-outline') }} />
+      <Tabs.Screen name="reports" options={{ title: 'Reports', tabBarIcon: icon('bar-chart-outline') }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: icon('settings-outline') }} />
     </Tabs>
   );
 }

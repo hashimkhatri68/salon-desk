@@ -58,10 +58,10 @@ export default function Settings() {
     <Screen>
       <H1 style={{ marginBottom: space(4) }}>Settings</H1>
       <Card style={{ paddingVertical: 0 }}>
-        <ListRow icon="cut-outline" iconColor={colors.rose} title="Services & prices" subtitle="Add services and set selling prices" onPress={() => router.push('/services')} />
-        <ListRow icon="notifications-outline" iconColor={colors.orange} title="Alerts" subtitle="Refunds, cancellations, closings, cash differences" onPress={() => router.push('/alerts')} />
-        <ListRow icon="shield-checkmark-outline" iconColor={colors.cyan} title="Audit trail" subtitle="Every change, who made it and when" onPress={() => router.push('/audit')} />
-        <ListRow icon="add-circle-outline" iconColor={colors.accent} title="Record a sale" onPress={() => router.push('/new-sale')} />
+        <ListRow icon="cut-outline" title="Services & prices" subtitle="Add services and set selling prices" onPress={() => router.push('/services')} />
+        <ListRow icon="notifications-outline" title="Alerts" subtitle="Refunds, cancellations, closings, cash differences" onPress={() => router.push('/alerts')} />
+        <ListRow icon="shield-checkmark-outline" title="Audit trail" subtitle="Every change, who made it and when" onPress={() => router.push('/audit')} />
+        <ListRow icon="add-circle-outline" title="Record a sale" onPress={() => router.push('/new-sale')} />
       </Card>
 
       <SectionHeader title="Shop" />

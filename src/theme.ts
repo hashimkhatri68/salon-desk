@@ -1,14 +1,17 @@
 import { Platform } from 'react-native';
 
 export const colors = {
-  bg: '#F6F4FE',
+  bg: '#FAF8F3',
   card: '#FFFFFF',
   ink: '#0F172A',
   inkSoft: '#475569',
   muted: '#94A3B8',
-  line: '#E6E1F5',
-  primary: '#6D28D9',      // violet
-  primarySoft: '#EDE9FE',
+  line: '#E8E3D6',
+  primary: '#0F2747',      // navy
+  primarySoft: '#E3E8F0',
+  gold: '#C9A227',
+  goldSoft: '#F6EED5',
+  goldDeep: '#8C6D0F',     // gold dark enough for text on white
   pink: '#DB2777',
   orange: '#EA580C',
   blue: '#2563EB',
@@ -42,27 +45,9 @@ export const methodColor: Record<string, string> = {
 };
 
 /** Each metric keeps one colour everywhere it appears (keyed by its icon). */
-export const metricColor: Record<string, string> = {
-  'trending-up': colors.primary,
-  'wallet-outline': colors.accent,
-  'cash-outline': methodColor.cash,
-  'card-outline': methodColor.card,
-  'phone-portrait-outline': colors.cyan,
-  'people-outline': colors.pink,
-  'receipt-outline': colors.indigo,
-  'analytics-outline': colors.blue,
-  'cut-outline': colors.rose,
-  'time-outline': colors.warn,
-  'pricetag-outline': colors.indigo,
-  'pricetags-outline': colors.orange,
-  'return-down-back-outline': colors.danger,
-};
+/** Metric tiles share the brand look: navy badge with a gold icon. */
+export const metricColor: Record<string, string> = {};
 
-/** Tab colours: each section of the app has its own colour. */
-export const tabColor: Record<string, string> = {
-  dashboard: colors.primary, transactions: colors.indigo, employees: colors.pink, reports: colors.orange, settings: colors.cyan,
-  home: colors.primary, sell: colors.accent, sales: colors.indigo, closing: colors.orange, profile: colors.pink,
-};
 
 /** Hex colour with alpha (0-1). */
 export const tint = (hex: string, a: number) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
