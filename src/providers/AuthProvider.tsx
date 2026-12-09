@@ -1,0 +1,118 @@
+import type { Session } from '@supabase/supabase-js';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { staffEmail, staffPassword } from '@/lib/staffAuth';
+import { friendlyError, supabase } from '@/lib/supabase';
+import type { Business, Employee } from '@/lib/types';
+
+interface AuthState {
+  loading: boolean;
+  session: Session | null;
+  employee: Employee | null;
+  business: Business | null;
+  /** signed in but not yet linked to a shop (owner mid-onboarding) */
+  needsShop: boolean;
+  signInOwner(email: string, password: string): Promise<void>;
+  signUpOwner(email: string, password: string): Promise<{ needsConfirmation: boolean }>;
+  signInStaff(shopCode: string, username: string, pin: string): Promise<void>;
+  createShop(input: { shopName: string; ownerName: string; currency: string; timezone: string }): Promise<void>;
+  refreshProfile(): Promise<void>;
+  signOut(): Promise<void>;
+}
+
+const Ctx = createContext<AuthState | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [employee, setEmployee] = useState<Employee | null>(null);
+  const [business, setBusiness] = useState<Business | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [profileLoaded, setProfileLoaded] = useState(false);
+
+  const loadProfile = useCallback(async (s: Session | null) => {
+    if (!s) {
+      setEmployee(null);
+      setBusiness(null);
+      setProfileLoaded(true);
+      return;
+    }
+    const { data: emp } = await supabase
+      .from('employees').select('*').eq('user_id', s.user.id).eq('active', true).maybeSingle();
+    let biz: Business | null = null;
+    if (emp) {
+      const { data } = await supabase.from('businesses').select('*').eq('id', emp.business_id).single();
+      biz = (data as Business) ?? null;
+    }
+    // set together so screens never see an employee without their shop
+    setEmployee(emp && biz ? (emp as Employee) : null);
+    setBusiness(emp && biz ? biz : null);
+    setProfileLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(async ({ data }) => {
+      setSession(data.session);
+      await loadProfile(data.session);
+      setLoading(false);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        setProfileLoaded(false);
+        loadProfile(s);
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [loadProfile]);
+
+  const value = useMemo<AuthState>(() => ({
+    loading: loading || (!!session && !profileLoaded),
+    session,
+    employee,
+    business,
+    needsShop: !!session && profileLoaded && !employee,
+    async signInOwner(email, password) {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) throw new Error(friendlyError(error.message));
+    },
+    async signUpOwner(email, password) {
+      const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+      if (error) throw new Error(friendlyError(error.message));
+      return { needsConfirmation: !data.session };
+    },
+    async signInStaff(shopCode, username, pin) {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: staffEmail(shopCode, username),
+        password: staffPassword(shopCode, pin),
+      });
+      if (error) throw new Error(/Invalid login/i.test(error.message) ? 'Shop code, username or PIN is wrong' : friendlyError(error.message));
+    },
+    async createShop({ shopName, ownerName, currency, timezone }) {
+      const { error } = await supabase.rpc('create_business', {
+        p_name: shopName, p_owner_name: ownerName, p_currency: currency, p_timezone: timezone,
+      });
+      if (error) throw new Error(friendlyError(error.message));
+      await loadProfile(session);
+    },
+    async refreshProfile() {
+      await loadProfile(session);
+    },
+    async signOut() {
+      await supabase.auth.signOut();
+    },
+  }), [loading, session, employee, business, profileLoaded, loadProfile]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useAuth() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useAuth outside AuthProvider');
+  return v;
+}
+
+/** For screens that are only reachable once signed in to a shop. */
+export function useShop() {
+  const { employee, business } = useAuth();
+  if (!employee || !business) throw new Error('No shop loaded');
+  return { me: employee, business };
+}

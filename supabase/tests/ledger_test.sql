@@ -1,0 +1,155 @@
+-- Ledger / RLS / idempotency tests. Any failed assert aborts with an error.
+\set ON_ERROR_STOP on
+set client_min_messages = warning;
+
+create or replace function pg_temp.as_user(u text) returns void language sql as $$
+  select set_config('request.jwt.claim.sub', u, false)
+$$;
+create or replace function pg_temp.assert(ok boolean, msg text) returns void language plpgsql as $$
+begin if not coalesce(ok, false) then raise exception 'ASSERT FAILED: %', msg; end if; end $$;
+create or replace function pg_temp.expect_error(stmt text, fragment text) returns void language plpgsql as $$
+begin
+  execute stmt;
+  raise exception 'ASSERT FAILED: expected error containing "%" from: %', fragment, stmt;
+exception when others then
+  if sqlerrm like 'ASSERT FAILED%' then raise; end if;
+  if position(lower(fragment) in lower(sqlerrm)) = 0 then
+    raise exception 'ASSERT FAILED: expected "%" got "%"', fragment, sqlerrm;
+  end if;
+end $$;
+grant execute on all functions in schema pg_temp to authenticated;
+
+-- Owner creates a shop -------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+select public.create_business('Test Cuts', 'Olivia Owner', 'gbp', 'Europe/London') as biz \gset
+select pg_temp.assert((select count(*) from services) = 8, 'default services seeded');
+select pg_temp.assert((select currency from businesses) = 'GBP', 'currency upper-cased');
+select public.upsert_service(id, name, 20, true, null) from services where name = 'Regular Haircut';
+select public.upsert_service(id, name, 10, true, null) from services where name = 'Beard Trim';
+select pg_temp.expect_error($$select public.create_business('Again','x')$$, 'already belongs');
+reset role;
+
+-- Staff accounts (what the edge function does) -------------------------
+select public.link_staff_account(:'biz', '00000000-0000-0000-0000-00000000000b', 'Ben Barber', 'ben', 'barber', null) as ben \gset
+select public.link_staff_account(:'biz', '00000000-0000-0000-0000-00000000000d', 'Dan Barber', 'dan', 'barber', null) as dan \gset
+select public.link_staff_account(:'biz', '00000000-0000-0000-0000-00000000000c', 'Cara Cashier', 'cara', 'cashier', null) as cara \gset
+select id as haircut from services where name = 'Regular Haircut' \gset
+select id as beard from services where name = 'Beard Trim' \gset
+
+-- Barber records a 2-service bill, paid cash ---------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select public.record_sale(jsonb_build_object(
+  'id', '11111111-1111-1111-1111-111111111111', 'discount', 5,
+  'items', jsonb_build_array(
+     jsonb_build_object('service_id', :'haircut', 'unit_price', 1),   -- barber cannot override list price
+     jsonb_build_object('service_id', :'beard')),
+  'payments', jsonb_build_array(jsonb_build_object('id','21111111-1111-1111-1111-111111111111','method','cash','amount',25))
+)) as r1 \gset
+-- Same sale sent again (retry / second device / offline resync) --------
+select public.record_sale(jsonb_build_object('id', '11111111-1111-1111-1111-111111111111',
+  'items', jsonb_build_array(jsonb_build_object('service_id', :'haircut')))) as r2 \gset
+select pg_temp.assert((:'r2'::jsonb->>'duplicate')::boolean, 'duplicate detected');
+select pg_temp.assert((select count(*) from sales) = 1, 'no duplicate sale row');
+select pg_temp.assert((select gross from sale_ledger) = 30, 'gross uses list price');
+select pg_temp.assert((select net from sale_ledger) = 25, 'net = gross - discount');
+select pg_temp.assert((select status from sale_ledger) = 'paid', 'status paid');
+-- barbers cannot record for someone else, overpay, or adjust
+select pg_temp.expect_error(format($$select public.record_sale('{"id":"%s","employee_id":"%s","items":[{"service_id":"%s"}]}')$$,
+  gen_random_uuid(), :'dan', :'haircut'), 'own services');
+select pg_temp.expect_error(format($$select public.record_adjustment('{"id":"%s","sale_id":"11111111-1111-1111-1111-111111111111","type":"cancel","reason":"test"}')$$,
+  gen_random_uuid()), 'not allowed');
+-- append-only: direct writes are refused
+select pg_temp.expect_error($$update sales set discount = 0$$, 'permission denied');
+select pg_temp.expect_error($$delete from payments$$, 'permission denied');
+reset role;
+select pg_temp.expect_error($$update sales set discount = 0$$, 'append-only');
+select pg_temp.expect_error($$delete from sale_items$$, 'append-only');
+
+-- Dan records an unpaid sale; Ben must not see it ------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+select public.record_sale(jsonb_build_object('id', '33333333-3333-3333-3333-333333333333',
+  'items', jsonb_build_array(jsonb_build_object('service_id', :'haircut')))) ;
+select pg_temp.assert((select count(*) from sale_ledger) = 1, 'dan sees only his sale');
+select pg_temp.assert((select status from sale_ledger) = 'unpaid', 'unpaid');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.assert((select count(*) from sale_ledger) = 1, 'ben sees only his sale');
+select pg_temp.assert((select count(*) from day_closings) = 0 and (select count(*) from audit_log) = 0, 'barber cannot read closings/audit');
+select pg_temp.expect_error($$select public.day_totals(current_date)$$, 'not allowed');
+
+-- Cashier: partial payment, overpay guard, card, refund, correction --------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.assert((select count(*) from sale_ledger) = 2, 'cashier sees all sales');
+select public.record_payment('{"id":"43333333-3333-3333-3333-333333333333","sale_id":"33333333-3333-3333-3333-333333333333","method":"card","amount":15}');
+select public.record_payment('{"id":"43333333-3333-3333-3333-333333333333","sale_id":"33333333-3333-3333-3333-333333333333","method":"card","amount":15}');
+select pg_temp.assert((select paid from sale_ledger where id = '33333333-3333-3333-3333-333333333333') = 15, 'payment idempotent');
+select pg_temp.assert((select status from sale_ledger where id = '33333333-3333-3333-3333-333333333333') = 'partial', 'partial');
+select pg_temp.expect_error($$select public.record_payment('{"id":"53333333-3333-3333-3333-333333333333","sale_id":"33333333-3333-3333-3333-333333333333","method":"cash","amount":6}')$$, 'more than the balance');
+select pg_temp.expect_error($$select public.record_adjustment('{"id":"63333333-3333-3333-3333-333333333333","sale_id":"33333333-3333-3333-3333-333333333333","type":"cancel","reason":"walked out"}')$$, 'Refund');
+-- refund 10 cash on Ben's paid sale
+select public.record_adjustment('{"id":"71111111-1111-1111-1111-111111111111","sale_id":"11111111-1111-1111-1111-111111111111","type":"refund","amount":10,"method":"cash","reason":"unhappy with beard"}');
+select pg_temp.assert((select net from sale_ledger where id = '11111111-1111-1111-1111-111111111111') = 15, 'net after refund');
+select pg_temp.assert((select status from sale_ledger where id = '11111111-1111-1111-1111-111111111111') = 'refunded', 'refunded status');
+-- correction: Dan's haircut was actually 18, then customer pays rest
+select public.record_adjustment('{"id":"81111111-1111-1111-1111-111111111111","sale_id":"33333333-3333-3333-3333-333333333333","type":"correction","amount":-2,"reason":"student price"}');
+select pg_temp.assert((select balance_due from sale_ledger where id = '33333333-3333-3333-3333-333333333333') = 3, 'balance after correction');
+select public.record_payment('{"id":"93333333-3333-3333-3333-333333333333","sale_id":"33333333-3333-3333-3333-333333333333","method":"digital_wallet","amount":3}');
+select pg_temp.assert((select status from sale_ledger where id = '33333333-3333-3333-3333-333333333333') = 'paid', 'paid after correction');
+-- a third sale is cancelled before payment
+select public.record_sale(jsonb_build_object('id', 'aaaaaaaa-3333-3333-3333-333333333333', 'employee_id', :'ben',
+  'items', jsonb_build_array(jsonb_build_object('service_id', :'beard', 'unit_price', 12))));
+select pg_temp.assert((select gross from sale_ledger where id = 'aaaaaaaa-3333-3333-3333-333333333333') = 12, 'cashier price override');
+select public.record_adjustment('{"id":"bbbbbbbb-3333-3333-3333-333333333333","sale_id":"aaaaaaaa-3333-3333-3333-333333333333","type":"cancel","reason":"keyed twice"}');
+select pg_temp.assert((select status from sale_ledger where id = 'aaaaaaaa-3333-3333-3333-333333333333') = 'cancelled', 'cancelled');
+select pg_temp.expect_error($$select public.record_payment('{"id":"cccccccc-3333-3333-3333-333333333333","sale_id":"aaaaaaaa-3333-3333-3333-333333333333","method":"cash","amount":1}')$$, 'cancelled');
+-- reassign Dan's sale to Ben: Ben now sees it
+select public.record_adjustment(jsonb_build_object('id','dddddddd-3333-3333-3333-333333333333','sale_id','33333333-3333-3333-3333-333333333333','type','reassign','to_employee_id',:'ben','reason','wrong barber picked'));
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.assert((select count(*) from sale_ledger where employee_id = :'ben') = 3, 'reassigned sale visible to and credited to ben');
+
+-- Day totals + closing -------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select public.day_totals(business_day(:'biz', now())) as t \gset
+\echo :t
+-- gross 30+20+12=62, discounts 5, corrections -2, refunds 10, cancelled 12 -> net 33
+select pg_temp.assert((:'t'::jsonb->>'gross_sales')::numeric = 62, 'gross');
+select pg_temp.assert((:'t'::jsonb->>'net_sales')::numeric = 33, 'net 33');
+select pg_temp.assert((select sum(net) from sale_ledger) = 33, 'ledger net agrees with day totals');
+select pg_temp.assert((:'t'::jsonb->>'cash_collected')::numeric = 15, 'cash 25-10');
+select pg_temp.assert((:'t'::jsonb->>'card_collected')::numeric = 15, 'card');
+select pg_temp.assert((:'t'::jsonb->>'digital_collected')::numeric = 3, 'digital');
+select pg_temp.assert((:'t'::jsonb->>'total_collected')::numeric = 33, 'collected = net when nothing outstanding');
+select pg_temp.assert((:'t'::jsonb->>'outstanding')::numeric = 0, 'outstanding');
+select pg_temp.assert((:'t'::jsonb->>'customers')::numeric = 2, 'customers excl cancelled');
+select public.close_day(business_day(:'biz', now()), 50, 60, 'short a fiver') as c \gset
+select pg_temp.assert((:'c'::jsonb->>'expected_cash')::numeric = 65, 'expected = float + cash');
+select pg_temp.assert((:'c'::jsonb->>'variance')::numeric = -5, 'variance');
+select pg_temp.expect_error(format($$select public.close_day(%L, 0, 0)$$, business_day(:'biz', now())), 'already closed');
+-- late entry after closing is kept and flagged, not lost
+select public.record_sale(jsonb_build_object('id', 'eeeeeeee-3333-3333-3333-333333333333', 'employee_id', :'ben',
+  'items', jsonb_build_array(jsonb_build_object('service_id', :'haircut'))));
+select pg_temp.assert((select after_close from sales where id = 'eeeeeeee-3333-3333-3333-333333333333'), 'late entry flagged');
+select pg_temp.assert((select count(*) from notifications) = 0, 'cashier cannot read owner alerts');
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.assert((select count(*) from notifications where kind = 'variance') = 1, 'variance alert');
+select pg_temp.assert((select count(*) from notifications) = 5, 'refund+correction+cancel+closed+variance alerts');
+select pg_temp.assert((select count(*) from audit_log) >= 12, 'audit trail written');
+select pg_temp.assert((select count(*) from sale_ledger) = 4, 'owner sees all');
+reset role;
+\echo ALL LEDGER TESTS PASSED
+
+-- Report helpers respect RLS ------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+select pg_temp.assert((select sum(net) from sales_by_day(current_date - 1, current_date + 1)) = 53, 'owner report net (33 + late 20)');
+select pg_temp.assert((select sum(collected - refunded) from collections_by_day(current_date - 1, current_date + 1)) = 33, 'owner collections');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.assert((select count(*) from sales_by_day(current_date - 1, current_date + 1) where employee_id = :'dan') = 0, 'dan has no credited sales after reassign');
+select pg_temp.assert((select count(*) from sale_ledger where employee_id <> :'dan') = 1, 'dan still sees the sale he keyed (credited to ben)');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.assert((select count(*) from sale_ledger) = 4, 'ben sees his 3 + late entry');
+reset role;
+\echo REPORT TESTS PASSED

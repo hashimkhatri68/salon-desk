@@ -1,0 +1,32 @@
+import { Ionicons } from '@expo/vector-icons';
+import type { ColorValue } from 'react-native';
+import { Redirect } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
+import React from 'react';
+import { useAuth } from '@/providers/AuthProvider';
+import { colors } from '@/theme';
+
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} size={size} color={color as string} />;
+
+export default function OwnerTabs() {
+  const { employee, loading } = useAuth();
+  if (!loading && employee?.role !== 'owner') return <Redirect href="/" />;
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarStyle: { minHeight: 60 },
+      }}
+    >
+      <Tabs.Screen name="dashboard" options={{ title: 'Dashboard', tabBarIcon: icon('grid-outline') }} />
+      <Tabs.Screen name="transactions" options={{ title: 'Transactions', tabBarIcon: icon('receipt-outline') }} />
+      <Tabs.Screen name="employees" options={{ title: 'Employees', tabBarIcon: icon('people-outline') }} />
+      <Tabs.Screen name="reports" options={{ title: 'Reports', tabBarIcon: icon('bar-chart-outline') }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: icon('settings-outline') }} />
+    </Tabs>
+  );
+}

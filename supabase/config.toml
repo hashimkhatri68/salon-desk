@@ -1,0 +1,6 @@
+# Minimal Supabase CLI config. `supabase link` + `supabase db push` applies migrations;
+# `supabase functions deploy staff-admin` deploys the edge function.
+project_id = "salon-app"
+
+[functions.staff-admin]
+verify_jwt = true
