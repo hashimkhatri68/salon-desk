@@ -77,9 +77,9 @@ export default function Dashboard() {
       />
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: space(3) }}>
-        <KpiCard style={[kpiStyle, { flexBasis: isTablet ? '48%' : '100%' }]} label={`${rangeWord} total sales`} value={money(k.netSales)} icon="trending-up"
+        <KpiCard style={[kpiStyle, { flexBasis: isTablet ? '48%' : '100%' }]} label={`${rangeWord} total sales`} value={money(k.netSales)} icon="trending-up" hero
           sub={k.discounts > 0 ? `${money(k.discounts)} discounts` : undefined} />
-        <KpiCard style={[kpiStyle, { flexBasis: isTablet ? '48%' : '100%' }]} label="Collected (money in)" value={money(k.collected)} icon="wallet-outline" tone="accent"
+        <KpiCard style={[kpiStyle, { flexBasis: isTablet ? '48%' : '100%' }]} label="Collected (money in)" value={money(k.collected)} icon="wallet-outline" tone="accent" hero
           sub={k.outstanding > 0 ? `${money(k.outstanding)} still unpaid` : 'Nothing outstanding'} />
         <KpiCard style={kpiStyle} label="Cash" value={money(k.cash)} icon="cash-outline" tone="accent" />
         <KpiCard style={kpiStyle} label="Card" value={money(k.card)} icon="card-outline" tone="accent" />

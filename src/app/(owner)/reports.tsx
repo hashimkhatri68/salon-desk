@@ -69,7 +69,7 @@ export default function Reports() {
 
       <SectionHeader title="Sales" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <KpiCard style={basis} label="Net sales" value={money(k.netSales)} icon="trending-up" />
+        <KpiCard style={basis} label="Net sales" value={money(k.netSales)} icon="trending-up" hero />
         <KpiCard style={basis} label="Gross sales" value={money(k.grossSales)} icon="pricetag-outline" tone="ink" />
         <KpiCard style={basis} label="Discounts" value={money(k.discounts)} icon="pricetags-outline" tone="ink" />
         <KpiCard style={basis} label="Average bill" value={money(k.averageBill)} icon="analytics-outline" tone="ink" />
@@ -82,7 +82,7 @@ export default function Reports() {
       <SectionHeader title="Money collected" />
       <Muted style={{ marginBottom: space(2) }}>Money that actually came in during this period, which can differ from sales (unpaid bills, payments for older bills, refunds).</Muted>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <KpiCard style={basis} label="Total collected" value={money(k.collected)} icon="wallet-outline" tone="accent" />
+        <KpiCard style={basis} label="Total collected" value={money(k.collected)} icon="wallet-outline" tone="accent" hero />
         <KpiCard style={basis} label="Cash" value={money(k.cash)} icon="cash-outline" tone="accent" />
         <KpiCard style={basis} label="Card" value={money(k.card)} icon="card-outline" tone="accent" />
         <KpiCard style={basis} label="Digital" value={money(k.digital)} icon="phone-portrait-outline" tone="accent" />

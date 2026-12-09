@@ -39,7 +39,7 @@ function BarberHome() {
       <Button title="New service" icon="add-circle" onPress={() => router.push('/sell')} />
       <SectionHeader title="My day" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <KpiCard style={basis} label="My sales today" value={money(k.netSales)} icon="trending-up" />
+        <KpiCard style={basis} label="My sales today" value={money(k.netSales)} icon="trending-up" hero />
         <KpiCard style={basis} label="Customers" value={String(k.customers)} icon="people-outline" tone="ink" />
         <KpiCard style={basis} label="Services done" value={String(k.services)} icon="cut-outline" tone="ink" />
         <KpiCard style={basis} label="Average bill" value={money(k.averageBill)} icon="analytics-outline" tone="ink" />
@@ -78,7 +78,7 @@ function CashierHome() {
       <ErrorBox message={totals.error} />
       <SectionHeader title="Today's collections" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <KpiCard style={basis} label="Total collected" value={money(k.collected)} icon="wallet-outline" tone="accent" />
+        <KpiCard style={basis} label="Total collected" value={money(k.collected)} icon="wallet-outline" tone="accent" hero />
         <KpiCard style={basis} label="Cash" value={money(k.cash)} icon="cash-outline" tone="accent" />
         <KpiCard style={basis} label="Card" value={money(k.card)} icon="card-outline" tone="accent" />
         <KpiCard style={basis} label="Digital" value={money(k.digital)} icon="phone-portrait-outline" tone="accent" />

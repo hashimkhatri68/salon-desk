@@ -59,7 +59,7 @@ export default function EmployeeDetail() {
       <View style={{ height: space(4) }} />
       <Segmented options={[{ key: 'today', label: 'Today' }, { key: 'month', label: 'This month' }]} value={period} onChange={setPeriod} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: space(3) }}>
-        <KpiCard style={basis} label="Sales generated" value={money(k.netSales)} icon="trending-up" />
+        <KpiCard style={basis} label="Sales generated" value={money(k.netSales)} icon="trending-up" hero />
         <KpiCard style={basis} label="Customers served" value={String(k.customers)} icon="people-outline" tone="ink" />
         <KpiCard style={basis} label="Services performed" value={String(k.services)} icon="cut-outline" tone="ink" />
         <KpiCard style={basis} label="Average bill" value={money(k.averageBill)} icon="analytics-outline" tone="ink" />

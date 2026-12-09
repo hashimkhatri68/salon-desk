@@ -5,7 +5,7 @@ import {
   StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, font, radius, shadow, space, statusStyle } from '@/theme';
+import { colors, font, metricColor, radius, shadow, space, statusStyle, tint } from '@/theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -24,7 +24,12 @@ export function Screen({
   padded?: boolean; edges?: ('top' | 'bottom')[]; footer?: React.ReactNode;
 }) {
   const { contentWidth } = useLayout();
-  const inner = <View style={[{ width: contentWidth, alignSelf: 'center' }, padded && { padding: space(4) }]}>{children}</View>;
+  const inner = (
+    <View>
+      {padded && <View pointerEvents="none" style={styles.band} />}
+      <View style={[{ width: contentWidth, alignSelf: 'center' }, padded && { padding: space(4) }]}>{children}</View>
+    </View>
+  );
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: colors.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -159,23 +164,44 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
     <View style={styles.segment}>
       {options.map((o) => (
         <Pressable key={o.key} onPress={() => onChange(o.key)} style={[styles.segmentItem, value === o.key && styles.segmentOn]}>
-          <Text style={{ fontWeight: '700', fontSize: font.small, color: value === o.key ? colors.ink : colors.inkSoft }}>{o.label}</Text>
+          <Text style={{ fontWeight: '700', fontSize: font.small, color: value === o.key ? '#fff' : colors.inkSoft }}>{o.label}</Text>
         </Pressable>
       ))}
     </View>
   );
 }
 
-export function KpiCard({ label, value, sub, icon, tone = 'primary', style }: {
-  label: string; value: string; sub?: string; icon?: IconName; tone?: 'primary' | 'accent' | 'warn' | 'ink'; style?: StyleProp<ViewStyle>;
+export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color, style }: {
+  label: string; value: string; sub?: string; icon?: IconName; tone?: 'primary' | 'accent' | 'warn' | 'ink';
+  /** Solid coloured tile for the headline number. */
+  hero?: boolean; color?: string; style?: StyleProp<ViewStyle>;
 }) {
-  const c = { primary: [colors.primary, colors.primarySoft], accent: [colors.accent, colors.accentSoft], warn: [colors.warn, colors.warnSoft], ink: [colors.inkSoft, colors.line] }[tone];
+  const toneColor = { primary: colors.primary, accent: colors.accent, warn: colors.warn, ink: colors.indigo }[tone];
+  const c = color ?? (icon && metricColor[icon as string]) ?? toneColor;
+  if (hero) {
+    return (
+      <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: c, overflow: 'hidden' }, style]}>
+        <View style={{ position: 'absolute', right: -30, top: -30, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+        <View style={{ position: 'absolute', right: 40, bottom: -50, width: 90, height: 90, borderRadius: 45, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+        <Row gap={8}>
+          {icon && (
+            <View style={{ backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 10, padding: 6 }}>
+              <Ionicons name={icon} size={16} color="#fff" />
+            </View>
+          )}
+          <Text style={{ flex: 1, color: 'rgba(255,255,255,0.9)', fontSize: font.small, fontWeight: '600' }} numberOfLines={1}>{label}</Text>
+        </Row>
+        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 30, fontWeight: '800', color: '#fff', marginTop: space(2) }}>{value}</Text>
+        {sub ? <Text style={{ marginTop: 2, color: 'rgba(255,255,255,0.85)', fontSize: font.small }} numberOfLines={1}>{sub}</Text> : null}
+      </View>
+    );
+  }
   return (
-    <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150 }, style]}>
+    <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: tint(c, 0.09), borderWidth: 1, borderColor: tint(c, 0.18), shadowOpacity: 0, elevation: 0 }, style]}>
       <Row gap={8}>
         {icon && (
-          <View style={{ backgroundColor: c[1], borderRadius: 10, padding: 6 }}>
-            <Ionicons name={icon} size={16} color={c[0]} />
+          <View style={{ backgroundColor: c, borderRadius: 10, padding: 6 }}>
+            <Ionicons name={icon} size={16} color="#fff" />
           </View>
         )}
         <Muted style={{ flex: 1 }} numberOfLines={1}>{label}</Muted>
@@ -225,18 +251,25 @@ export function Loading() {
 export function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <Row style={{ justifyContent: 'space-between', marginTop: space(5), marginBottom: space(2) }}>
-      <H2>{title}</H2>
+      <Row gap={8} style={{ flex: 1 }}>
+        <View style={{ width: 5, height: 20, borderRadius: 3, backgroundColor: colors.primary }} />
+        <H2 style={{ flex: 1 }}>{title}</H2>
+      </Row>
       {action}
     </Row>
   );
 }
 
-export function ListRow({ title, subtitle, right, onPress, icon }: {
-  title: string; subtitle?: string; right?: React.ReactNode; onPress?: () => void; icon?: IconName;
+export function ListRow({ title, subtitle, right, onPress, icon, iconColor }: {
+  title: string; subtitle?: string; right?: React.ReactNode; onPress?: () => void; icon?: IconName; iconColor?: string;
 }) {
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.listRow, pressed && { backgroundColor: colors.bg }]}>
-      {icon && <Ionicons name={icon} size={20} color={colors.inkSoft} style={{ marginRight: space(3) }} />}
+      {icon && (
+        <View style={{ backgroundColor: iconColor ?? colors.primary, width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginRight: space(3) }}>
+          <Ionicons name={icon} size={19} color="#fff" />
+        </View>
+      )}
       <View style={{ flex: 1 }}>
         <Body style={{ fontWeight: '600' }} numberOfLines={1}>{title}</Body>
         {subtitle ? <Muted numberOfLines={1}>{subtitle}</Muted> : null}
@@ -268,7 +301,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
 
 const styles = StyleSheet.create({
   h1: { fontSize: font.h1, fontWeight: '800', color: colors.ink },
-  h2: { fontSize: font.h2, fontWeight: '700', color: colors.ink },
+  h2: { fontSize: font.h2, fontWeight: '800', color: colors.ink },
   label: { fontSize: font.small, fontWeight: '700', color: colors.inkSoft, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.4 },
   body: { fontSize: font.body, color: colors.ink },
   muted: { fontSize: font.small, color: colors.inkSoft },
@@ -281,10 +314,14 @@ const styles = StyleSheet.create({
   },
   error: { color: colors.danger, marginTop: 4, fontSize: font.small },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  segment: { flexDirection: 'row', backgroundColor: colors.line, borderRadius: radius.md, padding: 3 },
+  segment: { flexDirection: 'row', backgroundColor: colors.primarySoft, borderRadius: radius.md, padding: 3 },
   segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: radius.sm },
-  segmentOn: { backgroundColor: colors.card, ...shadow },
+  segmentOn: { backgroundColor: colors.primary, ...shadow },
   listRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: space(3), paddingHorizontal: space(1), minHeight: 56 },
+  band: {
+    position: 'absolute', top: -400, left: 0, right: 0, height: 560, backgroundColor: tint(colors.primary, 0.1),
+    borderBottomLeftRadius: 40, borderBottomRightRadius: 40,
+  },
   sheetBackdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space(5), paddingBottom: space(8) },
 });
