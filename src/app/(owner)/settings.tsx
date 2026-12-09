@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Button, Card, ErrorBox, Field, H1, ListRow, Muted, Screen, SectionHeader } from '@/components/ui';
 import { updateBusiness } from '@/lib/api';
+import { friendlyError, supabase } from '@/lib/supabase';
 import { parseAmount } from '@/lib/money';
 import { useAuth, useShop } from '@/providers/AuthProvider';
 import { colors, space } from '@/theme';
@@ -16,6 +17,23 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwMsg, setPwMsg] = useState<string | null>(null);
+  const [pwError, setPwError] = useState<string | null>(null);
+
+  const changePassword = async () => {
+    setPwError(null); setPwMsg(null);
+    if (pw.length < 6) return setPwError('Use at least 6 characters.');
+    if (pw !== pw2) return setPwError('The two passwords do not match.');
+    setPwBusy(true);
+    const { error: e } = await supabase.auth.updateUser({ password: pw });
+    setPwBusy(false);
+    if (e) return setPwError(friendlyError(e.message));
+    setPw(''); setPw2(''); setPwMsg('Password changed. Use the new one next time you sign in.');
+  };
 
   useEffect(() => {
     setName(business.name); setCurrency(business.currency); setTimezone(business.timezone);
@@ -55,6 +73,15 @@ export default function Settings() {
         <ErrorBox message={error} />
         {msg && <Muted style={{ color: colors.success, marginBottom: space(2) }}>{msg}</Muted>}
         <Button title="Save" onPress={save} loading={busy} />
+      </Card>
+
+      <SectionHeader title="Your password" />
+      <Card>
+        <Field label="New password" value={pw} onChangeText={setPw} secureTextEntry autoComplete="new-password" />
+        <Field label="Repeat new password" value={pw2} onChangeText={setPw2} secureTextEntry autoComplete="new-password" />
+        <ErrorBox message={pwError} />
+        {pwMsg && <Muted style={{ color: colors.success, marginBottom: space(2) }}>{pwMsg}</Muted>}
+        <Button title="Change password" variant="secondary" onPress={changePassword} loading={pwBusy} />
       </Card>
 
       <Button title="Sign out" icon="log-out-outline" variant="danger" style={{ marginTop: space(6) }}
