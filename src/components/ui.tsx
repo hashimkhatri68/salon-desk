@@ -181,7 +181,7 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
   if (hero) {
     const bg = goldHero ? colors.gold : colors.primary;
     const fg = goldHero ? colors.primary : '#fff';
-    const fgSoft = goldHero ? 'rgba(15,39,71,0.8)' : 'rgba(255,255,255,0.85)';
+    const fgSoft = goldHero ? 'rgba(10,30,82,0.8)' : 'rgba(255,255,255,0.85)';
     return (
       <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: bg, overflow: 'hidden' }, style]}>
         <View style={{ position: 'absolute', right: -45, top: -45, width: 110, height: 110, borderRadius: 55, borderWidth: 12, borderColor: goldHero ? 'rgba(255,255,255,0.25)' : tint(colors.gold, 0.35) }} />

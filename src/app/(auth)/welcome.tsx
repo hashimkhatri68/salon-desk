@@ -1,27 +1,18 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { View } from 'react-native';
-import { Body, Button, H1, Muted, Screen, Spacer } from '@/components/ui';
+import { Image, useWindowDimensions, View } from 'react-native';
+import { Body, Button, Muted, Screen, Spacer } from '@/components/ui';
 import { colors, space } from '@/theme';
 
 export default function Welcome() {
+  const { width } = useWindowDimensions();
+  const logoW = Math.min(480, width - space(8));
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', paddingTop: space(16) }}>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ backgroundColor: colors.primary, width: 72, height: 72, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.gold }}>
-            <Ionicons name="cut" size={38} color={colors.gold} />
-          </View>
-          <View style={{ backgroundColor: colors.gold, width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 28 }}>
-            <Ionicons name="sparkles" size={22} color={colors.primary} />
-          </View>
-          <View style={{ backgroundColor: colors.card, borderWidth: 2, borderColor: colors.gold, width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginTop: 4 }}>
-            <Ionicons name="cash-outline" size={17} color={colors.primary} />
-          </View>
-        </View>
+      <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', paddingTop: space(10) }}>
+        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="SalonHub, salon and barber management, by MHK Digital Solutions"
+          style={{ width: logoW, height: logoW / 1.5, borderRadius: 20 }} resizeMode="cover" />
         <Spacer h={space(6)} />
-        <H1 style={{ fontSize: 34 }}><H1 style={{ fontSize: 34, color: colors.goldDeep }}>MHK</H1> Saloon App</H1>
         <Body style={{ color: colors.inkSoft, marginTop: space(2), fontSize: 18 }}>
           Record every service, track every payment, and see your shop live from anywhere.
         </Body>

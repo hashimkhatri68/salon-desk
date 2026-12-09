@@ -7,9 +7,9 @@ export const colors = {
   inkSoft: '#475569',
   muted: '#94A3B8',
   line: '#E8E3D6',
-  primary: '#0F2747',      // navy
+  primary: '#0A1E52',      // navy (matches logo)
   primarySoft: '#E3E8F0',
-  gold: '#C9A227',
+  gold: '#D4A53C',
   goldSoft: '#F6EED5',
   goldDeep: '#8C6D0F',     // gold dark enough for text on white
   pink: '#DB2777',
