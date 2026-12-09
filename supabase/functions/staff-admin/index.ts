@@ -21,6 +21,19 @@ type Body =
   | { action: 'reset_pin'; employee_id: string; pin: string }
   | { action: 'set_active'; employee_id: string; active: boolean };
 
+/** New projects expose keys as JSON dictionaries; older ones as single legacy keys. */
+function pickKey(dictVar: string, legacyVar: string): string {
+  const dict = Deno.env.get(dictVar);
+  if (dict) {
+    try {
+      const parsed = JSON.parse(dict) as Record<string, string>;
+      const key = parsed['default'] ?? Object.values(parsed)[0];
+      if (key) return key;
+    } catch { /* fall through to legacy */ }
+  }
+  return Deno.env.get(legacyVar) ?? '';
+}
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
@@ -28,10 +41,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
-    const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    const admin = createClient(url, pickKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'), {
       auth: { persistSession: false },
     });
-    const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    const caller = createClient(url, pickKey('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY'), {
       global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
       auth: { persistSession: false },
     });

@@ -3,4 +3,6 @@
 project_id = "salon-app"
 
 [functions.staff-admin]
-verify_jwt = true
+# The function checks the caller itself (must be the shop owner), so gateway JWT
+# verification is off; this also works with the new publishable/secret API keys.
+verify_jwt = false
