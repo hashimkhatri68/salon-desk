@@ -3,8 +3,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+// The shop's Supabase project. The publishable key is designed to ship inside
+// apps (Row Level Security protects the data); override both with a .env file.
+const DEFAULT_URL = 'https://ysqcxhrxvcrfofzjxxpr.supabase.co';
+const DEFAULT_PUBLISHABLE_KEY = 'sb_publishable_qi_Ec-h7WoP5dlsHc0aElQ_TdcrszZR';
+
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL || DEFAULT_URL;
+const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_PUBLISHABLE_KEY;
 
 export const isConfigured = Boolean(url && anonKey);
 

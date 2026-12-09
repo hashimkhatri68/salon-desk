@@ -49,7 +49,7 @@ SaaS subscriptions (every row is already scoped to a business), push notificatio
    ```
    In the dashboard, Database > Publications, check that `supabase_realtime` includes the shop tables (the migration adds them).
    For staff logins to work, keep Auth > Providers > Email enabled. Turning off "Confirm email" makes owner sign up instant.
-3. **Configure the app:** copy `.env.example` to `.env` and fill in the two values.
+3. **Configure the app:** the shop's project URL and publishable key are already set in `src/lib/supabase.ts`. To point at a different project, copy `.env.example` to `.env` and fill in its values.
 4. **Run it:** `npx expo start`, then open it in **Expo Go** on your phone (scan the QR code) or an emulator.
 5. **First use:** choose "I'm the owner", create an account, set up the shop (name, currency, time zone), set service prices in Settings, then add staff under Employees. Staff sign in with the shop code shown there.
 
