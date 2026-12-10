@@ -10,7 +10,7 @@ export default function Welcome() {
   return (
     <Screen edges={['top', 'bottom']}>
       <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', paddingTop: space(10) }}>
-        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="SalonHub, salon and barber management, by MHK Digital Solutions"
+        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="SalonQA, salon and barber management, by MHK Digital Solutions"
           style={{ width: logoW, height: logoW / 1.5, borderRadius: 20 }} resizeMode="cover" />
         <Spacer h={space(6)} />
         <Body style={{ color: colors.inkSoft, marginTop: space(2), fontSize: 18 }}>

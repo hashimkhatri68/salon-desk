@@ -26,12 +26,12 @@ jobs:
       - name: Rename APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk out/SalonHub.apk
+          cp android/app/build/outputs/apk/release/app-release.apk out/SalonQA.apk
       - uses: actions/upload-artifact@v4
-        with: { name: SalonHub-apk, path: out/SalonHub.apk }
+        with: { name: SalonQA-apk, path: out/SalonQA.apk }
       - name: Publish as "latest" release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest out/SalonHub.apk --title "SalonHub (latest Android build)" \
-            --notes "Built from ${GITHUB_SHA::7}. On your Android phone, download SalonHub.apk and open it to install."
+          gh release create latest out/SalonQA.apk --title "SalonQA (latest Android build)" \
+            --notes "Built from ${GITHUB_SHA::7}. On your Android phone, download SalonQA.apk and open it to install."
