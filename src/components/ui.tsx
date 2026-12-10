@@ -193,7 +193,7 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
           )}
           <Text style={{ flex: 1, color: goldHero ? colors.primary : colors.gold, fontSize: font.small, fontWeight: '700' }} numberOfLines={1}>{label}</Text>
         </Row>
-        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 26, fontWeight: '800', color: fg, marginTop: space(2) }}>{value}</Text>
+        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: value.length > 14 ? 22 : 26, fontWeight: '800', color: fg, marginTop: space(2) }}>{value}</Text>
         {sub ? <Text style={{ marginTop: 2, color: fgSoft, fontSize: font.small }} numberOfLines={1}>{sub}</Text> : null}
       </View>
     );
@@ -208,7 +208,7 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
         )}
         <Muted style={{ flex: 1 }} numberOfLines={1}>{label}</Muted>
       </Row>
-      <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 24, fontWeight: '800', color: colors.ink, marginTop: space(2) }}>{value}</Text>
+      <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: value.length > 11 ? 18 : value.length > 9 ? 20 : 24, fontWeight: '800', color: colors.ink, marginTop: space(2) }}>{value}</Text>
       {sub ? <Muted style={{ marginTop: 2 }} numberOfLines={1}>{sub}</Muted> : null}
     </View>
   );
