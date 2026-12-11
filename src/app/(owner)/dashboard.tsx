@@ -6,7 +6,7 @@ import { BarChart, HBarList, LineChart } from '@/components/charts';
 import { SaleRow } from '@/components/SaleRow';
 import { SyncBanner } from '@/components/SyncBanner';
 import {
-  Body, Button, Card, ErrorBox, H1, KpiCard, Loading, Muted, Row, Screen, SectionHeader, Segmented, useLayout,
+  Body, Button, Card, ErrorBox, H1, KpiCard, Loading, Muted, Row, Screen, SectionHeader, Segmented, useLayout, PlatformBadge,
 } from '@/components/ui';
 import { useEmployees, useMoney, useToday } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
@@ -57,6 +57,7 @@ export default function Dashboard() {
         <View style={{ flex: 1 }}>
           <Muted>{longDate(today)}</Muted>
           <H1 numberOfLines={1}>{business.name}</H1>
+          <PlatformBadge />
         </View>
         <Pressable onPress={() => router.push('/alerts')} hitSlop={10} style={{ padding: 6 }} accessibilityLabel="Alerts">
           <Ionicons name="notifications-outline" size={26} color={colors.ink} />

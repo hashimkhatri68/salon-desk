@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
-  ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView,
   StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -247,6 +247,19 @@ export function Loading() {
     <View style={{ padding: space(10), alignItems: 'center' }}>
       <ActivityIndicator color={colors.primary} />
     </View>
+  );
+}
+
+/** "Using the SalonQA platform" badge shown under each shop's name. */
+export function PlatformBadge({ shopName }: { shopName?: string }) {
+  return (
+    <Row gap={8} style={{ marginTop: 6 }}>
+      <View style={{ backgroundColor: '#061640', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 3, borderWidth: 1, borderColor: tint(colors.gold, 0.6) }}>
+        <Image source={require('../../assets/salonqa-wordmark.png')} accessibilityLabel="SalonQA"
+          style={{ width: 99, height: 24 }} resizeMode="contain" />
+      </View>
+      <Muted style={{ flex: 1 }} numberOfLines={2}>{shopName ? `${shopName}\n` : ''}Using the SalonQA platform</Muted>
+    </Row>
   );
 }
 

@@ -3,7 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { SaleRow } from '@/components/SaleRow';
 import { SyncBanner } from '@/components/SyncBanner';
-import { Button, Card, ErrorBox, H1, KpiCard, Muted, Screen, SectionHeader, useLayout } from '@/components/ui';
+import { Button, Card, ErrorBox, H1, KpiCard, Muted, PlatformBadge, Screen, SectionHeader, useLayout } from '@/components/ui';
 import { useMoney, useToday } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
 import { collectionsByDay, dayTotals, listSales, salesByDay } from '@/lib/api';
@@ -33,6 +33,7 @@ function BarberHome() {
     <Screen onRefresh={() => { month.refresh(); recent.refresh(); }} refreshing={month.refreshing}>
       <Muted>{longDate(today)}</Muted>
       <H1>Hi {me.name.split(' ')[0]}</H1>
+      <PlatformBadge shopName={business.name} />
       <View style={{ height: space(3) }} />
       <SyncBanner />
       <ErrorBox message={month.error} />
@@ -73,6 +74,7 @@ function CashierHome() {
     <Screen onRefresh={() => { totals.refresh(); sales.refresh(); coll.refresh(); unpaid.refresh(); }} refreshing={totals.refreshing}>
       <Muted>{longDate(today)}</Muted>
       <H1>Hi {me.name.split(' ')[0]}</H1>
+      <PlatformBadge shopName={business.name} />
       <View style={{ height: space(3) }} />
       <SyncBanner />
       <ErrorBox message={totals.error} />

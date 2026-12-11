@@ -11,7 +11,7 @@ import { useShop } from '@/providers/AuthProvider';
 import { useSync } from '@/providers/SyncProvider';
 import { colors, space } from '@/theme';
 import { SyncBanner } from './SyncBanner';
-import { Body, Button, Card, Divider, ErrorBox, Field, H1, H2, Loading, Muted, Row, Screen, Spacer } from './ui';
+import { Body, Button, Card, Divider, ErrorBox, Field, H1, H2, Loading, Muted, PlatformBadge, Row, Screen, Spacer } from './ui';
 
 /** End-of-day: automated totals, cash count, variance, and a locked report. */
 export function ClosingView({ date: initialDate, edges }: { date?: string; edges?: ('top' | 'bottom')[] }) {
@@ -74,12 +74,14 @@ export function ClosingView({ date: initialDate, edges }: { date?: string; edges
       closed ? `Closed by ${emp.name(closed.closed_by)} at ${new Date(closed.closed_at).toLocaleString()}` : 'Not closed yet',
       closed?.notes ? `Notes: ${closed.notes}` : '',
     ].filter(Boolean);
+    lines.push('', 'Using the SalonQA platform');
     Share.share({ message: lines.join('\n') });
   };
 
   return (
     <Screen edges={edges} onRefresh={() => { closing.refresh(); live.refresh(); }} refreshing={live.refreshing}>
       <H1>Daily closing</H1>
+      <PlatformBadge shopName={business.name} />
       <Row style={{ justifyContent: 'space-between', marginVertical: space(3) }}>
         <Button title="" icon="chevron-back" size="md" variant="secondary" onPress={() => setDate(addDays(date, -1))} />
         <Body style={{ fontWeight: '700' }}>{longDate(date)}</Body>
