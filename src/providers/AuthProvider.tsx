@@ -4,6 +4,7 @@ import { staffEmail, staffPassword } from '@/lib/staffAuth';
 import { friendlyError, supabase } from '@/lib/supabase';
 import type { Business, Employee } from '@/lib/types';
 import { WEB_APP_URL } from '@/lib/version';
+import { PickedLogo, uploadLogo } from '@/lib/logo';
 import { clearSelectedSalon, getSelectedSalon, loadSelectedSalon, saveSelectedSalon } from '@/lib/salon';
 
 /** One of the owner's salons (owners can have several). */
@@ -22,7 +23,8 @@ interface AuthState {
   signInOwner(email: string, password: string): Promise<void>;
   signUpOwner(email: string, password: string): Promise<{ needsConfirmation: boolean; existing?: boolean }>;
   signInStaff(shopCode: string, username: string, pin: string): Promise<void>;
-  createShop(input: { shopName: string; ownerName: string; currency: string; timezone: string }): Promise<void>;
+  /** Creates a salon (and uploads its logo if one was picked). logoError is set if only the logo failed. */
+  createShop(input: { shopName: string; ownerName: string; currency: string; timezone: string; logo?: PickedLogo | null }): Promise<{ logoError?: string }>;
   refreshProfile(): Promise<void>;
   signOut(): Promise<void>;
   /** the owner's salons (empty for staff) */
@@ -131,14 +133,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       if (error) throw new Error(/Invalid login/i.test(error.message) ? 'Shop code, username or PIN is wrong' : friendlyError(error.message));
     },
-    async createShop({ shopName, ownerName, currency, timezone }) {
+    async createShop({ shopName, ownerName, currency, timezone, logo }) {
       const { data: id, error } = await supabase.rpc('create_business', {
         p_name: shopName, p_owner_name: ownerName, p_currency: currency, p_timezone: timezone,
       });
       if (error) throw new Error(friendlyError(error.message));
       // A second salon: open it on this device straight away.
       if (session && employee && typeof id === 'string') await saveSelectedSalon(session.user.id, id);
+      let logoError: string | undefined;
+      if (logo && typeof id === 'string') {
+        try { await uploadLogo(id, logo); } catch (e) { logoError = e instanceof Error ? e.message : String(e); }
+      }
       await loadProfile(session);
+      return { logoError };
     },
     salons,
     refreshSalons: loadSalons,

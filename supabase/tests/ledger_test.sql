@@ -248,3 +248,20 @@ select pg_temp.assert((select count(*) from owner_overview(current_date - 400, c
 select pg_temp.assert((select count(*) from my_businesses()) = 0, 'staff have no salon list');
 reset role;
 \echo MULTI-SALON TESTS PASSED
+
+-- SALON LOGO TESTS --------------------------------------------------------
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+select public.set_business_logo(:'biz1', 'https://x.supabase.co/storage/v1/object/public/salon-logos/' || :'biz1' || '/logo.png');
+select pg_temp.assert((select logo_url from businesses) like '%salon-logos%', 'owner sets logo');
+select pg_temp.expect_error(format('select public.set_business_logo(%L, %L)', :'biz1', 'https://evil.example/x.png'), 'uploaded through the app');
+select pg_temp.assert(public.owns_salon_folder(:'biz2' || '/a.png'), 'owner owns second salon folder');
+select public.set_business_logo(:'biz1', null);
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select pg_temp.expect_error(format('select public.set_business_logo(%L, null)', :'biz1'), 'Only the salon owner');
+select pg_temp.assert(not public.owns_salon_folder(:'biz1' || '/a.png'), 'staff cannot upload logos');
+reset role;
+\echo SALON LOGO TESTS PASSED

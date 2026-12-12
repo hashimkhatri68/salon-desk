@@ -75,7 +75,7 @@ function ReportsView() {
             const n = await exportSalesReportPdf({
               from: range.from, to: range.to, label: range.label, k, perf: employeePerformance(sales.data ?? []),
               services: [...byService.entries()].map(([name, v]) => ({ name, q: v.q, r: v.r })).sort((a, b) => b.r - a.r),
-              employeeName: emp.name, money, shopName: business.name,
+              employeeName: emp.name, money, shopName: business.name, logoUrl: business.logo_url,
             });
             setExportMsg(`PDF ready: sales report with ${n} transactions on A4.`);
           } catch (e) { setExportMsg(e instanceof Error ? e.message : String(e)); }

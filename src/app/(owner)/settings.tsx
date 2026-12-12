@@ -1,6 +1,7 @@
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import { router } from 'expo-router';
+import { View } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { Button, Card, ErrorBox, Field, H1, ListRow, Muted, PoweredBy, Screen, SectionHeader } from '@/components/ui';
 import { updateBusiness } from '@/lib/api';
@@ -9,6 +10,9 @@ import { parseAmount } from '@/lib/money';
 import { useAuth, useShop } from '@/providers/AuthProvider';
 import { SalonSwitcherSheet } from '@/components/SalonSwitcher';
 import { tr } from '@/i18n';
+import { SalonLogo } from '@/components/SalonLogo';
+import { pickLogo, removeLogo, uploadLogo } from '@/lib/logo';
+import { Row } from '@/components/ui';
 import { colors, space } from '@/theme';
 
 export default function Settings() {
@@ -16,6 +20,25 @@ export default function Settings() {
   const sub = useSubscription();
   const { refreshProfile, signOut, salons } = useAuth();
   const [switching, setSwitching] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const changeLogo = async (remove = false) => {
+    setLogoError(null);
+    try {
+      if (remove) { setLogoBusy(true); await removeLogo(business.id); }
+      else {
+        const l = await pickLogo();
+        if (!l) return;
+        setLogoBusy(true);
+        await uploadLogo(business.id, l);
+      }
+      await refreshProfile();
+    } catch (e) {
+      setLogoError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLogoBusy(false);
+    }
+  };
   const [name, setName] = useState(business.name);
   const [currency, setCurrency] = useState(business.currency);
   const [timezone, setTimezone] = useState(business.timezone);
@@ -84,6 +107,19 @@ export default function Settings() {
         <ListRow icon="add-circle-outline" title="Add another salon" subtitle="Its own staff, shop code and subscription" onPress={() => router.push('/add-salon')} />
       </Card>
       <SalonSwitcherSheet visible={switching} onClose={() => setSwitching(false)} />
+
+      <SectionHeader title="Salon logo" />
+      <Card>
+        <Row gap={space(4)}>
+          <SalonLogo name={business.name} url={business.logo_url} size={72} />
+          <View style={{ flex: 1, gap: space(2) }}>
+            <Button title={business.logo_url ? 'Change logo' : 'Add logo'} icon="image-outline" size="md" variant="secondary" loading={logoBusy} onPress={() => changeLogo(false)} />
+            {business.logo_url ? <Button title="Remove logo" size="md" variant="ghost" onPress={() => changeLogo(true)} /> : null}
+          </View>
+        </Row>
+        <Muted style={{ marginTop: space(3) }}>Shown beside your salon name at the top of every screen and on PDF reports. A square image works best.</Muted>
+        <ErrorBox message={logoError} />
+      </Card>
 
       <SectionHeader title="Shop" />
       <Card>

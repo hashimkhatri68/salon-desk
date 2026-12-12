@@ -7,6 +7,7 @@ export interface Business {
   id: string;
   name: string;
   shop_code: string;
+  logo_url?: string | null;
   currency: string;
   timezone: string;
   variance_alert_threshold: number;

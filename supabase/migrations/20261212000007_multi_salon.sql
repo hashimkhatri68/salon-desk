@@ -29,7 +29,7 @@ revoke all on public.owner_active_business from anon, authenticated;
 -- owner's last choice is used, then their first salon.
 create or replace function public.requested_salon() returns text
 language sql stable set search_path = public as $$
-  select nullif(coalesce(current_setting('request.headers', true), '{}')::json->>'x-salon-id', '')
+  select nullif(coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json->>'x-salon-id', '')
 $$;
 
 create or replace function public.current_employee() returns public.employees

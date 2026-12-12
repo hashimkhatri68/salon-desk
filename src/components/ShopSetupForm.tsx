@@ -1,6 +1,9 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
+import { SalonLogo } from '@/components/SalonLogo';
+import { tr } from '@/i18n';
+import { PickedLogo, pickLogo } from '@/lib/logo';
 import { Button, Chip, ErrorBox, Field, H1, Label, Muted, Row, Screen, Spacer } from '@/components/ui';
 import { COMMON_CURRENCIES } from '@/lib/money';
 import { useAuth } from '@/providers/AuthProvider';
@@ -18,6 +21,7 @@ export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
   const [ownerName, setOwnerName] = useState(adding ? employee?.name ?? '' : '');
   const [currency, setCurrency] = useState(adding ? business?.currency ?? 'USD' : 'USD');
   const [timezone, setTimezone] = useState(adding ? business?.timezone ?? deviceTimezone() : deviceTimezone());
+  const [logo, setLogo] = useState<PickedLogo | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,8 +31,9 @@ export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
     if (!/^[A-Z]{3}$/.test(currency)) return setError('Currency must be a 3-letter code like USD');
     setBusy(true);
     try {
-      await createShop({ shopName, ownerName, currency, timezone });
+      const r = await createShop({ shopName, ownerName, currency, timezone, logo });
       router.replace('/dashboard');
+      if (r.logoError) Alert.alert(tr('Salon created'), tr('The logo could not be uploaded ({error}). You can add it later in Settings.', { error: r.logoError }));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -47,6 +52,15 @@ export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
         </Muted>
         <Field label="Shop name" value={shopName} onChangeText={setShopName} placeholder="e.g. Classic Cuts" />
         <Field label="Your name" value={ownerName} onChangeText={setOwnerName} />
+        <Label>Salon logo (optional)</Label>
+        <Row style={{ marginBottom: space(4) }} gap={space(3)}>
+          <SalonLogo name={shopName || 'S'} url={logo?.uri} size={56} />
+          <View style={{ flex: 1 }}>
+            <Button title={logo ? 'Change logo' : 'Choose logo'} icon="image-outline" variant="secondary" size="md"
+              onPress={async () => { try { const l = await pickLogo(); if (l) setLogo(l); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } }} />
+            <Muted style={{ marginTop: 4 }}>Shown beside your salon name and on PDF reports.</Muted>
+          </View>
+        </Row>
         <Label>Currency</Label>
         <Row style={{ flexWrap: 'wrap', marginBottom: space(2) }}>
           {COMMON_CURRENCIES.slice(0, 12).map((c) => <Chip key={c} label={c} selected={currency === c} onPress={() => setCurrency(c)} />)}

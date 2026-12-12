@@ -220,4 +220,12 @@ export const AR: Record<string, string> = {
   'It gets its own staff, services, shop code and subscription. Switch between salons by tapping the salon name at the top.': 'سيكون له موظفون وخدمات ورمز محل واشتراك خاص به. للتبديل بين الصالونات اضغط على اسم الصالون في الأعلى.',
   'Your salons use different currencies, so totals are shown per salon below.': 'صالوناتك تستخدم عملات مختلفة، لذلك تظهر الإجماليات لكل صالون أدناه.',
   'Staff accounts cannot create a shop': 'لا يمكن لحسابات الموظفين إنشاء محل', 'You are not the owner of this salon': 'أنت لست مالك هذا الصالون',
+  // ---- salon logo
+  'Salon logo': 'شعار الصالون', 'Salon logo (optional)': 'شعار الصالون (اختياري)', 'Choose logo': 'اختر الشعار',
+  'Change logo': 'تغيير الشعار', 'Add logo': 'إضافة شعار', 'Remove logo': 'إزالة الشعار', 'Salon created': 'تم إنشاء الصالون',
+  'Shown beside your salon name and on PDF reports.': 'يظهر بجانب اسم صالونك وفي تقارير PDF.',
+  'Shown beside your salon name at the top of every screen and on PDF reports. A square image works best.': 'يظهر بجانب اسم صالونك أعلى كل شاشة وفي تقارير PDF. الصورة المربعة هي الأفضل.',
+  'That image is too large. Pick one under 2 MB.': 'الصورة كبيرة جداً. اختر صورة أقل من 2 ميغابايت.',
+  'Only the salon owner can change the logo': 'فقط مالك الصالون يمكنه تغيير الشعار',
+  'The logo could not be uploaded ({error}). You can add it later in Settings.': 'تعذر رفع الشعار ({error}). يمكنك إضافته لاحقاً من الإعدادات.',
 };

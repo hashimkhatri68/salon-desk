@@ -87,7 +87,7 @@ export function TransactionsView({ title, onlyMine = false, defaultStatus = '', 
   const doExport = async () => {
     setExporting(true); setExportMsg(null);
     try {
-      const n = await exportTransactionsPdf({ filters, employeeName: emp.name, money, shopName: business.name, title });
+      const n = await exportTransactionsPdf({ filters, employeeName: emp.name, money, shopName: business.name, logoUrl: business.logo_url, title });
       setExportMsg(`PDF ready: ${n} transactions on A4.`);
     } catch (e) {
       setExportMsg(e instanceof Error ? e.message : String(e));

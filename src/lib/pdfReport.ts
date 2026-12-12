@@ -14,7 +14,7 @@ const STATUS_LABEL: Record<string, string> = { paid: 'Paid', partial: 'Part paid
 
 type Money = (v: number | null | undefined) => string;
 export type PdfTable = { title: string; headers: string[]; rows: (string | number)[][]; widths?: number[]; right?: number[] };
-export type PdfReport = { shopName: string; title: string; period: string; summary?: [string, string][]; tables: PdfTable[]; footnote?: string };
+export type PdfReport = { shopName: string; logoUrl?: string | null; title: string; period: string; summary?: [string, string][]; tables: PdfTable[]; footnote?: string };
 
 const esc = (v: unknown) => tr(String(v ?? '')).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
@@ -41,7 +41,8 @@ export function reportHtml(r: PdfReport) {
 @page { size: A4 portrait; margin: 14mm 12mm 16mm; }
 * { box-sizing: border-box; }
 body { font-family: -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif; color: #0F172A; font-size: 9pt; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.head { background: #0A1E52; color: #fff; padding: 10px 14px; border-bottom: 3px solid #D4A53C; border-radius: 6px; }
+.head { background: #0A1E52; color: #fff; padding: 10px 14px; border-bottom: 3px solid #D4A53C; border-radius: 6px; display: flex; align-items: center; gap: 12px; }
+.head .logo { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #fff; flex: none; }
 .head .shop { font-size: 15pt; font-weight: 800; }
 .head .title { font-size: 11pt; color: #D4A53C; font-weight: 700; margin-top: 2px; }
 .head .period { font-size: 9pt; color: #C9D3E8; margin-top: 2px; }
@@ -60,7 +61,7 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .empty { color: #94A3B8; text-align: center; padding: 10px; }
 .foot { margin-top: 14px; font-size: 8pt; color: #64748B; display: flex; justify-content: space-between; }
 </style></head><body>
-<div class="head"><div class="shop">${esc(r.shopName)}</div><div class="title">${esc(r.title)}</div><div class="period">${esc(r.period)}</div></div>
+<div class="head">${r.logoUrl ? `<img class="logo" src="${esc(r.logoUrl)}" alt="">` : ''}<div><div class="shop">${esc(r.shopName)}</div><div class="title">${esc(r.title)}</div><div class="period">${esc(r.period)}</div></div></div>
 ${summary}${tables}
 <div class="foot"><span>${esc(r.footnote ?? '')}</span><span>${esc(tr('Generated {when}', { when: new Date().toLocaleString() }))} · ${esc('Using the SalonQA platform')} · ${esc(tr('Powered by'))} MHK Digital Solutions</span></div>
 </body></html>`;
@@ -113,12 +114,13 @@ function transactionsTable(rows: SaleLedgerRow[], employeeName: (id: string) => 
 
 /** Transactions list as an A4 PDF. Returns the number of transactions. */
 export async function exportTransactionsPdf(opts: {
-  filters: SaleFilters; employeeName: (id: string) => string; money: Money; shopName: string; title: string;
+  filters: SaleFilters; employeeName: (id: string) => string; money: Money; shopName: string; logoUrl?: string | null; title: string;
 }) {
   const rows = await fetchAllSales(opts.filters);
   const sum = (f: (r: SaleLedgerRow) => number) => rows.reduce((a, r) => a + Math.round(Number(f(r) || 0) * 100), 0) / 100;
   await sharePdf({
     shopName: opts.shopName,
+    logoUrl: opts.logoUrl,
     title: opts.title,
     period: periodLabel(opts.filters.from, opts.filters.to),
     summary: [
@@ -133,12 +135,13 @@ export async function exportTransactionsPdf(opts: {
 /** Full sales report for a period: summary, payment mix, staff, services and every transaction. */
 export async function exportSalesReportPdf(opts: {
   from: string; to: string; label: string; k: Kpis; perf: EmployeePerformance[]; services: { name: string; q: number; r: number }[];
-  employeeName: (id: string) => string; money: Money; shopName: string;
+  employeeName: (id: string) => string; money: Money; shopName: string; logoUrl?: string | null;
 }) {
   const { k, money } = opts;
   const rows = await fetchAllSales({ from: opts.from, to: opts.to });
   await sharePdf({
     shopName: opts.shopName,
+    logoUrl: opts.logoUrl,
     title: `${tr('Sales report')} · ${tr(opts.label)}`,
     period: periodLabel(opts.from, opts.to),
     summary: [

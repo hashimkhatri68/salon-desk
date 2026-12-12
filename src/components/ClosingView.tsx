@@ -68,6 +68,7 @@ export function ClosingView({ date: initialDate, edges }: { date?: string; edges
     try {
       await sharePdf({
         shopName: business.name,
+        logoUrl: business.logo_url,
         title: 'Daily closing report',
         period: longDate(date),
         summary: [
