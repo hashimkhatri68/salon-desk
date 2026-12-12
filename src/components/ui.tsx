@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
-  ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView,
   StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -340,3 +340,15 @@ const styles = StyleSheet.create({
   sheetBackdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space(5), paddingBottom: space(8) },
 });
+
+export function PoweredBy() {
+  return (
+    <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://mhkdigitals.com')}
+      style={({ pressed }) => [{ alignItems: 'center', paddingVertical: space(4), marginTop: space(4) }, pressed && { opacity: 0.6 }]}>
+      <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
+        Powered by <Text style={{ color: colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
+      </Text>
+      <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>mhkdigitals.com</Text>
+    </Pressable>
+  );
+}

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Button, Card, ErrorBox, Field, H1, ListRow, Muted, Screen, SectionHeader } from '@/components/ui';
+import { Button, Card, ErrorBox, Field, H1, ListRow, Muted, PoweredBy, Screen, SectionHeader } from '@/components/ui';
 import { updateBusiness } from '@/lib/api';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { parseAmount } from '@/lib/money';
@@ -89,6 +89,7 @@ export default function Settings() {
 
       <Button title="Sign out" icon="log-out-outline" variant="danger" style={{ marginTop: space(6) }}
         onPress={async () => { await signOut(); router.replace('/welcome'); }} />
+      <PoweredBy />
     </Screen>
   );
 }
