@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Alert, Share, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useEmployees, useMoney, useToday } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
 import { closeDay, dayTotals, getClosing } from '@/lib/api';
 import { addDays, longDate } from '@/lib/dates';
 import { parseAmount } from '@/lib/money';
+import { sharePdf } from '@/lib/pdfReport';
 import type { DayTotals } from '@/lib/types';
 import { useShop } from '@/providers/AuthProvider';
 import { useSync } from '@/providers/SyncProvider';
@@ -59,23 +60,38 @@ export function ClosingView({ date: initialDate, edges }: { date?: string; edges
     }
   };
 
-  const shareReport = () => {
+  const shareReport = async () => {
     if (!t) return;
-    const lines = [
-      `${business.name} - Daily closing ${longDate(date)}`,
-      `Transactions: ${t.transactions}  Customers: ${t.customers}`,
-      `Gross sales: ${money(t.gross_sales)}`,
-      `Discounts: ${money(t.discounts)}`,
-      `Refunds: ${money(t.refunds)}  Cancelled: ${t.cancelled_count} (${money(t.cancelled_value)})`,
-      `Net sales: ${money(t.net_sales)}`,
-      `Cash: ${money(t.cash_collected)}  Card: ${money(t.card_collected)}  Digital: ${money(t.digital_collected)}  Other: ${money(t.other_collected)}`,
-      `Total collected: ${money(t.total_collected)}  Outstanding: ${money(t.outstanding)}`,
-      `Opening float: ${money(opening)}  Expected cash: ${money(expected)}  Counted: ${money(actual ?? 0)}  Variance: ${money(variance ?? 0)}`,
-      closed ? `Closed by ${emp.name(closed.closed_by)} at ${new Date(closed.closed_at).toLocaleString()}` : 'Not closed yet',
-      closed?.notes ? `Notes: ${closed.notes}` : '',
-    ].filter(Boolean);
-    lines.push('', 'Using the SalonQA platform');
-    Share.share({ message: lines.join('\n') });
+    try {
+      await sharePdf({
+        shopName: business.name,
+        title: 'Daily closing report',
+        period: longDate(date),
+        summary: [
+          ['Transactions', String(t.transactions)], ['Customers', String(t.customers)],
+          ['Net sales', money(t.net_sales)], ['Total collected', money(t.total_collected)],
+          ['Outstanding', money(t.outstanding)], ['Status', closed ? 'Closed' : 'Not closed yet'],
+        ],
+        tables: [
+          { title: 'Sales', headers: ['Item', 'Amount'], widths: [60, 40], right: [1], rows: [
+            ['Gross sales', money(t.gross_sales)], ['Discounts', money(t.discounts)], ['Refunds', money(t.refunds)],
+            [`Cancelled (${t.cancelled_count})`, money(t.cancelled_value)], ['Net sales', money(t.net_sales)],
+          ] },
+          { title: 'Collections', headers: ['Method', 'Amount'], widths: [60, 40], right: [1], rows: [
+            ['Cash', money(t.cash_collected)], ['Card', money(t.card_collected)], ['Digital (wallet + bank)', money(t.digital_collected)],
+            ['Other', money(t.other_collected)], ['Total collected', money(t.total_collected)],
+          ] },
+          { title: 'Cash drawer', headers: ['Item', 'Amount'], widths: [60, 40], right: [1], rows: [
+            ['Opening float', money(opening)], ['Expected cash', money(expected)], ['Counted cash', money(actual ?? 0)], ['Difference', money(variance ?? 0)],
+          ] },
+        ],
+        footnote: closed
+          ? `Closed by ${emp.name(closed.closed_by)} at ${new Date(closed.closed_at).toLocaleString()}${closed.notes ? ` · Notes: ${closed.notes}` : ''}`
+          : 'Day not closed yet',
+      }, `closing_${date}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   };
 
   return (
@@ -153,7 +169,7 @@ export function ClosingView({ date: initialDate, edges }: { date?: string; edges
           <ErrorBox message={error} />
           <View style={{ gap: 10 }}>
             {!closed && <Button title="Close the day" icon="lock-closed" onPress={confirmClose} loading={busy} />}
-            <Button title="Share report" icon="share-outline" variant="secondary" onPress={shareReport} />
+            <Button title="Share report (PDF)" icon="document-text-outline" variant="secondary" onPress={shareReport} />
           </View>
         </>
       )}

@@ -7,7 +7,7 @@ import { useEmployees, useMoney, useToday } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
 import { collectionsByDay, listClosings, salesByDay, servicesByEmployee } from '@/lib/api';
 import { addDays, addMonths, monthEnd, monthStart, shortDate, weekStart } from '@/lib/dates';
-import { exportTransactionsCsv } from '@/lib/exportCsv';
+import { exportSalesReportPdf } from '@/lib/pdfReport';
 import { computeKpis, dailySeries, employeePerformance, paymentDistribution } from '@/lib/reports';
 import { plural } from '@/lib/money';
 import { methodLabel } from '@/lib/types';
@@ -24,6 +24,7 @@ export default function Reports() {
   const emp = useEmployees();
   const [preset, setPreset] = useState<Preset>('week');
   const [exportMsg, setExportMsg] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const range = {
     today: { from: today, to: today, label: 'Today' },
@@ -52,9 +53,17 @@ export default function Reports() {
     <Screen onRefresh={() => { sales.refresh(); coll.refresh(); svc.refresh(); closings.refresh(); }} refreshing={sales.refreshing}>
       <Row style={{ justifyContent: 'space-between', marginBottom: space(3) }}>
         <H1>Reports</H1>
-        <Button title="Export" icon="share-outline" size="md" variant="secondary" onPress={async () => {
-          try { setExportMsg(`Exported ${await exportTransactionsCsv({ from: range.from, to: range.to }, emp.name, business.currency)} transactions.`); }
-          catch (e) { setExportMsg(e instanceof Error ? e.message : String(e)); }
+        <Button title="PDF" icon="document-text-outline" size="md" variant="secondary" loading={exporting} onPress={async () => {
+          setExporting(true); setExportMsg(null);
+          try {
+            const n = await exportSalesReportPdf({
+              from: range.from, to: range.to, label: range.label, k, perf: employeePerformance(sales.data ?? []),
+              services: [...byService.entries()].map(([name, v]) => ({ name, q: v.q, r: v.r })).sort((a, b) => b.r - a.r),
+              employeeName: emp.name, money, shopName: business.name,
+            });
+            setExportMsg(`PDF ready: sales report with ${n} transactions on A4.`);
+          } catch (e) { setExportMsg(e instanceof Error ? e.message : String(e)); }
+          finally { setExporting(false); }
         }} />
       </Row>
       {exportMsg && <Muted style={{ marginBottom: space(2) }}>{exportMsg}</Muted>}

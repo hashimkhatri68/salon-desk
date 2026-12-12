@@ -4,7 +4,7 @@ import { useEmployees, useMoney, useToday } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
 import { listSales, listServices, SaleFilters } from '@/lib/api';
 import { addDays, monthStart } from '@/lib/dates';
-import { exportTransactionsCsv } from '@/lib/exportCsv';
+import { exportTransactionsPdf } from '@/lib/pdfReport';
 import { sumMoney } from '@/lib/money';
 import { PAYMENT_METHODS, SaleLedgerRow } from '@/lib/types';
 import { useShop } from '@/providers/AuthProvider';
@@ -84,8 +84,8 @@ export function TransactionsView({ title, onlyMine = false, defaultStatus = '', 
   const doExport = async () => {
     setExporting(true); setExportMsg(null);
     try {
-      const n = await exportTransactionsCsv(filters, emp.name, business.currency);
-      setExportMsg(`Exported ${n} transactions.`);
+      const n = await exportTransactionsPdf({ filters, employeeName: emp.name, money, shopName: business.name, title });
+      setExportMsg(`PDF ready: ${n} transactions on A4.`);
     } catch (e) {
       setExportMsg(e instanceof Error ? e.message : String(e));
     } finally {
@@ -97,7 +97,7 @@ export function TransactionsView({ title, onlyMine = false, defaultStatus = '', 
     <Screen onRefresh={first.refresh} refreshing={first.refreshing}>
       <Row style={{ justifyContent: 'space-between', marginBottom: space(3) }}>
         <H1>{title}</H1>
-        {allowExport && <Button title="Export" icon="share-outline" size="md" variant="secondary" onPress={doExport} loading={exporting} />}
+        {allowExport && <Button title="PDF" icon="document-text-outline" size="md" variant="secondary" onPress={doExport} loading={exporting} />}
       </Row>
       <SyncBanner />
       {exportMsg && <Muted style={{ marginBottom: space(2) }}>{exportMsg}</Muted>}
