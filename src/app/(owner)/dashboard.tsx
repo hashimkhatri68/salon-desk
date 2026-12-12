@@ -53,10 +53,12 @@ export default function Dashboard() {
 
   return (
     <Screen onRefresh={refresh} refreshing={sales.refreshing}>
-      <Row style={{ justifyContent: 'space-between', marginBottom: space(3) }}>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'center', gap: space(3) }}>
+        <H1 numberOfLines={1} style={{ flex: 1 }}>{business.name}</H1>
+        <Muted style={{ textAlign: 'right' }}>{longDate(today)}</Muted>
+      </Row>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: space(3) }}>
         <View style={{ flex: 1 }}>
-          <Muted>{longDate(today)}</Muted>
-          <H1 numberOfLines={1}>{business.name}</H1>
           <PlatformBadge />
         </View>
         <Pressable onPress={() => router.push('/alerts')} hitSlop={10} style={{ padding: 6 }} accessibilityLabel="Alerts">
