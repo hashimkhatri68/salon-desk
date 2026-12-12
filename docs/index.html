@@ -7,7 +7,7 @@
 <meta name="description" content="SalonQA: record every service, track every payment and see your salon live from anywhere. Android app by MHK Digital Solutions, Qatar.">
 <meta property="og:title" content="SalonQA · Salon & barber shop management app">
 <meta property="og:description" content="Bill customers in seconds, track cash, card and wallet payments, and see staff performance live. Download the Android app.">
-<meta property="og:image" content="https://hashimkhatri68.github.io/salon-desk/img/logo.jpg">
+<meta property="og:image" content="https://hashimkhatri68.github.io/salonqa/img/logo.jpg">
 <meta name="theme-color" content="#0A1E52">
 <link rel="icon" href="img/icon.png">
 <style>
@@ -49,7 +49,7 @@
     <img class="logo" src="img/logo.jpg" alt="SalonQA, salon and barber management">
     <h1>Your whole salon <span>in your pocket.</span></h1>
     <p>Record every service, track every payment, and see your shop live from anywhere. For salons and barber shops in Qatar, in English and Arabic.</p>
-    <a class="btn" id="dl" href="https://github.com/hashimkhatri68/salon-desk/releases/download/latest/SalonQA.apk">
+    <a class="btn" id="dl" href="https://github.com/hashimkhatri68/salonqa/releases/download/latest/SalonQA.apk">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
       Download for Android
     </a>
@@ -104,7 +104,7 @@
     <p>Powered by <a href="https://mhkdigitals.com" style="color:#D4A53C;font-weight:700">MHK Digital Solutions</a></p>
   </footer>
 <script>
-  fetch('https://github.com/hashimkhatri68/salon-desk/releases/download/latest/version.json?t=' + Date.now())
+  fetch('https://github.com/hashimkhatri68/salonqa/releases/download/latest/version.json?t=' + Date.now())
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) { if (j && j.version) document.getElementById('ver').textContent = 'Version ' + j.version + ' · Free download · Android phones and tablets'; })
     .catch(function () {});

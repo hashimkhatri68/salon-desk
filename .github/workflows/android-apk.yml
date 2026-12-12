@@ -33,7 +33,7 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk out/SalonQA.apk
           NOTES="$(git log -1 --pretty=%s)"
-          jq -n --arg v "$VERSION" --arg n "$NOTES" --arg u "https://github.com/${{ github.repository }}/releases/download/latest/SalonQA.apk" \
+          jq -n --arg v "$VERSION" --arg n "$NOTES" --arg u "https://github.com/hashimkhatri68/salonqa/releases/download/latest/SalonQA.apk" \
             '{version:$v, notes:$n, url:$u}' > out/version.json
       - uses: actions/upload-artifact@v4
         with: { name: SalonQA-apk, path: out/SalonQA.apk }
@@ -43,3 +43,10 @@ jobs:
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest out/SalonQA.apk out/version.json --title "SalonQA v$VERSION" \
             --notes "Version $VERSION: $(git log -1 --pretty=%s). Built from ${GITHUB_SHA::7}. On your Android phone, download SalonQA.apk and open it to install."
+      - name: Publish to the public SalonQA download repo
+        env: { GH_TOKEN: '${{ secrets.SALONQA_PUBLISH_TOKEN }}' }
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "SALONQA_PUBLISH_TOKEN not set, skipping"; exit 0; fi
+          gh release delete latest -R hashimkhatri68/salonqa --yes --cleanup-tag || true
+          gh release create latest out/SalonQA.apk out/version.json -R hashimkhatri68/salonqa --title "SalonQA v$VERSION" \
+            --notes "SalonQA version $VERSION for Android. Download SalonQA.apk on your phone and open it to install. Powered by MHK Digital Solutions."
