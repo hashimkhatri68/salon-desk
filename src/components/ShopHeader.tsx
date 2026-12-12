@@ -34,8 +34,8 @@ function AlertsBell() {
 /** Small SalonQA wordmark: the platform the salon runs on. */
 function PoweredBySalonQA() {
   return (
-    <View accessibilityLabel="Powered by SalonQA" style={{ backgroundColor: '#000A2D', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2 }}>
-      <Image source={require('../../assets/salonqa-wordmark.png')} style={{ width: 52, height: 17 }} resizeMode="contain" />
+    <View accessibilityLabel="Powered by SalonQA" style={{ backgroundColor: '#01072F', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2 }}>
+      <Image source={require('../../assets/salonqa-wordmark.png')} style={{ width: 70, height: 15 }} resizeMode="contain" />
     </View>
   );
 }

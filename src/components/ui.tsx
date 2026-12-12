@@ -265,9 +265,9 @@ export function PlatformBadge({ shopName, compact }: { shopName?: string; compac
   const h = compact ? 21 : 27;
   return (
     <Row gap={8} style={{ marginTop: compact ? 4 : 6 }}>
-      <View style={{ backgroundColor: '#000A2D', borderRadius: compact ? 6 : 8, paddingHorizontal: compact ? 5 : 6, paddingVertical: compact ? 2 : 3, borderWidth: 1, borderColor: tint(colors.gold, 0.6) }}>
+      <View style={{ backgroundColor: '#01072F', borderRadius: compact ? 6 : 8, paddingHorizontal: compact ? 5 : 6, paddingVertical: compact ? 2 : 3, borderWidth: 1, borderColor: tint(colors.gold, 0.6) }}>
         <Image source={require('../../assets/salonqa-wordmark.png')} accessibilityLabel="SalonQA"
-          style={{ width: Math.round(h * 3.09), height: h }} resizeMode="contain" />
+          style={{ width: Math.round(h * 4.66), height: h }} resizeMode="contain" />
       </View>
       <Muted style={[{ flex: 1 }, compact && { fontSize: 13 }]} numberOfLines={2}>{shopName ? `${shopName}\n` : ''}Using the SalonQA platform</Muted>
     </Row>

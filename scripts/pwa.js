@@ -15,7 +15,7 @@ const manifest = {
   scope: `${base}/`,
   display: 'standalone',
   orientation: 'portrait',
-  background_color: '#000A2D',
+  background_color: '#01072F',
   theme_color: '#0A1E52',
   icons: [
     { src: `${base}/pwa/icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
