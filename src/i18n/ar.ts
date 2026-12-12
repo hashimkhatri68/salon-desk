@@ -207,4 +207,17 @@ export const AR: Record<string, string> = {
   'Digital (wallet + bank)': 'رقمي (محفظة + بنك)', 'PAID': 'مدفوع', 'UNPAID': 'غير مدفوع', 'PART PAID': 'مدفوع جزئياً', 'REFUNDED': 'مسترد',
   'CANCELLED': 'ملغى', 'SYNCING': 'جارٍ المزامنة', '{n}% vs same days': '{n}% مقارنة بنفس الأيام',
   '(entered by {name})': '(أدخله {name})', '{n} off': 'خصم {n}', '{n} × {price}': '{n} × {price}', 'no owner email': 'لا يوجد بريد للمالك',
+  // ---- multi-salon
+  'Your salons': 'صالوناتك', 'Switch salon': 'تبديل الصالون', 'All salons overview': 'نظرة عامة على كل الصالونات',
+  'Sales of every salon together': 'مبيعات كل الصالونات معاً', 'Add another salon': 'إضافة صالون آخر',
+  'Its own staff, shop code and subscription': 'موظفون ورمز محل واشتراك خاص به', '{n} salons': '{n} صالونات',
+  'Expired': 'منتهي', 'Create salon': 'إنشاء الصالون', 'All salons': 'كل الصالونات',
+  'Total sales, all salons': 'إجمالي المبيعات، كل الصالونات', '{amount} still unpaid': '{amount} غير مدفوع بعد',
+  'Sales by salon': 'المبيعات حسب الصالون', 'Each salon': 'كل صالون', 'Open this salon': 'فتح هذا الصالون',
+  'Salons ({n})': 'الصالونات ({n})', 'Salons': 'الصالونات', 'Salon': 'الصالون',
+  'Each salon has its own staff, shop code and subscription.': 'لكل صالون موظفوه ورمز محله واشتراكه الخاص.',
+  'Some sales are still waiting to sync. Connect to the internet and wait for them to finish, then switch.': 'بعض المبيعات لم تتم مزامنتها بعد. اتصل بالإنترنت وانتظر حتى تكتمل، ثم بدّل الصالون.',
+  'It gets its own staff, services, shop code and subscription. Switch between salons by tapping the salon name at the top.': 'سيكون له موظفون وخدمات ورمز محل واشتراك خاص به. للتبديل بين الصالونات اضغط على اسم الصالون في الأعلى.',
+  'Your salons use different currencies, so totals are shown per salon below.': 'صالوناتك تستخدم عملات مختلفة، لذلك تظهر الإجماليات لكل صالون أدناه.',
+  'Staff accounts cannot create a shop': 'لا يمكن لحسابات الموظفين إنشاء محل', 'You are not the owner of this salon': 'أنت لست مالك هذا الصالون',
 };

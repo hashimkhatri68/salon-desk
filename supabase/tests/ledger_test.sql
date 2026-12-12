@@ -27,7 +27,7 @@ select pg_temp.assert((select count(*) from services) = 8, 'default services see
 select pg_temp.assert((select currency from businesses) = 'GBP', 'currency upper-cased');
 select public.upsert_service(id, name, 20, true, null) from services where name = 'Regular Haircut';
 select public.upsert_service(id, name, 10, true, null) from services where name = 'Beard Trim';
-select pg_temp.expect_error($$select public.create_business('Again','x')$$, 'already belongs');
+-- (owners may add more salons: see MULTI-SALON TESTS at the end)
 reset role;
 
 -- Staff accounts (what the edge function does) -------------------------
@@ -211,3 +211,40 @@ begin
   raise notice 'SUBSCRIPTION TESTS PASSED';
 end $$;
 \echo SUBSCRIPTION TESTS PASSED
+
+-- MULTI-SALON TESTS -----------------------------------------------------
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+select id as biz1 from businesses \gset
+select pg_temp.assert((select count(*) from my_businesses()) = 1, 'one salon to start');
+select public.create_business('Second Cuts', 'Olivia Owner', 'qar', 'Asia/Qatar') as biz2 \gset
+select pg_temp.assert(my_business_id() = :'biz2', 'new salon becomes active');
+select pg_temp.assert((select count(*) from my_businesses()) = 2, 'owner sees two salons');
+select pg_temp.assert((select count(*) from businesses) = 1 and (select name from businesses) = 'Second Cuts', 'RLS shows only the active salon');
+select pg_temp.assert((select count(*) from sales) = 0, 'no sales leak from the first salon');
+select pg_temp.assert((select count(*) from services) = 8, 'second salon has its own services');
+select public.record_sale(jsonb_build_object('id', gen_random_uuid(),
+  'items', jsonb_build_array(jsonb_build_object('service_id', (select id from services where name = 'Beard Trim')))));
+select public.set_active_business(:'biz1');
+select pg_temp.assert(my_business_id() = :'biz1', 'switched back');
+select pg_temp.assert((select name from businesses) = 'Test Cuts', 'first salon visible again');
+select pg_temp.assert((select count(*) from sales where business_id = :'biz2') = 0, 'second salon sales hidden');
+select pg_temp.assert((select count(*) from owner_overview(current_date - 400, current_date + 1)) = 2, 'overview lists both salons');
+select pg_temp.assert((select transactions from owner_overview(current_date - 400, current_date + 1) where business_id = :'biz2') = 1, 'overview counts second salon sale');
+-- a device can ask for a salon with the x-salon-id header, whatever the last choice was
+select set_config('request.headers', json_build_object('x-salon-id', :'biz2')::text, false);
+select pg_temp.assert(my_business_id() = :'biz2', 'header picks the salon');
+select pg_temp.assert((select name from businesses) = 'Second Cuts', 'header salon visible');
+select set_config('request.headers', '{"x-salon-id":"00000000-0000-0000-0000-000000000999"}', false);
+select pg_temp.assert(my_business_id() = :'biz1', 'unknown header falls back to the saved choice');
+select set_config('request.headers', '', false);
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select pg_temp.expect_error($$select public.create_business('Mine','x')$$, 'Staff accounts cannot');
+select pg_temp.expect_error(format('select public.set_active_business(%L)', :'biz2'), 'not the owner');
+select pg_temp.assert((select count(*) from owner_overview(current_date - 400, current_date + 1)) = 0, 'staff see no overview');
+select pg_temp.assert((select count(*) from my_businesses()) = 0, 'staff have no salon list');
+reset role;
+\echo MULTI-SALON TESTS PASSED

@@ -8,7 +8,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-salon-id',
 };
 
 export const staffEmail = (shopCode: string, username: string) =>
@@ -45,7 +45,8 @@ Deno.serve(async (req) => {
       auth: { persistSession: false },
     });
     const caller = createClient(url, pickKey('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY'), {
-      global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+      // x-salon-id: the salon picked on the owner's device (owners can have several salons)
+      global: { headers: { Authorization: req.headers.get('Authorization') ?? '', 'x-salon-id': req.headers.get('x-salon-id') ?? '' } },
       auth: { persistSession: false },
     });
 

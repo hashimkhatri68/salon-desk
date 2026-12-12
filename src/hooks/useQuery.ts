@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAuth } from '@/providers/AuthProvider';
 import { useSync } from '@/providers/SyncProvider';
 
 /**
@@ -8,6 +9,8 @@ import { useSync } from '@/providers/SyncProvider';
  */
 export function useQuery<T>(fetcher: () => Promise<T>, deps: unknown[] = []) {
   const { version } = useSync();
+  // Owners with several salons: reload (and drop the old salon's data) when they switch.
+  const salonId = useAuth().business?.id;
   const [data, setData] = useState<T | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -29,7 +32,11 @@ export function useQuery<T>(fetcher: () => Promise<T>, deps: unknown[] = []) {
     }
   }, []);
 
-  useEffect(() => { setLoading(true); run('initial'); }, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  const lastSalon = useRef(salonId);
+  useEffect(() => {
+    if (lastSalon.current !== salonId) { lastSalon.current = salonId; setData(undefined); }
+    setLoading(true); run('initial');
+  }, [...deps, salonId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (version > 0) run('silent'); }, [version, run]);
   useFocusEffect(useCallback(() => { run('silent'); }, [run]));
 

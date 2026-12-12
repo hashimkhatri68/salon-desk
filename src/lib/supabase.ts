@@ -2,6 +2,7 @@ import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
+import { getSelectedSalon } from './salon';
 
 // The shop's Supabase project. The publishable key is designed to ship inside
 // apps (Row Level Security protects the data); override both with a .env file.
@@ -21,6 +22,18 @@ export const supabase = createClient(url || 'http://localhost', anonKey || 'miss
     detectSessionInUrl: false,
   },
   realtime: { params: { eventsPerSecond: 10 } },
+  global: {
+    // Tell the server which of the owner's salons this device is showing.
+    fetch: (input, init) => {
+      const salon = getSelectedSalon();
+      const href = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      // Only database and function calls need it (not sign-in requests).
+      if (!salon || !/\/(rest|functions)\/v1\//.test(href)) return fetch(input, init);
+      const headers = new Headers(init?.headers);
+      headers.set('x-salon-id', salon);
+      return fetch(input, { ...init, headers });
+    },
+  },
 });
 
 // Refresh tokens only while the app is in the foreground.

@@ -7,12 +7,15 @@ import { updateBusiness } from '@/lib/api';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { parseAmount } from '@/lib/money';
 import { useAuth, useShop } from '@/providers/AuthProvider';
+import { SalonSwitcherSheet } from '@/components/SalonSwitcher';
+import { tr } from '@/i18n';
 import { colors, space } from '@/theme';
 
 export default function Settings() {
   const { business } = useShop();
   const sub = useSubscription();
-  const { refreshProfile, signOut } = useAuth();
+  const { refreshProfile, signOut, salons } = useAuth();
+  const [switching, setSwitching] = useState(false);
   const [name, setName] = useState(business.name);
   const [currency, setCurrency] = useState(business.currency);
   const [timezone, setTimezone] = useState(business.timezone);
@@ -21,6 +24,12 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Owners with several salons: show the newly picked salon's details after a switch.
+  useEffect(() => {
+    setName(business.name); setCurrency(business.currency); setTimezone(business.timezone);
+    setShopCode(business.shop_code); setThreshold(String(business.variance_alert_threshold ?? 0));
+    setMsg(null); setError(null);
+  }, [business.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
@@ -67,6 +76,14 @@ export default function Settings() {
         <ListRow icon="add-circle-outline" title="Record a sale" onPress={() => router.push('/new-sale')} />
         {sub.isAdmin && <ListRow icon="key-outline" title="SalonQA platform admin" subtitle="Shops, subscriptions and features" onPress={() => router.push('/platform-admin')} />}
       </Card>
+
+      <SectionHeader title="Your salons" />
+      <Card style={{ paddingVertical: 0 }}>
+        {salons.length > 1 && <ListRow icon="swap-horizontal-outline" title="Switch salon" subtitle={tr('{n} salons', { n: salons.length })} onPress={() => setSwitching(true)} />}
+        {salons.length > 1 && <ListRow icon="stats-chart-outline" title="All salons overview" subtitle="Sales of every salon together" onPress={() => router.push('/all-salons')} />}
+        <ListRow icon="add-circle-outline" title="Add another salon" subtitle="Its own staff, shop code and subscription" onPress={() => router.push('/add-salon')} />
+      </Card>
+      <SalonSwitcherSheet visible={switching} onClose={() => setSwitching(false)} />
 
       <SectionHeader title="Shop" />
       <Card>

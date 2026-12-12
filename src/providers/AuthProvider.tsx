@@ -4,6 +4,13 @@ import { staffEmail, staffPassword } from '@/lib/staffAuth';
 import { friendlyError, supabase } from '@/lib/supabase';
 import type { Business, Employee } from '@/lib/types';
 import { WEB_APP_URL } from '@/lib/version';
+import { clearSelectedSalon, getSelectedSalon, loadSelectedSalon, saveSelectedSalon } from '@/lib/salon';
+
+/** One of the owner's salons (owners can have several). */
+export interface SalonSummary {
+  id: string; name: string; shop_code: string; currency: string; timezone: string;
+  state: 'active' | 'grace' | 'expired' | 'suspended'; paid_until: string | null; active: boolean;
+}
 
 interface AuthState {
   loading: boolean;
@@ -18,6 +25,11 @@ interface AuthState {
   createShop(input: { shopName: string; ownerName: string; currency: string; timezone: string }): Promise<void>;
   refreshProfile(): Promise<void>;
   signOut(): Promise<void>;
+  /** the owner's salons (empty for staff) */
+  salons: SalonSummary[];
+  refreshSalons(): Promise<void>;
+  /** show another of the owner's salons on this device */
+  switchSalon(id: string): Promise<void>;
 }
 
 const Ctx = createContext<AuthState | null>(null);
@@ -28,14 +40,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [salons, setSalons] = useState<SalonSummary[]>([]);
+
+  const loadSalons = useCallback(async () => {
+    const { data, error } = await supabase.rpc('my_businesses');
+    if (!error && Array.isArray(data)) setSalons(data as SalonSummary[]);
+  }, []);
 
   const loadProfile = useCallback(async (s: Session | null) => {
     if (!s) {
+      clearSelectedSalon();
       setEmployee(null);
       setBusiness(null);
+      setSalons([]);
       setProfileLoaded(true);
       return;
     }
+    await loadSelectedSalon(s.user.id);
     const { data: emp } = await supabase
       .from('employees').select('*').eq('user_id', s.user.id).eq('active', true).maybeSingle();
     let biz: Business | null = null;
@@ -47,7 +68,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setEmployee(emp && biz ? (emp as Employee) : null);
     setBusiness(emp && biz ? biz : null);
     setProfileLoaded(true);
-  }, []);
+    if (emp?.role === 'owner') {
+      // forget a saved salon this account no longer owns
+      if (getSelectedSalon() && getSelectedSalon() !== emp.business_id) await saveSelectedSalon(s.user.id, null);
+      loadSalons();
+    } else {
+      setSalons([]);
+    }
+  }, [loadSalons]);
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
@@ -104,10 +132,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (error) throw new Error(/Invalid login/i.test(error.message) ? 'Shop code, username or PIN is wrong' : friendlyError(error.message));
     },
     async createShop({ shopName, ownerName, currency, timezone }) {
-      const { error } = await supabase.rpc('create_business', {
+      const { data: id, error } = await supabase.rpc('create_business', {
         p_name: shopName, p_owner_name: ownerName, p_currency: currency, p_timezone: timezone,
       });
       if (error) throw new Error(friendlyError(error.message));
+      // A second salon: open it on this device straight away.
+      if (session && employee && typeof id === 'string') await saveSelectedSalon(session.user.id, id);
+      await loadProfile(session);
+    },
+    salons,
+    refreshSalons: loadSalons,
+    async switchSalon(id) {
+      if (!session) return;
+      await saveSelectedSalon(session.user.id, id);
+      // Remember it on the server too (used when no device choice is sent, e.g. live updates).
+      await supabase.rpc('set_active_business', { p_business: id });
       await loadProfile(session);
     },
     async refreshProfile() {
@@ -116,7 +155,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async signOut() {
       await supabase.auth.signOut();
     },
-  }), [loading, session, employee, business, profileLoaded, loadProfile]);
+  }), [loading, session, employee, business, profileLoaded, loadProfile, salons, loadSalons]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
