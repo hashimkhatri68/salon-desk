@@ -1,3 +1,5 @@
+import { LockedCard } from '@/components/SubscriptionBanner';
+import { useSubscription } from '@/providers/SubscriptionProvider';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -23,6 +25,19 @@ type PayMode = 'now' | 'later';
  * discount, choose payment, save. Designed for one-handed use in seconds.
  */
 export function NewSale() {
+  const sub = useSubscription();
+  if (sub.readOnly) {
+    return (
+      <Screen>
+        <H1>New sale</H1>
+        <LockedCard title="New sales are paused" body="This shop's SalonQA subscription is not active, so new sales can't be recorded. Your existing data is safe and still visible." />
+      </Screen>
+    );
+  }
+  return <NewSaleForm />;
+}
+
+function NewSaleForm() {
   const { me } = useShop();
   const money = useMoney();
   const sync = useSync();

@@ -11,3 +11,4 @@ create function auth.uid() returns uuid language sql stable as $$
 $$;
 grant usage on schema auth to anon, authenticated;
 grant usage on schema public to anon, authenticated;
+create table if not exists auth.users (id uuid primary key, email text);

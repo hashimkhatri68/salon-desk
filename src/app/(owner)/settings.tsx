@@ -1,3 +1,4 @@
+import { useSubscription } from '@/providers/SubscriptionProvider';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Button, Card, ErrorBox, Field, H1, ListRow, Muted, PoweredBy, Screen, SectionHeader } from '@/components/ui';
@@ -9,6 +10,7 @@ import { colors, space } from '@/theme';
 
 export default function Settings() {
   const { business } = useShop();
+  const sub = useSubscription();
   const { refreshProfile, signOut } = useAuth();
   const [name, setName] = useState(business.name);
   const [currency, setCurrency] = useState(business.currency);
@@ -62,6 +64,7 @@ export default function Settings() {
         <ListRow icon="notifications-outline" title="Alerts" subtitle="Refunds, cancellations, closings, cash differences" onPress={() => router.push('/alerts')} />
         <ListRow icon="shield-checkmark-outline" title="Audit trail" subtitle="Every change, who made it and when" onPress={() => router.push('/audit')} />
         <ListRow icon="add-circle-outline" title="Record a sale" onPress={() => router.push('/new-sale')} />
+        {sub.isAdmin && <ListRow icon="key-outline" title="SalonQA platform admin" subtitle="Shops, subscriptions and features" onPress={() => router.push('/platform-admin')} />}
       </Card>
 
       <SectionHeader title="Shop" />

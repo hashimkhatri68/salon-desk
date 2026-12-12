@@ -151,3 +151,23 @@ export async function listAudit(limit = 100) {
     id: number; actor_id: string | null; action: string; entity: string; entity_id: string | null; details: Record<string, unknown>; created_at: string;
   }[];
 }
+
+// ---- SalonQA platform admin (MHK Digital Solutions only; enforced on the server) ----
+export interface AdminShop {
+  id: string; name: string; shop_code: string; created_at: string; subscription_status: 'active' | 'suspended';
+  paid_until: string | null; grace_days: number; features: Record<string, boolean>; subscription_note: string | null;
+  state: 'active' | 'grace' | 'expired' | 'suspended'; owner_email: string | null; staff_count: number; last_sale_at: string | null;
+}
+
+export async function adminListShops(): Promise<AdminShop[]> {
+  return ((await unwrap(supabase.rpc('admin_list_shops'))) ?? []) as AdminShop[];
+}
+
+export async function adminSetSubscription(input: {
+  businessId: string; status: 'active' | 'suspended'; paidUntil: string | null; graceDays: number; features: Record<string, boolean>; note: string | null;
+}) {
+  return unwrap(supabase.rpc('admin_set_subscription', {
+    p_business: input.businessId, p_status: input.status, p_paid_until: input.paidUntil,
+    p_grace_days: input.graceDays, p_features: input.features, p_note: input.note,
+  }));
+}

@@ -173,3 +173,41 @@ begin
   raise notice 'SHOP CODE TESTS PASSED';
 end $$;
 \echo SHOP CODE TESTS PASSED
+
+-- Subscriptions: grace keeps working, expired/suspended is read-only, admin functions are admin-only.
+do $$
+declare b businesses; owner uuid; ok boolean;
+begin
+  select * into b from businesses order by created_at limit 1;
+  owner := (select user_id from employees where business_id = b.id and role = 'owner' limit 1);
+  perform set_config('request.jwt.claim.sub', owner::text, true);
+  assert (my_subscription()->>'state') = 'active';
+  assert (my_subscription()->>'is_admin')::boolean = false;
+  begin perform admin_list_shops(); raise exception 'non-admin listed shops';
+  exception when others then assert sqlerrm like 'Only the platform admin%', sqlerrm; end;
+
+  insert into platform_admins(user_id) values (owner);
+  perform admin_set_subscription(b.id, 'active', (now() at time zone b.timezone)::date - 3, 7, '{"reports": false}'::jsonb, 'test');
+  assert (my_subscription()->>'state') = 'grace', my_subscription()::text;
+  assert (my_subscription()->'features'->>'reports') = 'false';
+  perform record_sale(jsonb_build_object('id', gen_random_uuid(),
+    'items', jsonb_build_array(jsonb_build_object('service_id', (select id from services where business_id = b.id limit 1)))));
+
+  perform admin_set_subscription(b.id, 'active', (now() at time zone b.timezone)::date - 30, 7, null, null);
+  assert (my_subscription()->>'state') = 'expired';
+  ok := false;
+  begin
+    perform record_sale(jsonb_build_object('id', gen_random_uuid(),
+      'items', jsonb_build_array(jsonb_build_object('service_id', (select id from services where business_id = b.id limit 1)))));
+  exception when others then ok := sqlerrm like 'SUBSCRIPTION_INACTIVE%'; end;
+  assert ok, 'expired shop must be read-only';
+  assert (select count(*) from sales where business_id = b.id) > 0, 'data still readable';
+
+  perform admin_set_subscription(b.id, 'suspended', null, null, null, null);
+  assert (my_subscription()->>'state') = 'suspended';
+  perform admin_set_subscription(b.id, 'active', null, null, '{}'::jsonb, null);
+  assert (my_subscription()->>'state') = 'active';
+  delete from platform_admins;
+  raise notice 'SUBSCRIPTION TESTS PASSED';
+end $$;
+\echo SUBSCRIPTION TESTS PASSED

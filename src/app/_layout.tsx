@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { Loading } from '@/components/ui';
 import { UpdatePrompt } from '@/components/UpdatePrompt';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
+import { SubscriptionProvider } from '@/providers/SubscriptionProvider';
 import { SyncProvider } from '@/providers/SyncProvider';
 import { colors } from '@/theme';
 
@@ -14,9 +15,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <SyncProvider>
-          <StatusBar style="dark" />
-          <AppStack />
-          <UpdatePrompt />
+          <SubscriptionProvider>
+            <StatusBar style="dark" />
+            <AppStack />
+            <UpdatePrompt />
+          </SubscriptionProvider>
         </SyncProvider>
       </AuthProvider>
     </SafeAreaProvider>
@@ -53,6 +56,7 @@ function AppStack() {
         <Stack.Screen name="services" options={{ title: 'Services & prices' }} />
         <Stack.Screen name="alerts" options={{ title: 'Alerts' }} />
         <Stack.Screen name="audit" options={{ title: 'Audit trail' }} />
+        <Stack.Screen name="platform-admin" options={{ title: 'SalonQA platform admin' }} />
       </Stack.Protected>
     </Stack>
   );

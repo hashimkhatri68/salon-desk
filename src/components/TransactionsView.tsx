@@ -1,3 +1,4 @@
+import { useSubscription } from '@/providers/SubscriptionProvider';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import { useEmployees, useMoney, useToday } from '@/hooks/useShopData';
@@ -31,6 +32,7 @@ export function TransactionsView({ title, onlyMine = false, defaultStatus = '', 
 }) {
   const { me, business } = useShop();
   const money = useMoney();
+  const sub = useSubscription();
   const today = useToday();
   const emp = useEmployees();
   const { pending } = useSync();
@@ -97,7 +99,7 @@ export function TransactionsView({ title, onlyMine = false, defaultStatus = '', 
     <Screen onRefresh={first.refresh} refreshing={first.refreshing}>
       <Row style={{ justifyContent: 'space-between', marginBottom: space(3) }}>
         <H1>{title}</H1>
-        {allowExport && <Button title="PDF" icon="document-text-outline" size="md" variant="secondary" onPress={doExport} loading={exporting} />}
+        {allowExport && sub.has('pdf_export') && <Button title="PDF" icon="document-text-outline" size="md" variant="secondary" onPress={doExport} loading={exporting} />}
       </Row>
       <SyncBanner />
       {exportMsg && <Muted style={{ marginBottom: space(2) }}>{exportMsg}</Muted>}

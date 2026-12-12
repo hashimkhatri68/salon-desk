@@ -1,3 +1,4 @@
+import { useSubscription } from '@/providers/SubscriptionProvider';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { View } from 'react-native';
@@ -16,6 +17,7 @@ import { colors, space } from '@/theme';
 
 export default function Employees() {
   const { business } = useShop();
+  const sub = useSubscription();
   const money = useMoney();
   const today = useToday();
   const emp = useEmployees();
@@ -32,7 +34,7 @@ export default function Employees() {
     <Screen onRefresh={() => { emp.refresh(); perf.refresh(); }} refreshing={perf.refreshing}>
       <Row style={{ justifyContent: 'space-between', marginBottom: space(3) }}>
         <H1>Employees</H1>
-        <Button title="Add" icon="person-add-outline" size="md" onPress={() => setAdding(true)} />
+        {sub.has('staff_accounts') && <Button title="Add" icon="person-add-outline" size="md" onPress={() => setAdding(true)} />}
       </Row>
       <Muted style={{ marginBottom: space(3) }}>Staff sign in with shop code {business.shop_code}, their username and PIN.</Muted>
       <Segmented options={[{ key: 'today', label: 'Today' }, { key: 'month', label: 'This month' }]} value={period} onChange={setPeriod} />

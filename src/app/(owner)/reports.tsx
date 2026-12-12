@@ -1,3 +1,5 @@
+import { LockedCard } from '@/components/SubscriptionBanner';
+import { useSubscription } from '@/providers/SubscriptionProvider';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -17,7 +19,21 @@ import { chartColors, colors, methodColor, space } from '@/theme';
 type Preset = 'today' | 'yesterday' | 'week' | 'month' | 'lastmonth' | '30d';
 
 export default function Reports() {
+  const sub = useSubscription();
+  if (!sub.has('reports')) {
+    return (
+      <Screen>
+        <H1>Reports</H1>
+        <LockedCard title="Reports are not included" body="Reports aren't part of this shop's SalonQA plan. Contact MHK Digital Solutions to add them." />
+      </Screen>
+    );
+  }
+  return <ReportsView />;
+}
+
+function ReportsView() {
   const { business } = useShop();
+  const sub = useSubscription();
   const money = useMoney();
   const today = useToday();
   const { isTablet } = useLayout();
@@ -53,7 +69,7 @@ export default function Reports() {
     <Screen onRefresh={() => { sales.refresh(); coll.refresh(); svc.refresh(); closings.refresh(); }} refreshing={sales.refreshing}>
       <Row style={{ justifyContent: 'space-between', marginBottom: space(3) }}>
         <H1>Reports</H1>
-        <Button title="PDF" icon="document-text-outline" size="md" variant="secondary" loading={exporting} onPress={async () => {
+        {sub.has('pdf_export') && <Button title="PDF" icon="document-text-outline" size="md" variant="secondary" loading={exporting} onPress={async () => {
           setExporting(true); setExportMsg(null);
           try {
             const n = await exportSalesReportPdf({
@@ -64,7 +80,7 @@ export default function Reports() {
             setExportMsg(`PDF ready: sales report with ${n} transactions on A4.`);
           } catch (e) { setExportMsg(e instanceof Error ? e.message : String(e)); }
           finally { setExporting(false); }
-        }} />
+        }} />}
       </Row>
       {exportMsg && <Muted style={{ marginBottom: space(2) }}>{exportMsg}</Muted>}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>

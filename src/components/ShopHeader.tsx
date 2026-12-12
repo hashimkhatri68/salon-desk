@@ -10,6 +10,7 @@ import { useQuery } from '@/hooks/useQuery';
 import { listNotifications } from '@/lib/api';
 import { longDate, shortDate, weekdayLabel } from '@/lib/dates';
 import { useShop } from '@/providers/AuthProvider';
+import { SubscriptionBanner } from '@/components/SubscriptionBanner';
 import { colors, space, tint } from '@/theme';
 
 function AlertsBell() {
@@ -52,6 +53,7 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
           <View style={{ flex: 1 }}><PlatformBadge compact /></View>
           {showAlerts && <AlertsBell />}
         </Row>
+        <SubscriptionBanner />
       </View>
     </SafeAreaView>
   );

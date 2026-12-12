@@ -40,5 +40,6 @@ export function friendlyError(message: string): string {
   if (/Invalid login credentials/i.test(message)) return 'Wrong details. Check and try again.';
   if (/JWT expired|not signed in/i.test(message)) return 'Your session expired. Please sign in again.';
   if (/network request failed|failed to fetch/i.test(message)) return 'No internet connection.';
+  if (/SUBSCRIPTION_INACTIVE/.test(message)) return message.replace(/^.*?SUBSCRIPTION_INACTIVE:\s*/, '');
   return message.replace(/^.*?ERROR:\s*/, '');
 }

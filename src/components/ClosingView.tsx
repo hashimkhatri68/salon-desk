@@ -1,3 +1,4 @@
+import { useSubscription } from '@/providers/SubscriptionProvider';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -17,6 +18,7 @@ import { Body, Button, Card, Divider, ErrorBox, Field, H1, H2, Loading, Muted, P
 /** End-of-day: automated totals, cash count, variance, and a locked report. */
 export function ClosingView({ date: initialDate, edges }: { date?: string; edges?: ('top' | 'bottom')[] }) {
   const { business } = useShop();
+  const sub = useSubscription();
   const money = useMoney();
   const today = useToday();
   const emp = useEmployees();
@@ -168,8 +170,8 @@ export function ClosingView({ date: initialDate, edges }: { date?: string; edges
           <Spacer h={space(4)} />
           <ErrorBox message={error} />
           <View style={{ gap: 10 }}>
-            {!closed && <Button title="Close the day" icon="lock-closed" onPress={confirmClose} loading={busy} />}
-            <Button title="Share report (PDF)" icon="document-text-outline" variant="secondary" onPress={shareReport} />
+            {!closed && !sub.readOnly && <Button title="Close the day" icon="lock-closed" onPress={confirmClose} loading={busy} />}
+            {sub.has('pdf_export') && <Button title="Share report (PDF)" icon="document-text-outline" variant="secondary" onPress={shareReport} />}
           </View>
         </>
       )}
