@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
-import { Body, Button, Muted, Screen, Spacer } from '@/components/ui';
+import { Body, Button, Muted, PoweredBy, Screen, Spacer } from '@/components/ui';
 import { colors, space } from '@/theme';
 
 export default function Welcome() {
@@ -22,6 +22,7 @@ export default function Welcome() {
         <Button title="I'm the owner" icon="briefcase-outline" variant="success" onPress={() => router.push('/owner-login')} />
         <Spacer h={space(6)} />
         <Muted style={{ textAlign: 'center' }}>Staff accounts are created by the shop owner.</Muted>
+        <PoweredBy />
       </View>
     </Screen>
   );
