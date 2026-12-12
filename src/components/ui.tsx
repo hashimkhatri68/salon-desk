@@ -203,16 +203,14 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
     );
   }
   return (
-    <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, borderWidth: 1, borderColor: tint(c, 0.28), backgroundColor: tint(c, 0.07), overflow: 'hidden' }, style]}>
-      <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: c }} />
-      <View style={{ position: 'absolute', right: -30, top: -30, width: 80, height: 80, borderRadius: 40, backgroundColor: tint(c, 0.1) }} />
+    <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, borderWidth: 1, borderColor: tint(colors.gold, 0.35) }, style]}>
       <Row gap={8}>
         {icon && (
           <View style={{ backgroundColor: c, borderRadius: 10, padding: 6 }}>
-            <Ionicons name={icon} size={16} color={c === colors.primary ? colors.gold : '#fff'} />
+            <Ionicons name={icon} size={16} color={colors.gold} />
           </View>
         )}
-        <Text style={{ flex: 1, color: c === colors.primary ? colors.inkSoft : c, fontSize: font.small, fontWeight: '700' }} numberOfLines={1}>{label}</Text>
+        <Muted style={{ flex: 1 }} numberOfLines={1}>{label}</Muted>
       </Row>
       <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: value.length > 11 ? 18 : value.length > 9 ? 20 : 24, fontWeight: '800', color: colors.ink, marginTop: space(2) }}>{value}</Text>
       {sub ? <Muted style={{ marginTop: 2 }} numberOfLines={1}>{sub}</Muted> : null}
@@ -275,7 +273,7 @@ export function SectionHeader({ title, action }: { title: string; action?: React
     <Row style={{ justifyContent: 'space-between', marginTop: space(5), marginBottom: space(2) }}>
       <Row gap={8} style={{ flex: 1 }}>
         <View style={{ width: 5, height: 20, borderRadius: 3, backgroundColor: colors.gold }} />
-        <H2 style={{ flex: 1, color: colors.primary }}>{title}</H2>
+        <H2 style={{ flex: 1 }}>{title}</H2>
       </Row>
       {action}
     </Row>
@@ -285,12 +283,11 @@ export function SectionHeader({ title, action }: { title: string; action?: React
 export function ListRow({ title, subtitle, right, onPress, icon, iconColor }: {
   title: string; subtitle?: string; right?: React.ReactNode; onPress?: () => void; icon?: IconName; iconColor?: string;
 }) {
-  const rowColor = iconColor ?? (icon && metricColor[icon as string]) ?? colors.primary;
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.listRow, pressed && { backgroundColor: colors.bg }]}>
       {icon && (
-        <View style={{ backgroundColor: rowColor, width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginRight: space(3) }}>
-          <Ionicons name={icon} size={19} color={rowColor === colors.primary ? colors.gold : '#fff'} />
+        <View style={{ backgroundColor: iconColor ?? colors.primary, width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginRight: space(3) }}>
+          <Ionicons name={icon} size={19} color={colors.gold} />
         </View>
       )}
       <View style={{ flex: 1 }}>
