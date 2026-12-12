@@ -46,7 +46,30 @@ export const methodColor: Record<string, string> = {
 
 /** Each metric keeps one colour everywhere it appears (keyed by its icon). */
 /** Metric tiles share the brand look: navy badge with a gold icon. */
-export const metricColor: Record<string, string> = {};
+/** Accent colour per icon, so stat tiles and list rows each get their own colour next to the navy and gold. */
+export const metricColor: Record<string, string> = {
+  'cash-outline': '#059669',            // emerald
+  'card-outline': '#2563EB',            // blue
+  'phone-portrait-outline': '#7C3AED',  // violet
+  'wallet-outline': '#0D9488',          // teal
+  'people-outline': '#DB2777',          // pink
+  'receipt-outline': '#EA580C',         // orange
+  'analytics-outline': '#0891B2',       // cyan
+  'trending-up': '#0A1E52',             // navy
+  'cut-outline': '#B8891F',             // gold
+  'pricetags-outline': '#E11D48',       // rose
+  'pricetag-outline': '#E11D48',
+  'return-down-back-outline': '#DC2626',
+  'close-circle-outline': '#DC2626',
+  'time-outline': '#D97706',            // amber
+  'notifications-outline': '#D97706',
+  'shield-checkmark-outline': '#059669',
+  'add-circle-outline': '#2563EB',
+  'swap-horizontal-outline': '#4F46E5', // indigo
+  'lock-closed-outline': '#4F46E5',
+  'person-add-outline': '#DB2777',
+  'key-outline': '#B8891F',
+};
 
 
 /** Hex colour with alpha (0-1). */
