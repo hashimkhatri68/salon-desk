@@ -19,6 +19,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
+      - name: Set version for this build
+        run: |
+          VERSION="1.0.${{ github.run_number }}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          jq --arg v "$VERSION" --argjson c ${{ github.run_number }} '.expo.version=$v | .expo.android.versionCode=$c' app.json > app.tmp && mv app.tmp app.json
       - run: npx expo prebuild --platform android --no-install --clean
       - name: Build release APK
         working-directory: android
@@ -27,11 +32,14 @@ jobs:
         run: |
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk out/SalonQA.apk
+          NOTES="$(git log -1 --pretty=%s)"
+          jq -n --arg v "$VERSION" --arg n "$NOTES" --arg u "https://github.com/${{ github.repository }}/releases/download/latest/SalonQA.apk" \
+            '{version:$v, notes:$n, url:$u}' > out/version.json
       - uses: actions/upload-artifact@v4
         with: { name: SalonQA-apk, path: out/SalonQA.apk }
       - name: Publish as "latest" release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest out/SalonQA.apk --title "SalonQA (latest Android build)" \
-            --notes "Built from ${GITHUB_SHA::7}. On your Android phone, download SalonQA.apk and open it to install."
+          gh release create latest out/SalonQA.apk out/version.json --title "SalonQA v$VERSION" \
+            --notes "Version $VERSION: $(git log -1 --pretty=%s). Built from ${GITHUB_SHA::7}. On your Android phone, download SalonQA.apk and open it to install."

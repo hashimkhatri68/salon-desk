@@ -5,6 +5,7 @@ import {
   StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { APP_VERSION } from '@/lib/version';
 import { colors, font, metricColor, radius, shadow, space, statusStyle, tint } from '@/theme';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -348,7 +349,7 @@ export function PoweredBy() {
       <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
         Powered by <Text style={{ color: colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
       </Text>
-      <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>mhkdigitals.com</Text>
+      <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>mhkdigitals.com · SalonQA v{APP_VERSION}</Text>
     </Pressable>
   );
 }

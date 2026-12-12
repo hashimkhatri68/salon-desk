@@ -4,6 +4,7 @@ import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 import { Loading } from '@/components/ui';
+import { UpdatePrompt } from '@/components/UpdatePrompt';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { SyncProvider } from '@/providers/SyncProvider';
 import { colors } from '@/theme';
@@ -15,6 +16,7 @@ export default function RootLayout() {
         <SyncProvider>
           <StatusBar style="dark" />
           <AppStack />
+          <UpdatePrompt />
         </SyncProvider>
       </AuthProvider>
     </SafeAreaProvider>
