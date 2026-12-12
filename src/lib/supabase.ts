@@ -27,8 +27,9 @@ export const supabase = createClient(url || 'http://localhost', anonKey || 'miss
     fetch: (input, init) => {
       const salon = getSelectedSalon();
       const href = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      // Only database and function calls need it (not sign-in requests).
-      if (!salon || !/\/(rest|functions)\/v1\//.test(href)) return fetch(input, init);
+      // Only database calls carry it. Sign-in and the staff function use the owner's
+      // last choice, which switching also saves on the server.
+      if (!salon || !/\/rest\/v1\//.test(href)) return fetch(input, init);
       const headers = new Headers(init?.headers);
       headers.set('x-salon-id', salon);
       return fetch(input, { ...init, headers });
