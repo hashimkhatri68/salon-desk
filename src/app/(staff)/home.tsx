@@ -3,11 +3,11 @@ import React from 'react';
 import { View } from 'react-native';
 import { SaleRow } from '@/components/SaleRow';
 import { SyncBanner } from '@/components/SyncBanner';
-import { Button, Card, ErrorBox, H1, KpiCard, Muted, PlatformBadge, Row, Screen, SectionHeader, useLayout } from '@/components/ui';
+import { Button, Card, ErrorBox, H1, KpiCard, Muted, Screen, SectionHeader, useLayout } from '@/components/ui';
 import { useMoney, useToday } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
 import { collectionsByDay, dayTotals, listSales, salesByDay } from '@/lib/api';
-import { longDate, monthStart } from '@/lib/dates';
+import { monthStart } from '@/lib/dates';
 import { computeKpis } from '@/lib/reports';
 import { useShop } from '@/providers/AuthProvider';
 import { space } from '@/theme';
@@ -31,11 +31,7 @@ function BarberHome() {
 
   return (
     <Screen onRefresh={() => { month.refresh(); recent.refresh(); }} refreshing={month.refreshing}>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center', gap: space(3) }}>
-        <H1 numberOfLines={1} style={{ flex: 1 }}>Hi {me.name.split(' ')[0]}</H1>
-        <Muted style={{ textAlign: 'right' }}>{longDate(today)}</Muted>
-      </Row>
-      <PlatformBadge shopName={business.name} />
+      <H1>Hi {me.name.split(' ')[0]}</H1>
       <View style={{ height: space(3) }} />
       <SyncBanner />
       <ErrorBox message={month.error} />
@@ -74,11 +70,7 @@ function CashierHome() {
 
   return (
     <Screen onRefresh={() => { totals.refresh(); sales.refresh(); coll.refresh(); unpaid.refresh(); }} refreshing={totals.refreshing}>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center', gap: space(3) }}>
-        <H1 numberOfLines={1} style={{ flex: 1 }}>Hi {me.name.split(' ')[0]}</H1>
-        <Muted style={{ textAlign: 'right' }}>{longDate(today)}</Muted>
-      </Row>
-      <PlatformBadge shopName={business.name} />
+      <H1>Hi {me.name.split(' ')[0]}</H1>
       <View style={{ height: space(3) }} />
       <SyncBanner />
       <ErrorBox message={totals.error} />

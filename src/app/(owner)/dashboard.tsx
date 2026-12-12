@@ -1,17 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { BarChart, HBarList, LineChart } from '@/components/charts';
 import { SaleRow } from '@/components/SaleRow';
 import { SyncBanner } from '@/components/SyncBanner';
 import {
-  Body, Button, Card, ErrorBox, H1, KpiCard, Loading, Muted, Row, Screen, SectionHeader, Segmented, useLayout, PlatformBadge,
+  Body, Button, Card, ErrorBox, KpiCard, Loading, Muted, Screen, SectionHeader, Segmented, useLayout,
 } from '@/components/ui';
 import { useEmployees, useMoney, useToday } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
 import { collectionsByDay, getClosing, listNotifications, listSales, salesByDay } from '@/lib/api';
-import { addDays, addMonths, longDate, weekStart } from '@/lib/dates';
+import { addDays, addMonths, weekStart } from '@/lib/dates';
 import {
   computeKpis, dailySeries, employeePerformance, monthlySeries, paymentDistribution, rangeFor, weeklyComparison,
 } from '@/lib/reports';
@@ -42,7 +42,6 @@ export default function Dashboard() {
   const all = sales.data ?? [];
   const inRange = all.filter((s) => s.business_date >= r.from && s.business_date <= r.to);
   const k = computeKpis(inRange, collections.data ?? []);
-  const unread = (alerts.data ?? []).filter((a) => !a.read_at).length;
   const weekly = weeklyComparison(all, today);
   const perf = employeePerformance(inRange);
   const rangeWord = range === 'today' ? "Today's" : range === 'week' ? "This week's" : "This month's";
@@ -53,23 +52,6 @@ export default function Dashboard() {
 
   return (
     <Screen onRefresh={refresh} refreshing={sales.refreshing}>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center', gap: space(3) }}>
-        <H1 numberOfLines={1} style={{ flex: 1 }}>{business.name}</H1>
-        <Muted style={{ textAlign: 'right' }}>{longDate(today)}</Muted>
-      </Row>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: space(3) }}>
-        <View style={{ flex: 1 }}>
-          <PlatformBadge />
-        </View>
-        <Pressable onPress={() => router.push('/alerts')} hitSlop={10} style={{ padding: 6 }} accessibilityLabel="Alerts">
-          <Ionicons name="notifications-outline" size={26} color={colors.ink} />
-          {unread > 0 && (
-            <View style={{ position: 'absolute', right: 0, top: 0, backgroundColor: colors.danger, borderRadius: 9, minWidth: 18, height: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
-              <Text style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{unread}</Text>
-            </View>
-          )}
-        </Pressable>
-      </Row>
       <SyncBanner />
       <ErrorBox message={sales.error || collections.error} />
 

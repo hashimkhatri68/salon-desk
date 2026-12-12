@@ -3,6 +3,7 @@ import type { ColorValue } from 'react-native';
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import React from 'react';
+import { PinnedHeaderContext, ShopHeader } from '@/components/ShopHeader';
 import { useAuth } from '@/providers/AuthProvider';
 import { colors } from '@/theme';
 
@@ -13,9 +14,11 @@ export default function OwnerTabs() {
   const { employee, loading } = useAuth();
   if (!loading && employee?.role !== 'owner') return <Redirect href="/" />;
   return (
+    <PinnedHeaderContext.Provider value={true}>
     <Tabs
       screenOptions={{
-        headerShown: false,
+        headerShown: true,
+        header: () => <ShopHeader showAlerts />,
         tabBarActiveTintColor: colors.gold,
         tabBarInactiveTintColor: '#AFC0D8',
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
@@ -28,5 +31,6 @@ export default function OwnerTabs() {
       <Tabs.Screen name="reports" options={{ title: 'Reports', tabBarIcon: icon('bar-chart-outline') }} />
       <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: icon('settings-outline') }} />
     </Tabs>
+    </PinnedHeaderContext.Provider>
   );
 }

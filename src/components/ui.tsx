@@ -5,6 +5,7 @@ import {
   StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { PinnedHeaderContext } from '@/components/pinnedHeader';
 import { APP_VERSION } from '@/lib/version';
 import { colors, font, metricColor, radius, shadow, space, statusStyle, tint } from '@/theme';
 
@@ -25,6 +26,8 @@ export function Screen({
   padded?: boolean; edges?: ('top' | 'bottom')[]; footer?: React.ReactNode;
 }) {
   const { contentWidth } = useLayout();
+  const pinned = React.useContext(PinnedHeaderContext);
+  if (pinned) edges = edges.filter((e) => e !== 'top');
   const inner = (
     <View>
       {padded && <View pointerEvents="none" style={styles.band} />}
