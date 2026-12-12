@@ -10,7 +10,7 @@ export default function Welcome() {
   const { width, height } = useWindowDimensions();
   const small = height < 700;
   // Logo gets about a third of the screen height, never wider than the content.
-  const logoW = Math.min(440, width - space(8), Math.round(height * (small ? 0.26 : 0.3) * 1.5));
+  const logoW = Math.min(440, width - space(8), Math.round(height * (small ? 0.26 : 0.3) * 2));
   const gap = small ? space(3) : space(5);
   return (
     <Screen edges={['top', 'bottom']}>
@@ -18,8 +18,8 @@ export default function Welcome() {
         <View style={{ alignItems: 'flex-end', marginBottom: small ? space(2) : space(4) }}>
           <LanguagePill />
         </View>
-        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="SalonQA, salon and barber management"
-          style={{ width: logoW, height: logoW / 1.5, borderRadius: 20, alignSelf: 'center' }} resizeMode="cover" />
+        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="SalonQA, salon and barber management app"
+          style={{ width: logoW, height: logoW / 2, borderRadius: 20, alignSelf: 'center' }} resizeMode="cover" />
         <Body style={{ color: colors.inkSoft, marginTop: gap, fontSize: small ? 15 : 17, textAlign: 'center', lineHeight: small ? 21 : 24 }}>
           Record every service, track every payment, and see your shop live from anywhere.
         </Body>
