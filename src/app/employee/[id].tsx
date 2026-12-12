@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -46,9 +47,9 @@ export default function EmployeeDetail() {
 
   const toggleActive = () => {
     const verb = e.active ? 'Deactivate' : 'Reactivate';
-    Alert.alert(`${verb} ${e.name}?`, e.active ? 'They will be signed out and cannot sign in. Their sales history stays.' : 'They will be able to sign in again.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: verb, style: e.active ? 'destructive' : 'default', onPress: () => run(() => staffAdmin({ action: 'set_active', employee_id: e.id, active: !e.active })) },
+    Alert.alert(tr(`${verb} {name}?`, { name: e.name }), tr(e.active ? 'They will be signed out and cannot sign in. Their sales history stays.' : 'They will be able to sign in again.'), [
+      { text: tr('Cancel'), style: 'cancel' },
+      { text: tr(verb), style: e.active ? 'destructive' : 'default', onPress: () => run(() => staffAdmin({ action: 'set_active', employee_id: e.id, active: !e.active })) },
     ]);
   };
 

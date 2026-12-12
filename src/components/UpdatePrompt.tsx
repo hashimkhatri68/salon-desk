@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AppState, Linking, Modal, Platform, Text, View } from 'react-native';
+import { AppState, Linking, Modal, Platform, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
 import { APP_VERSION, compareVersions, fetchLatestRelease, LatestRelease } from '@/lib/version';
 import { colors, space } from '@/theme';

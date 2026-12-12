@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Button, Card, Chip, EmptyState, ErrorBox, Field, H2, Label, Loading, Muted, Row, Screen, Segmented, Sheet } from '@/components/ui';
 import { useQuery } from '@/hooks/useQuery';
 import { AdminShop, adminListShops, adminSetSubscription } from '@/lib/api';

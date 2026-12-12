@@ -46,8 +46,15 @@ export function monthEnd(day: string): string {
   return addDays(addMonths(day, 1), -1);
 }
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS_AR = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+let arabicDates = () => false;
+/** Called by the i18n module so day and month names follow the app language. */
+export function setDateLanguage(isArabic: () => boolean) { arabicDates = isArabic; }
+const WEEKDAYS = new Proxy(WEEKDAYS_EN, { get: (t, k) => (arabicDates() ? WEEKDAYS_AR : t)[k as unknown as number] });
+const MONTHS = new Proxy(MONTHS_EN, { get: (t, k) => (arabicDates() ? MONTHS_AR : t)[k as unknown as number] });
 
 export const weekdayLabel = (day: string) => WEEKDAYS[(parseDay(day).getUTCDay() + 6) % 7];
 export const monthLabel = (day: string) => MONTHS[parseDay(day).getUTCMonth()];

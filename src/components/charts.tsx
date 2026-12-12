@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { LayoutChangeEvent, Pressable, Text, View } from 'react-native';
+import { LayoutChangeEvent, Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { colors, chartColors, chartNeutral, font } from '@/theme';
 import { Muted, Row } from './ui';

@@ -1,6 +1,7 @@
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { isArabic, tr } from '@/i18n';
 import { listSales, SaleFilters } from './api';
 import { longDate } from './dates';
 import { Kpis, EmployeePerformance } from './reports';
@@ -8,12 +9,13 @@ import { methodLabel, SaleLedgerRow } from './types';
 
 /** A4 portrait in PDF points. */
 const A4 = { width: 595, height: 842 };
+const STATUS_LABEL: Record<string, string> = { paid: 'Paid', partial: 'Part paid', unpaid: 'Unpaid', refunded: 'Refunded', cancelled: 'Cancelled' };
 
 type Money = (v: number | null | undefined) => string;
 export type PdfTable = { title: string; headers: string[]; rows: (string | number)[][]; widths?: number[]; right?: number[] };
 export type PdfReport = { shopName: string; title: string; period: string; summary?: [string, string][]; tables: PdfTable[]; footnote?: string };
 
-const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+const esc = (v: unknown) => tr(String(v ?? '')).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
 export function periodLabel(from?: string, to?: string) {
   if (!from && !to) return 'All dates';
@@ -34,7 +36,7 @@ export function reportHtml(r: PdfReport) {
       : `<tr><td colspan="${t.headers.length}" class="empty">Nothing in this period</td></tr>`;
     return `<h2>${esc(t.title)}</h2><table class="grid">${cols}<thead><tr>${t.headers.map((h, i) => `<th${right.has(i) ? ' class="r"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
   }).join('');
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
+  return `<!doctype html><html dir="${isArabic() ? 'rtl' : 'ltr'}" lang="${isArabic() ? 'ar' : 'en'}"><head><meta charset="utf-8"><style>
 @page { size: A4 portrait; margin: 14mm 12mm 16mm; }
 * { box-sizing: border-box; }
 body { font-family: -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif; color: #0F172A; font-size: 9pt; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -42,24 +44,24 @@ body { font-family: -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif; 
 .head .shop { font-size: 15pt; font-weight: 800; }
 .head .title { font-size: 11pt; color: #D4A53C; font-weight: 700; margin-top: 2px; }
 .head .period { font-size: 9pt; color: #C9D3E8; margin-top: 2px; }
-h2 { font-size: 11pt; color: #0A1E52; margin: 14px 0 6px; padding-left: 7px; border-left: 4px solid #D4A53C; page-break-after: avoid; }
+h2 { font-size: 11pt; color: #0A1E52; margin: 14px 0 6px; padding-inline-start: 7px; border-inline-start: 4px solid #D4A53C; page-break-after: avoid; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .sum { margin-top: 10px; }
 .sum td { padding: 5px 7px; border: 1px solid #E8E3D6; }
 .sum .k { color: #475569; background: #F6EED5; width: 25%; }
 .sum .v { font-weight: 700; width: 25%; }
-.grid th { background: #0A1E52; color: #fff; font-weight: 700; text-align: left; padding: 5px 5px; font-size: 8.5pt; }
+.grid th { background: #0A1E52; color: #fff; font-weight: 700; text-align: start; padding: 5px 5px; font-size: 8.5pt; }
 .grid td { padding: 4px 5px; font-size: 8.5pt; border-bottom: 1px solid #E8E3D6; vertical-align: top; word-wrap: break-word; overflow-wrap: anywhere; }
 .grid tbody tr:nth-child(even) td { background: #FAF8F3; }
 .grid thead { display: table-header-group; }
 .grid tr { page-break-inside: avoid; break-inside: avoid; }
-.r { text-align: right !important; white-space: nowrap; }
+.r { text-align: end !important; white-space: nowrap; }
 .empty { color: #94A3B8; text-align: center; padding: 10px; }
 .foot { margin-top: 14px; font-size: 8pt; color: #64748B; display: flex; justify-content: space-between; }
 </style></head><body>
 <div class="head"><div class="shop">${esc(r.shopName)}</div><div class="title">${esc(r.title)}</div><div class="period">${esc(r.period)}</div></div>
 ${summary}${tables}
-<div class="foot"><span>${esc(r.footnote ?? '')}</span><span>Generated ${esc(new Date().toLocaleString())} · Using the SalonQA platform · Powered by MHK Digital Solutions</span></div>
+<div class="foot"><span>${esc(r.footnote ?? '')}</span><span>${esc(tr('Generated {when}', { when: new Date().toLocaleString() }))} · ${esc('Using the SalonQA platform')} · ${esc(tr('Powered by'))} MHK Digital Solutions</span></div>
 </body></html>`;
 }
 
@@ -91,14 +93,14 @@ async function fetchAllSales(filters: SaleFilters) {
 
 function transactionsTable(rows: SaleLedgerRow[], employeeName: (id: string) => string, money: Money): PdfTable {
   return {
-    title: `Transactions (${rows.length})`,
+    title: tr('Transactions ({n})', { n: rows.length }),
     headers: ['Ref', 'Date', 'Staff', 'Services', 'Payment', 'Status', 'Net', 'Paid'],
     widths: [7, 11, 13, 23, 11, 9, 13, 13],
     right: [6, 7],
     rows: rows.map((r) => [
       `#${r.ref_no}`, r.business_date, employeeName(r.employee_id), r.services ?? '',
       r.methods.split(',').filter(Boolean).map(methodLabel).join(' + ') || '-',
-      r.status + (r.after_close ? ' (late)' : ''), money(r.net), money(r.paid),
+      tr(STATUS_LABEL[r.status] ?? r.status) + (r.after_close ? tr(' (late)') : ''), money(r.net), money(r.paid),
     ]),
   };
 }
@@ -131,7 +133,7 @@ export async function exportSalesReportPdf(opts: {
   const rows = await fetchAllSales({ from: opts.from, to: opts.to });
   await sharePdf({
     shopName: opts.shopName,
-    title: `Sales report · ${opts.label}`,
+    title: `${tr('Sales report')} · ${tr(opts.label)}`,
     period: periodLabel(opts.from, opts.to),
     summary: [
       ['Net sales', money(k.netSales)], ['Gross sales', money(k.grossSales)],

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
@@ -41,11 +42,11 @@ export function ClosingView({ date: initialDate, edges }: { date?: string; edges
   const waiting = sync.pending.filter((p) => !p.failed).length;
 
   const confirmClose = () => {
-    if (actual === null) { setError('Count the cash in the drawer and enter it'); return; }
-    const msg = `Expected ${money(expected)}, counted ${money(actual)}. Variance ${money(variance ?? 0)}.\n\nThe day's report will be locked.`;
-    Alert.alert('Close the day?', msg, [
-      { text: 'Not yet', style: 'cancel' },
-      { text: 'Close day', style: 'destructive', onPress: doClose },
+    if (actual === null) { setError(tr('Count the cash in the drawer and enter it')); return; }
+    const msg = tr('Expected {expected}, counted {counted}. Variance {variance}.', { expected: money(expected), counted: money(actual), variance: money(variance ?? 0) }) + '\n\n' + tr("The day's report will be locked.");
+    Alert.alert(tr('Close the day?'), msg, [
+      { text: tr('Not yet'), style: 'cancel' },
+      { text: tr('Close day'), style: 'destructive', onPress: doClose },
     ]);
   };
 

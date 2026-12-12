@@ -1,3 +1,4 @@
+import { tr, useLang } from '@/i18n';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
@@ -105,7 +106,7 @@ export function TransactionsView({ title, onlyMine = false, defaultStatus = '', 
       {exportMsg && <Muted style={{ marginBottom: space(2) }}>{exportMsg}</Muted>}
 
       <TextInput
-        value={search} onChangeText={setSearch} placeholder="Search ref #, service or note"
+        value={search} onChangeText={setSearch} placeholder={tr('Search ref #, service or note')}
         placeholderTextColor={colors.muted}
         style={{ backgroundColor: colors.card, borderRadius: radius.md, padding: 12, fontSize: 16, borderWidth: 1, borderColor: colors.line, marginBottom: space(3) }}
       />

@@ -1,3 +1,4 @@
+import { tr, useLang } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import type { ColorValue } from 'react-native';
 import { Redirect } from 'expo-router';
@@ -13,6 +14,7 @@ const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: nu
 /** Barbers: Home, New Service, My Sales, Profile. Cashiers also get Bills and Closing. */
 export default function StaffTabs() {
   const { employee, loading } = useAuth();
+  useLang();
   if (!loading && (!employee || employee.role === 'owner')) return <Redirect href="/" />;
   const cashier = employee?.role === 'cashier';
   return (
@@ -27,11 +29,11 @@ export default function StaffTabs() {
         tabBarStyle: { minHeight: 60, backgroundColor: colors.primary, borderTopColor: colors.gold, borderTopWidth: 2 },
       }}
     >
-      <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon('home-outline') }} />
-      <Tabs.Screen name="sell" options={{ title: 'New Service', tabBarIcon: icon('add-circle-outline') }} />
-      <Tabs.Screen name="sales" options={{ title: cashier ? 'Bills' : 'My Sales', tabBarIcon: icon('receipt-outline') }} />
-      <Tabs.Screen name="closing" options={{ title: 'Closing', tabBarIcon: icon('lock-closed-outline'), href: cashier ? undefined : null }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('person-circle-outline') }} />
+      <Tabs.Screen name="home" options={{ title: tr('Home'), tabBarIcon: icon('home-outline') }} />
+      <Tabs.Screen name="sell" options={{ title: tr('New Service'), tabBarIcon: icon('add-circle-outline') }} />
+      <Tabs.Screen name="sales" options={{ title: tr(cashier ? 'Bills' : 'My Sales'), tabBarIcon: icon('receipt-outline') }} />
+      <Tabs.Screen name="closing" options={{ title: tr('Closing'), tabBarIcon: icon('lock-closed-outline'), href: cashier ? undefined : null }} />
+      <Tabs.Screen name="profile" options={{ title: tr('Profile'), tabBarIcon: icon('person-circle-outline') }} />
     </Tabs>
     </PinnedHeaderContext.Provider>
   );

@@ -1,3 +1,4 @@
+import { tr, useLang } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import type { ColorValue } from 'react-native';
 import { Redirect } from 'expo-router';
@@ -12,6 +13,7 @@ const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: nu
 
 export default function OwnerTabs() {
   const { employee, loading } = useAuth();
+  useLang();
   if (!loading && employee?.role !== 'owner') return <Redirect href="/" />;
   return (
     <PinnedHeaderContext.Provider value={true}>
@@ -25,11 +27,11 @@ export default function OwnerTabs() {
         tabBarStyle: { minHeight: 60, backgroundColor: colors.primary, borderTopColor: colors.gold, borderTopWidth: 2 },
       }}
     >
-      <Tabs.Screen name="dashboard" options={{ title: 'Dashboard', tabBarIcon: icon('grid-outline') }} />
-      <Tabs.Screen name="transactions" options={{ title: 'Transactions', tabBarIcon: icon('receipt-outline') }} />
-      <Tabs.Screen name="employees" options={{ title: 'Employees', tabBarIcon: icon('people-outline') }} />
-      <Tabs.Screen name="reports" options={{ title: 'Reports', tabBarIcon: icon('bar-chart-outline') }} />
-      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: icon('settings-outline') }} />
+      <Tabs.Screen name="dashboard" options={{ title: tr('Dashboard'), tabBarIcon: icon('grid-outline') }} />
+      <Tabs.Screen name="transactions" options={{ title: tr('Transactions'), tabBarIcon: icon('receipt-outline') }} />
+      <Tabs.Screen name="employees" options={{ title: tr('Employees'), tabBarIcon: icon('people-outline') }} />
+      <Tabs.Screen name="reports" options={{ title: tr('Reports'), tabBarIcon: icon('bar-chart-outline') }} />
+      <Tabs.Screen name="settings" options={{ title: tr('Settings'), tabBarIcon: icon('settings-outline') }} />
     </Tabs>
     </PinnedHeaderContext.Provider>
   );

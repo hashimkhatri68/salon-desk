@@ -1,3 +1,4 @@
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -79,6 +80,11 @@ export default function Settings() {
         <ErrorBox message={error} />
         {msg && <Muted style={{ color: colors.success, marginBottom: space(2) }}>{msg}</Muted>}
         <Button title="Save" onPress={save} loading={busy} />
+      </Card>
+
+      <SectionHeader title="Language" />
+      <Card>
+        <LanguageSwitch />
       </Card>
 
       <SectionHeader title="Your password" />

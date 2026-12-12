@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import React from 'react';
-import {
-  ActivityIndicator, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView,
-  StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle,
-} from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Text } from '@/components/Text';
+import { tr } from '@/i18n';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PinnedHeaderContext } from '@/components/pinnedHeader';
 import { APP_VERSION } from '@/lib/version';
@@ -143,7 +143,7 @@ export function Field({ label, hint, error, style, ...props }: TextInputProps & 
   return (
     <View style={[{ marginBottom: space(3) }, style as StyleProp<ViewStyle>]}>
       <Label>{label}</Label>
-      <TextInput placeholderTextColor={colors.muted} {...props} style={[styles.input, error ? { borderColor: colors.danger } : null]} />
+      <TextInput placeholderTextColor={colors.muted} {...props} placeholder={props.placeholder ? tr(props.placeholder) : undefined} style={[styles.input, error ? { borderColor: colors.danger } : null]} />
       {error ? <Text style={styles.error}>{error}</Text> : hint ? <Muted style={{ marginTop: 4 }}>{hint}</Muted> : null}
     </View>
   );
@@ -347,13 +347,19 @@ const styles = StyleSheet.create({
 });
 
 export function PoweredBy() {
+  const link = { color: colors.primary, fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' } as const;
   return (
-    <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://mhkdigitals.com')}
-      style={({ pressed }) => [{ alignItems: 'center', paddingVertical: space(4), marginTop: space(4) }, pressed && { opacity: 0.6 }]}>
-      <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
-        Powered by <Text style={{ color: colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
-      </Text>
-      <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>SalonQA Ver. {APP_VERSION}</Text>
-    </Pressable>
+    <View style={{ alignItems: 'center', paddingVertical: space(4), marginTop: space(4) }}>
+      <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://mhkdigitals.com')} style={({ pressed }) => [{ alignItems: 'center' }, pressed && { opacity: 0.6 }]}>
+        <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
+          Powered by <Text style={{ color: colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
+        </Text>
+        <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>SalonQA Ver. {APP_VERSION}</Text>
+      </Pressable>
+      <Row gap={14} style={{ marginTop: space(2) }}>
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/terms')}><Text style={link}>Terms of Use</Text></Pressable>
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/privacy')}><Text style={link}>Privacy Policy</Text></Pressable>
+      </Row>
+    </View>
   );
 }
