@@ -4,11 +4,11 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 export { PinnedHeaderContext } from '@/components/pinnedHeader';
-import { H1, Muted, PlatformBadge, Row, useLayout } from '@/components/ui';
+import { Muted, PlatformBadge, Row, useLayout } from '@/components/ui';
 import { useToday } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
 import { listNotifications } from '@/lib/api';
-import { longDate } from '@/lib/dates';
+import { longDate, shortDate, weekdayLabel } from '@/lib/dates';
 import { useShop } from '@/providers/AuthProvider';
 import { colors, space, tint } from '@/theme';
 
@@ -31,16 +31,25 @@ function AlertsBell() {
 export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
   const { business } = useShop();
   const today = useToday();
-  const { contentWidth } = useLayout();
+  const { contentWidth, isTablet } = useLayout();
+  // Long names step down in size so they fit beside the date (and wrap to two lines at most).
+  const len = business.name.length;
+  const nameSize = (isTablet ? 4 : 0) + (len <= 14 ? 26 : len <= 20 ? 22 : len <= 28 ? 17 : 15);
   return (
     <SafeAreaView edges={['top']} style={{ backgroundColor: colors.goldSoft, borderBottomWidth: 1, borderBottomColor: tint(colors.gold, 0.5) }}>
       <View style={{ width: contentWidth, alignSelf: 'center', paddingHorizontal: space(4), paddingTop: space(2), paddingBottom: space(2) }}>
         <Row style={{ justifyContent: 'space-between' }} gap={space(3)}>
-          <H1 numberOfLines={1} style={{ flex: 1 }}>{business.name}</H1>
-          <Muted style={{ textAlign: 'right' }}>{longDate(today)}</Muted>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
+            style={{ flex: 1, fontSize: nameSize, fontWeight: '800', color: colors.ink }}>{business.name}</Text>
+          {isTablet
+            ? <Muted style={{ textAlign: 'right', fontSize: 14 }}>{longDate(today)}</Muted>
+            : <View style={{ alignItems: 'flex-end' }}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: colors.goldDeep }}>{weekdayLabel(today)}</Text>
+                <Text style={{ fontSize: 12, color: colors.inkSoft }}>{shortDate(today)} {today.slice(0, 4)}</Text>
+              </View>}
         </Row>
         <Row style={{ justifyContent: 'space-between' }}>
-          <View style={{ flex: 1 }}><PlatformBadge /></View>
+          <View style={{ flex: 1 }}><PlatformBadge compact /></View>
           {showAlerts && <AlertsBell />}
         </Row>
       </View>

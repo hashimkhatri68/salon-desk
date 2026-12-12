@@ -255,14 +255,15 @@ export function Loading() {
 }
 
 /** "Using the SalonQA platform" badge shown under each shop's name. */
-export function PlatformBadge({ shopName }: { shopName?: string }) {
+export function PlatformBadge({ shopName, compact }: { shopName?: string; compact?: boolean }) {
+  const h = compact ? 18 : 24;
   return (
-    <Row gap={8} style={{ marginTop: 6 }}>
-      <View style={{ backgroundColor: '#061640', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 3, borderWidth: 1, borderColor: tint(colors.gold, 0.6) }}>
+    <Row gap={8} style={{ marginTop: compact ? 4 : 6 }}>
+      <View style={{ backgroundColor: '#061640', borderRadius: compact ? 6 : 8, paddingHorizontal: compact ? 5 : 6, paddingVertical: compact ? 2 : 3, borderWidth: 1, borderColor: tint(colors.gold, 0.6) }}>
         <Image source={require('../../assets/salonqa-wordmark.png')} accessibilityLabel="SalonQA"
-          style={{ width: 99, height: 24 }} resizeMode="contain" />
+          style={{ width: Math.round(h * 4.125), height: h }} resizeMode="contain" />
       </View>
-      <Muted style={{ flex: 1 }} numberOfLines={2}>{shopName ? `${shopName}\n` : ''}Using the SalonQA platform</Muted>
+      <Muted style={[{ flex: 1 }, compact && { fontSize: 13 }]} numberOfLines={2}>{shopName ? `${shopName}\n` : ''}Using the SalonQA platform</Muted>
     </Row>
   );
 }
