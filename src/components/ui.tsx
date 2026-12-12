@@ -349,7 +349,7 @@ export function PoweredBy() {
       <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
         Powered by <Text style={{ color: colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
       </Text>
-      <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>mhkdigitals.com · SalonQA v{APP_VERSION}</Text>
+      <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>SalonQA Ver. {APP_VERSION}</Text>
     </Pressable>
   );
 }
