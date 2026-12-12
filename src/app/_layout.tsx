@@ -1,4 +1,4 @@
-import { initLang, tr, useLang } from '@/i18n';
+import { initLang, tr, useDirection, useLang } from '@/i18n';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
@@ -18,6 +18,7 @@ export default function RootLayout() {
   if (!ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <SafeAreaProvider>
+      <DirectionRoot>
       <AuthProvider>
         <SyncProvider>
           <SubscriptionProvider>
@@ -28,8 +29,15 @@ export default function RootLayout() {
           </SubscriptionProvider>
         </SyncProvider>
       </AuthProvider>
+      </DirectionRoot>
     </SafeAreaProvider>
   );
+}
+
+/** Lays the whole app out right to left in Arabic, straight away. */
+function DirectionRoot({ children }: { children: React.ReactNode }) {
+  const dir = useDirection();
+  return <View style={[{ flex: 1 }, dir]}>{children}</View>;
 }
 
 /** Shop screens only exist for a signed-in, active employee; anything else goes back to the start. */

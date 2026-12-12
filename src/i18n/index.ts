@@ -19,22 +19,28 @@ export async function initLang() {
     const v = await AsyncStorage.getItem(KEY);
     if (v === 'ar' || v === 'en') lang = v;
   } catch { /* keep English */ }
-  I18nManager.allowRTL(true);
+  // Direction is applied with a style on the root view (instant, no restart), so keep the
+  // native layout left-to-right. This also undoes the right-to-left setting of version 1.0.19.
+  I18nManager.allowRTL(false);
+  I18nManager.forceRTL(false);
+}
+
+/** Root style: Arabic lays the whole app out right to left. */
+export function useDirection() {
+  const l = useLang();
+  return { direction: l === 'ar' ? 'rtl' : 'ltr' } as const;
 }
 
 export function getLang(): Lang { return lang; }
 setDateLanguage(() => lang === 'ar');
 export const isArabic = () => lang === 'ar';
 
-/** Switch language. Text changes at once; the right-to-left layout applies after the app restarts. */
-export async function setLang(l: Lang): Promise<{ needsRestart: boolean }> {
+/** Switch language. Text and layout direction change at once. */
+export async function setLang(l: Lang) {
   lang = l;
   cache.clear();
-  await AsyncStorage.setItem(KEY, l);
-  I18nManager.allowRTL(true);
-  I18nManager.forceRTL(l === 'ar');
   listeners.forEach((f) => f());
-  return { needsRestart: I18nManager.isRTL !== (l === 'ar') };
+  await AsyncStorage.setItem(KEY, l);
 }
 
 export function useLang(): Lang {

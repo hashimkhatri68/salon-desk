@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { Text } from '@/components/Text';
-import { tr } from '@/i18n';
+import { tr, useDirection } from '@/i18n';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PinnedHeaderContext } from '@/components/pinnedHeader';
 import { APP_VERSION } from '@/lib/version';
@@ -303,11 +303,12 @@ export function ListRow({ title, subtitle, right, onPress, icon, iconColor }: {
 /** Bottom sheet style modal used for payments, adjustments and forms. */
 export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
   const { isTablet } = useLayout();
+  const dir = useDirection();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetBackdrop}>
         <Pressable style={{ flex: 1 }} onPress={onClose} />
-        <View style={[styles.sheet, isTablet && { maxWidth: 560, alignSelf: 'center', width: '100%', marginBottom: space(8), borderRadius: radius.xl }]}>
+        <View style={[styles.sheet, dir, isTablet && { maxWidth: 560, alignSelf: 'center', width: '100%', marginBottom: space(8), borderRadius: radius.xl }]}>
           <Row style={{ justifyContent: 'space-between', marginBottom: space(3) }}>
             <H2>{title}</H2>
             <IconButton icon="close" onPress={onClose} label="Close" color={colors.inkSoft} />
@@ -346,10 +347,10 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space(5), paddingBottom: space(8) },
 });
 
-export function PoweredBy() {
+export function PoweredBy({ compact }: { compact?: boolean } = {}) {
   const link = { color: colors.primary, fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' } as const;
   return (
-    <View style={{ alignItems: 'center', paddingVertical: space(4), marginTop: space(4) }}>
+    <View style={{ alignItems: 'center', paddingVertical: compact ? space(2) : space(4), marginTop: compact ? space(2) : space(4) }}>
       <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://mhkdigitals.com')} style={({ pressed }) => [{ alignItems: 'center' }, pressed && { opacity: 0.6 }]}>
         <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
           Powered by <Text style={{ color: colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>

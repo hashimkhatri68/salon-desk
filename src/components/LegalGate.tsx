@@ -1,3 +1,4 @@
+import { useDirection } from '@/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
@@ -14,6 +15,7 @@ const key = (userId: string) => `salonqa.legal.${LEGAL_VERSION}.${userId}`;
 
 /** After sign-in, each user accepts the current Terms of Use and Privacy Policy once (and again when they change). */
 export function LegalGate() {
+  const dir = useDirection();
   const { session, employee } = useAuth();
   useLang();
   const userId = session?.user.id;
@@ -37,7 +39,7 @@ export function LegalGate() {
   };
   return (
     <Modal visible animationType="slide" onRequestClose={() => {}}>
-      <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: space(10) }}>
+      <View style={[dir, { flex: 1, backgroundColor: colors.bg, paddingTop: space(10) }]}>
         <View style={{ paddingHorizontal: space(4) }}>
           <Text style={{ fontSize: 20, fontWeight: '800', color: colors.primary }}>Before you start</Text>
           <Text style={{ fontSize: 14, color: colors.inkSoft, marginTop: 4, marginBottom: space(3) }}>Please read and accept the SalonQA Terms of Use and Privacy Policy.</Text>

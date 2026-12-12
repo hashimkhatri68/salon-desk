@@ -1,31 +1,35 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
-import { LanguageSwitch } from '@/components/LanguageSwitch';
-import { Body, Button, Muted, PoweredBy, Screen, Spacer } from '@/components/ui';
+import { LanguagePill } from '@/components/LanguageSwitch';
+import { Body, Button, Muted, PoweredBy, Screen } from '@/components/ui';
 import { colors, space } from '@/theme';
 
+/** Sized from the screen so everything fits without scrolling on small and large phones. */
 export default function Welcome() {
-  const { width } = useWindowDimensions();
-  const logoW = Math.min(480, width - space(8));
+  const { width, height } = useWindowDimensions();
+  const small = height < 700;
+  // Logo gets about a third of the screen height, never wider than the content.
+  const logoW = Math.min(440, width - space(8), Math.round(height * (small ? 0.26 : 0.3) * 1.5));
+  const gap = small ? space(3) : space(5);
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', paddingTop: space(10) }}>
-        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="SalonQA, salon and barber management, by MHK Digital Solutions"
-          style={{ width: logoW, height: logoW / 1.5, borderRadius: 20 }} resizeMode="cover" />
-        <Spacer h={space(6)} />
-        <Body style={{ color: colors.inkSoft, marginTop: space(2), fontSize: 18 }}>
+      <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', minHeight: height - space(18) }}>
+        <View style={{ alignItems: 'flex-end', marginBottom: small ? space(2) : space(4) }}>
+          <LanguagePill />
+        </View>
+        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="SalonQA, salon and barber management"
+          style={{ width: logoW, height: logoW / 1.5, borderRadius: 20, alignSelf: 'center' }} resizeMode="cover" />
+        <Body style={{ color: colors.inkSoft, marginTop: gap, fontSize: small ? 15 : 17, textAlign: 'center', lineHeight: small ? 21 : 24 }}>
           Record every service, track every payment, and see your shop live from anywhere.
         </Body>
-        <Spacer h={space(12)} />
+        <View style={{ height: small ? space(5) : space(8) }} />
         <Button title="I'm staff (PIN sign in)" icon="keypad-outline" onPress={() => router.push('/staff-login')} />
-        <Spacer h={space(3)} />
+        <View style={{ height: space(3) }} />
         <Button title="I'm the owner" icon="briefcase-outline" variant="success" onPress={() => router.push('/owner-login')} />
-        <Spacer h={space(6)} />
-        <Muted style={{ textAlign: 'center' }}>Staff accounts are created by the shop owner.</Muted>
-        <Spacer h={space(5)} />
-        <LanguageSwitch />
-        <PoweredBy />
+        <Muted style={{ textAlign: 'center', marginTop: space(3) }}>Staff accounts are created by the shop owner.</Muted>
+        <View style={{ flex: 1 }} />
+        <PoweredBy compact />
       </View>
     </Screen>
   );
