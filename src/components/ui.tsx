@@ -4,7 +4,8 @@ import React from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { Text } from '@/components/Text';
 import { tr, useDirection } from '@/i18n';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 import { PinnedHeaderContext } from '@/components/pinnedHeader';
 import { APP_VERSION } from '@/lib/version';
 import { colors, font, metricColor, radius, shadow, space, statusStyle, tint } from '@/theme';
@@ -27,7 +28,12 @@ export function Screen({
 }) {
   const { contentWidth } = useLayout();
   const pinned = React.useContext(PinnedHeaderContext);
+  const insets = useSafeAreaInsets();
   if (pinned) edges = edges.filter((e) => e !== 'top');
+  // Keep the end of the page and any footer clear of the phone's navigation bar / home indicator.
+  // (Inside the tabs, the tab bar already does this.)
+  const inTabs = React.useContext(BottomTabBarHeightContext) !== undefined;
+  const bottomGap = edges.includes('bottom') || inTabs ? 0 : insets.bottom;
   const inner = (
     <View>
       {padded && <View pointerEvents="none" style={styles.band} />}
@@ -41,7 +47,7 @@ export function Screen({
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={{ paddingBottom: space(10) }}
+            contentContainerStyle={{ paddingBottom: space(10) + bottomGap }}
             refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
           >
             {inner}
@@ -49,7 +55,7 @@ export function Screen({
         ) : (
           <View style={{ flex: 1 }}>{inner}</View>
         )}
-        {footer}
+        {footer ? <View style={{ paddingBottom: bottomGap, backgroundColor: colors.card }}>{footer}</View> : null}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

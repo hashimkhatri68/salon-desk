@@ -1,20 +1,24 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LanguagePill } from '@/components/LanguageSwitch';
 import { Body, Button, Muted, PoweredBy, Screen } from '@/components/ui';
 import { colors, space } from '@/theme';
 
 /** Sized from the screen so everything fits without scrolling on small and large phones. */
 export default function Welcome() {
-  const { width, height } = useWindowDimensions();
+  const { width, height: windowH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // Usable height: minus the status bar, the navigation bar and the page padding.
+  const height = windowH - insets.top - insets.bottom;
   const small = height < 700;
   // Logo gets about a third of the screen height, never wider than the content.
   const logoW = Math.min(440, width - space(8), Math.round(height * (small ? 0.26 : 0.3) * 2));
   const gap = small ? space(3) : space(5);
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', minHeight: height - space(18) }}>
+      <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', minHeight: height - space(8) - space(10) }}>
         <View style={{ alignItems: 'flex-end', marginBottom: small ? space(2) : space(4) }}>
           <LanguagePill />
         </View>
