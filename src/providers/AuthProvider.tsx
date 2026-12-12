@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { staffEmail, staffPassword } from '@/lib/staffAuth';
 import { friendlyError, supabase } from '@/lib/supabase';
 import type { Business, Employee } from '@/lib/types';
+import { WEB_APP_URL } from '@/lib/version';
 
 interface AuthState {
   loading: boolean;
@@ -75,7 +76,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (error) throw new Error(friendlyError(error.message));
     },
     async signUpOwner(email, password) {
-      const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+      // After confirming, send people to the live web app (not the Supabase default, which may be localhost).
+      const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: WEB_APP_URL } });
       if (error) throw new Error(friendlyError(error.message));
       return { needsConfirmation: !data.session };
     },
