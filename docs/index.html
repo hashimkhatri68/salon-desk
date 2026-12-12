@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalonQA · Salon &amp; barber shop management app</title>
+<meta name="description" content="SalonQA: record every service, track every payment and see your salon live from anywhere. Android app by MHK Digital Solutions, Qatar.">
+<meta property="og:title" content="SalonQA · Salon & barber shop management app">
+<meta property="og:description" content="Bill customers in seconds, track cash, card and wallet payments, and see staff performance live. Download the Android app.">
+<meta property="og:image" content="https://hashimkhatri68.github.io/salon-desk/img/logo.jpg">
+<meta name="theme-color" content="#0A1E52">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root { --navy: #0A1E52; --navy2: #061640; --gold: #D4A53C; --gold-deep: #8C6D0F; --gold-soft: #F6EED5; --bg: #FAF8F3; --ink: #0F172A; --soft: #475569; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  a { color: inherit; }
+  .hero { background: radial-gradient(ellipse at 60% 40%, #04256b, var(--navy2) 70%); border-bottom: 5px solid var(--gold); padding: 28px 18px 30px; text-align: center; color: #fff; }
+  .hero img.logo { width: min(520px, 100%); border-radius: 22px; box-shadow: 0 18px 40px rgba(0,0,0,.35); display: block; margin: 0 auto; }
+  .hero h1 { font-size: clamp(26px, 6vw, 42px); margin: 22px 0 6px; line-height: 1.1; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: #C9D3E8; margin: 0 auto; max-width: 560px; font-size: 17px; line-height: 1.5; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--gold); color: var(--navy); font-weight: 800; font-size: 19px; text-decoration: none; padding: 16px 28px; border-radius: 16px; margin-top: 22px; box-shadow: 0 10px 24px rgba(212,165,60,.35); }
+  .btn svg { width: 22px; height: 22px; }
+  .ver { display: block; color: #C9D3E8; font-size: 13px; margin-top: 10px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+  .phones { display: flex; gap: 12px; justify-content: center; margin: 30px 0 10px; }
+  .phone { width: calc(33.3% - 12px); max-width: 220px; text-align: center; }
+  .phone img { width: 100%; border-radius: 22px; border: 2px solid var(--gold); background: var(--navy); padding: 4px; box-shadow: 0 14px 30px rgba(6,22,64,.25); display: block; }
+  .phone b { display: block; margin-top: 8px; color: var(--gold-deep); font-size: 14px; }
+  h2 { font-size: 26px; margin: 40px 0 14px; color: var(--navy); }
+  h2::before { content: ''; display: inline-block; width: 6px; height: 22px; background: var(--gold); border-radius: 3px; margin-inline-end: 10px; vertical-align: -3px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid #E8E3D6; border-radius: 16px; padding: 16px 18px; }
+  .card b { display: block; color: var(--navy); font-size: 17px; margin-bottom: 4px; }
+  .card p { margin: 0; color: var(--soft); line-height: 1.45; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .steps .card ol { margin: 8px 0 0; padding-inline-start: 22px; line-height: 1.6; color: var(--ink); }
+  .steps .card h3 { margin: 0; color: var(--navy); }
+  [dir=rtl] { text-align: right; }
+  .note { font-size: 14px; color: var(--soft); margin-top: 12px; }
+  .contact { background: var(--navy); color: #fff; border-top: 5px solid var(--gold); margin-top: 46px; padding: 28px 18px; text-align: center; }
+  .contact .call { font-size: 30px; font-weight: 800; color: var(--gold); text-decoration: none; }
+  .contact p { color: #C9D3E8; margin: 6px 0; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <img class="logo" src="img/logo.jpg" alt="SalonQA, salon and barber management">
+    <h1>Your whole salon <span>in your pocket.</span></h1>
+    <p>Record every service, track every payment, and see your shop live from anywhere. For salons and barber shops in Qatar, in English and Arabic.</p>
+    <a class="btn" id="dl" href="https://github.com/hashimkhatri68/salon-desk/releases/download/latest/SalonQA.apk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
+      Download for Android
+    </a>
+    <span class="ver" id="ver">Free download · Android phones and tablets</span>
+  </header>
+
+  <main class="wrap">
+    <div class="phones">
+      <div class="phone"><img src="img/new-sale.jpg" alt="New sale screen"><b>Bill in seconds</b></div>
+      <div class="phone"><img src="img/dashboard.jpg" alt="Owner dashboard"><b>Live dashboard</b></div>
+      <div class="phone"><img src="img/barbers.jpg" alt="Sales by barber"><b>Who earns what</b></div>
+    </div>
+    <p class="note" style="text-align:center">Screens show sample data.</p>
+
+    <h2>What SalonQA does</h2>
+    <div class="grid">
+      <div class="card"><b>Fast daily sales</b><p>Tap services, add a discount, save. Bill number, date and barber are filled in for you.</p></div>
+      <div class="card"><b>Cash, card &amp; wallets</b><p>Every payment tracked. Unpaid bills, refunds and corrections are always clear.</p></div>
+      <div class="card"><b>Owner dashboard</b><p>Today, this week and this month at a glance, from anywhere.</p></div>
+      <div class="card"><b>Staff performance</b><p>Sales, customers and services for every barber, with owner, barber and cashier roles.</p></div>
+      <div class="card"><b>Daily closing &amp; PDF reports</b><p>Count the cash, lock the day, share A4 PDF reports on WhatsApp.</p></div>
+      <div class="card"><b>Works offline</b><p>Keeps working without internet and syncs every phone and tablet in the shop.</p></div>
+    </div>
+
+    <h2>How to install</h2>
+    <div class="steps">
+      <div class="card">
+        <h3>English</h3>
+        <ol>
+          <li>Open this page on your Android phone and tap <b style="display:inline">Download for Android</b>.</li>
+          <li>Open the downloaded file <i>SalonQA.apk</i>.</li>
+          <li>If asked, allow your browser to "install unknown apps", then tap <b style="display:inline">Install</b>.</li>
+          <li>Open SalonQA, tap "I'm the owner" and create your shop. Then add your staff in the app.</li>
+        </ol>
+      </div>
+      <div class="card" dir="rtl" lang="ar">
+        <h3>العربية</h3>
+        <ol>
+          <li>افتح هذه الصفحة على هاتف أندرويد واضغط <b style="display:inline">Download for Android</b>.</li>
+          <li>افتح الملف الذي تم تنزيله <i>SalonQA.apk</i>.</li>
+          <li>إذا طُلب منك، اسمح للمتصفح بـ "تثبيت تطبيقات غير معروفة"، ثم اضغط <b style="display:inline">تثبيت</b>.</li>
+          <li>افتح SalonQA، واضغط "أنا المالك" وأنشئ محلك، ثم أضف موظفيك من داخل التطبيق.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="note">The app tells you when a new version is ready. Updates keep all your shop data.</p>
+  </main>
+
+  <footer class="contact">
+    <p>To subscribe or get help setting up your salon</p>
+    <a class="call" href="tel:66443939">Call 66443939</a>
+    <p>Powered by <a href="https://mhkdigitals.com" style="color:#D4A53C;font-weight:700">MHK Digital Solutions</a></p>
+  </footer>
+<script>
+  fetch('https://github.com/hashimkhatri68/salon-desk/releases/download/latest/version.json?t=' + Date.now())
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && j.version) document.getElementById('ver').textContent = 'Version ' + j.version + ' · Free download · Android phones and tablets'; })
+    .catch(function () {});
+</script>
+</body>
+</html>
