@@ -5,8 +5,8 @@ export const APP_VERSION: string = Constants.expoConfig?.version ?? '1.0.0';
 
 export const RELEASE_PAGE = 'https://github.com/hashimkhatri68/salonqa/releases/tag/latest';
 export const WEB_APP_URL = 'https://hashimkhatri68.github.io/salonqa/app/';
-export const APK_URL = 'https://github.com/hashimkhatri68/salonqa/releases/download/latest/SalonQA.apk';
-const VERSION_URL = 'https://github.com/hashimkhatri68/salonqa/releases/download/latest/version.json';
+export const APK_URL = 'https://hashimkhatri68.github.io/salonqa/SalonQA.apk';
+const VERSION_URL = 'https://hashimkhatri68.github.io/salonqa/version.json';
 
 /** -1 if a < b, 0 if equal, 1 if a > b (numeric, dot separated). */
 export function compareVersions(a: string, b: string): number {
