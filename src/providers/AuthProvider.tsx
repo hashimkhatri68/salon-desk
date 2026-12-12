@@ -13,7 +13,7 @@ interface AuthState {
   /** signed in but not yet linked to a shop (owner mid-onboarding) */
   needsShop: boolean;
   signInOwner(email: string, password: string): Promise<void>;
-  signUpOwner(email: string, password: string): Promise<{ needsConfirmation: boolean }>;
+  signUpOwner(email: string, password: string): Promise<{ needsConfirmation: boolean; existing?: boolean }>;
   signInStaff(shopCode: string, username: string, pin: string): Promise<void>;
   createShop(input: { shopName: string; ownerName: string; currency: string; timezone: string }): Promise<void>;
   refreshProfile(): Promise<void>;
@@ -79,6 +79,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // After confirming, send people to the live web app (not the Supabase default, which may be localhost).
       const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: WEB_APP_URL } });
       if (error) throw new Error(friendlyError(error.message));
+      // Supabase answers a sign-up for an email that already has an account with a user that has
+      // no identities (and sends no email). Sign them in instead of telling them to check their email.
+      if (!data.session && data.user && (data.user.identities ?? []).length === 0) {
+        const signIn = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (signIn.error) {
+          throw new Error(/not confirmed/i.test(signIn.error.message)
+            ? 'This email is already registered. Open the confirmation email we sent, then use Sign in.'
+            : 'This email already has an account. Use Sign in (or check the password).');
+        }
+        return { needsConfirmation: false, existing: true };
+      }
       return { needsConfirmation: !data.session };
     },
     async signInStaff(shopCode, username, pin) {

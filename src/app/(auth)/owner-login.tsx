@@ -26,8 +26,8 @@ export default function OwnerLogin() {
         router.replace('/');
       } else {
         const r = await signUpOwner(email, password);
-        if (r.needsConfirmation) setInfo('Check your email to confirm your account, then sign in.');
-        else router.replace('/setup-shop');
+        if (r.needsConfirmation) setInfo('Check your email and tap the link to confirm. Then come back here, tap Sign in and enter the same email and password.');
+        else router.replace(r.existing ? '/' : '/setup-shop');
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
