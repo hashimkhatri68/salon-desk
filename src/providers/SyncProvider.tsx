@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import * as Crypto from 'expo-crypto';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { isNetworkError, NetworkError, Outbox, OutboxItem } from '@/lib/outbox';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from './AuthProvider';
@@ -92,7 +92,8 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
   // Retry when the network comes back, when the app returns, and every 30s.
   useEffect(() => {
     const unsubNet = NetInfo.addEventListener((s) => {
-      const isOnline = !!s.isConnected && s.isInternetReachable !== false;
+      // On the web app, trust the browser's online flag; NetInfo's reachability probe can be blocked there.
+      const isOnline = Platform.OS === 'web' ? !!s.isConnected : !!s.isConnected && s.isInternetReachable !== false;
       setOnline(isOnline);
       if (isOnline) flush();
     });

@@ -1,3 +1,4 @@
+import '@/lib/webAlert';
 import { initLang, tr, useDirection, useLang } from '@/i18n';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';

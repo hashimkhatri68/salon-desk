@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -73,6 +74,11 @@ function chunk<T>(a: T[], n: number): T[][] {
 
 /** Renders the report to an A4 PDF and opens the share sheet. */
 export async function sharePdf(report: PdfReport, fileName: string) {
+  if (Platform.OS === 'web') {
+    // Web app (iPhone Safari): open the browser print sheet, which can save as PDF or share.
+    await Print.printAsync({ html: reportHtml(report) });
+    return;
+  }
   const { uri } = await Print.printToFileAsync({ html: reportHtml(report), ...A4 });
   const safe = fileName.replace(/[^A-Za-z0-9_.-]+/g, '_');
   const target = new File(Paths.cache, safe.endsWith('.pdf') ? safe : `${safe}.pdf`);

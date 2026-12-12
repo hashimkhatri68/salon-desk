@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SalonQA · Salon &amp; barber shop management app</title>
-<meta name="description" content="SalonQA: record every service, track every payment and see your salon live from anywhere. Android app by MHK Digital Solutions, Qatar.">
+<meta name="description" content="SalonQA: record every service, track every payment and see your salon live from anywhere. Android app and iPhone web app by MHK Digital Solutions, Qatar.">
 <meta property="og:title" content="SalonQA · Salon & barber shop management app">
 <meta property="og:description" content="Bill customers in seconds, track cash, card and wallet payments, and see staff performance live. Download the Android app.">
 <meta property="og:image" content="https://hashimkhatri68.github.io/salonqa/img/logo.jpg">
@@ -22,6 +22,11 @@
   .hero p { color: #C9D3E8; margin: 0 auto; max-width: 560px; font-size: 17px; line-height: 1.5; }
   .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--gold); color: var(--navy); font-weight: 800; font-size: 19px; text-decoration: none; padding: 16px 28px; border-radius: 16px; margin-top: 22px; box-shadow: 0 10px 24px rgba(212,165,60,.35); }
   .btn svg { width: 22px; height: 22px; }
+  .btn.alt { background: transparent; color: #fff; border: 2px solid var(--gold); box-shadow: none; }
+  .btns { display: flex; flex-wrap: wrap; gap: 0 12px; justify-content: center; }
+  .iphone { background: #fff; border: 2px solid var(--gold); border-radius: 18px; padding: 18px; margin-top: 14px; }
+  .iphone .btn { margin-top: 6px; }
+  .share { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; }
   .ver { display: block; color: #C9D3E8; font-size: 13px; margin-top: 10px; }
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 18px; }
   .phones { display: flex; gap: 12px; justify-content: center; margin: 30px 0 10px; }
@@ -49,11 +54,17 @@
     <img class="logo" src="img/logo.jpg" alt="SalonQA, salon and barber management">
     <h1>Your whole salon <span>in your pocket.</span></h1>
     <p>Record every service, track every payment, and see your shop live from anywhere. For salons and barber shops in Qatar, in English and Arabic.</p>
-    <a class="btn" id="dl" href="https://github.com/hashimkhatri68/salonqa/releases/download/latest/SalonQA.apk">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
-      Download for Android
-    </a>
-    <span class="ver" id="ver">Free download · Android phones and tablets</span>
+    <div class="btns" id="btns">
+      <a class="btn" id="dl" href="https://github.com/hashimkhatri68/salonqa/releases/download/latest/SalonQA.apk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
+        Download for Android
+      </a>
+      <a class="btn alt" id="ios" href="#iphone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+        iPhone? Open the web app
+      </a>
+    </div>
+    <span class="ver" id="ver">Free · Android app, and a web app for iPhone</span>
   </header>
 
   <main class="wrap">
@@ -74,7 +85,7 @@
       <div class="card"><b>Works offline</b><p>Keeps working without internet and syncs every phone and tablet in the shop.</p></div>
     </div>
 
-    <h2>How to install</h2>
+    <h2>How to install on Android</h2>
     <div class="steps">
       <div class="card">
         <h3>English</h3>
@@ -96,6 +107,36 @@
       </div>
     </div>
     <p class="note">The app tells you when a new version is ready. Updates keep all your shop data.</p>
+
+    <h2 id="iphone">iPhone? Open the web app</h2>
+    <div class="iphone">
+      <p style="margin:0 0 10px;color:var(--soft);line-height:1.5">SalonQA also runs as a web app on iPhone and iPad. Add it to your home screen once and it opens full screen like any other app, with the same shop data as the Android phones.</p>
+      <a class="btn" href="app/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+        Open SalonQA web app
+      </a>
+      <div class="steps" style="margin-top:16px">
+        <div class="card">
+          <h3>Add to Home Screen</h3>
+          <ol>
+            <li>Open this page in <b style="display:inline">Safari</b> on your iPhone and tap <b style="display:inline">Open SalonQA web app</b>.</li>
+            <li>Tap the <b style="display:inline">Share</b> button <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg> at the bottom of the screen (on iPad, at the top).</li>
+            <li>Scroll down and tap <b style="display:inline">Add to Home Screen</b>, then tap <b style="display:inline">Add</b>.</li>
+            <li>Open SalonQA from your home screen and sign in as the owner or with your staff PIN.</li>
+          </ol>
+        </div>
+        <div class="card" dir="rtl" lang="ar">
+          <h3>الإضافة إلى الشاشة الرئيسية</h3>
+          <ol>
+            <li>افتح هذه الصفحة في متصفح <b style="display:inline">Safari</b> على الآيفون واضغط <b style="display:inline">Open SalonQA web app</b>.</li>
+            <li>اضغط زر <b style="display:inline">المشاركة</b> <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg> في أسفل الشاشة (وفي الآيباد في الأعلى).</li>
+            <li>مرّر للأسفل واضغط <b style="display:inline">إضافة إلى الشاشة الرئيسية</b>، ثم اضغط <b style="display:inline">إضافة</b>.</li>
+            <li>افتح SalonQA من الشاشة الرئيسية وسجّل الدخول كمالك أو برمز PIN الخاص بالموظف.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="note">The web app updates itself. Use Safari: other iPhone browsers may not offer Add to Home Screen.</p>
+    </div>
   </main>
 
   <footer class="contact">
@@ -104,9 +145,15 @@
     <p>Powered by <a href="https://mhkdigitals.com" style="color:#D4A53C;font-weight:700">MHK Digital Solutions</a></p>
   </footer>
 <script>
-  fetch('https://github.com/hashimkhatri68/salonqa/releases/download/latest/version.json?t=' + Date.now())
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && j.version) document.getElementById('ver').textContent = 'Version ' + j.version + ' · Free download · Android phones and tablets'; })
+  // On iPhone/iPad, make the web app the main button.
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) {
+    var dl = document.getElementById('dl'), io = document.getElementById('ios');
+    dl.classList.add('alt'); io.classList.remove('alt'); io.parentNode.insertBefore(io, dl);
+  }
+  fetch('app/version.txt?t=' + Date.now())
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (v) { v = (v || '').trim(); if (/^\d+\.\d+\.\d+$/.test(v)) document.getElementById('ver').textContent = 'Version ' + v + ' · Free · Android app, and a web app for iPhone'; })
     .catch(function () {});
 </script>
 </body>

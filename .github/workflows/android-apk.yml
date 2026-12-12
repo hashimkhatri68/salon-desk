@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['src/**', 'assets/**', 'app.json', 'package.json', 'package-lock.json', '.github/workflows/android-apk.yml']
+    paths: ['src/**', 'assets/**', 'public/**', 'scripts/**', 'app.json', 'package.json', 'package-lock.json', '.github/workflows/android-apk.yml']
 permissions:
   contents: write
 concurrency: { group: android-apk, cancel-in-progress: true }
@@ -24,6 +24,13 @@ jobs:
           VERSION="1.0.${{ github.run_number }}"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           jq --arg v "$VERSION" --argjson c ${{ github.run_number }} '.expo.version=$v | .expo.android.versionCode=$c' app.json > app.tmp && mv app.tmp app.json
+      - name: Build the iPhone web app
+        run: |
+          cp app.json /tmp/app.json.native
+          jq '.expo.platforms += ["web"] | .expo.experiments.baseUrl="/salonqa/app" | .expo.web={"output":"single","bundler":"metro","name":"SalonQA"}' /tmp/app.json.native > app.json
+          npx expo export -p web --output-dir web-dist
+          cp /tmp/app.json.native app.json
+          node scripts/pwa.js web-dist /salonqa/app "$VERSION"
       - run: npx expo prebuild --platform android --no-install --clean
       - name: Build release APK
         working-directory: android
@@ -50,3 +57,14 @@ jobs:
           gh release delete latest -R hashimkhatri68/salonqa --yes --cleanup-tag || true
           gh release create latest out/SalonQA.apk out/version.json -R hashimkhatri68/salonqa --title "SalonQA v$VERSION" \
             --notes "SalonQA version $VERSION for Android. Download SalonQA.apk on your phone and open it to install. Powered by MHK Digital Solutions."
+      - name: Publish the iPhone web app to salonqa/app
+        env: { GH_TOKEN: '${{ secrets.SALONQA_PUBLISH_TOKEN }}' }
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "SALONQA_PUBLISH_TOKEN not set, skipping"; exit 0; fi
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/hashimkhatri68/salonqa.git" /tmp/salonqa
+          rm -rf /tmp/salonqa/app && cp -r web-dist /tmp/salonqa/app
+          cd /tmp/salonqa
+          git config user.name "SalonQA build" && git config user.email "actions@users.noreply.github.com"
+          git add -A app
+          git diff --cached --quiet && { echo "web app unchanged"; exit 0; }
+          git commit -m "Web app $VERSION" && git push origin HEAD
