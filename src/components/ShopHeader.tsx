@@ -10,7 +10,7 @@ import { useToday } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
 import { listNotifications } from '@/lib/api';
 import { longDate, shortDate, weekdayLabel } from '@/lib/dates';
-import { useShop } from '@/providers/AuthProvider';
+import { useAuth, useShop } from '@/providers/AuthProvider';
 import { SubscriptionBanner, SubscriptionDot } from '@/components/SubscriptionBanner';
 import { SalonSwitcherSheet } from '@/components/SalonSwitcher';
 import { SalonLogo } from '@/components/SalonLogo';
@@ -45,25 +45,28 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
   const { business, me } = useShop();
   const today = useToday();
   const isOwner = me.role === 'owner';
+  const { salons } = useAuth();
+  // The salon switcher (and its arrow) only shows when the owner has more than one salon.
+  const multi = isOwner && salons.length > 1;
   const [switching, setSwitching] = useState(false);
   const { contentWidth, isTablet } = useLayout();
   // Long names step down in size so they fit beside the date (and wrap to two lines at most).
   const len = business.name.length;
-  const nameSize = (isTablet ? 4 : 0) - (isOwner ? 2 : 0) + (len <= 14 ? 24 : len <= 20 ? 20 : len <= 28 ? 17 : 15);
+  const nameSize = (isTablet ? 4 : 0) - (multi ? 2 : 0) + (len <= 12 ? 25 : len <= 16 ? 21 : len <= 22 ? 19 : len <= 28 ? 17 : 15);
   return (
     <SafeAreaView edges={['top']} style={{ backgroundColor: colors.goldSoft, borderBottomWidth: 1, borderBottomColor: tint(colors.gold, 0.5) }}>
       <View style={{ width: contentWidth, alignSelf: 'center', paddingHorizontal: space(4), paddingTop: space(2), paddingBottom: space(2) }}>
         <Row gap={space(3)}>
           <SalonLogo name={business.name} url={business.logo_url} size={isTablet ? 54 : 46} />
           <View style={{ flex: 1 }}>
-            {/* Owners tap the salon name to switch salons or add another one. */}
+            {/* Owners with several salons tap the name to switch. One salon: plain name (add more in Settings). */}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Pressable disabled={!isOwner} onPress={() => setSwitching(true)} accessibilityRole={isOwner ? 'button' : undefined}
-              accessibilityLabel={isOwner ? 'Switch salon' : undefined}
+            <Pressable disabled={!multi} onPress={() => setSwitching(true)} accessibilityRole={multi ? 'button' : undefined}
+              accessibilityLabel={multi ? 'Switch salon' : undefined}
               style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 }, pressed && { opacity: 0.6 }]}>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
                 style={{ flexShrink: 1, fontSize: nameSize, fontWeight: '800', color: colors.ink }}>{business.name}</Text>
-              {isOwner && <Ionicons name="chevron-down" size={18} color={colors.goldDeep} />}
+              {multi && <Ionicons name="chevron-down" size={18} color={colors.goldDeep} />}
             </Pressable>
             {isOwner && <SubscriptionDot />}
             </View>
@@ -80,7 +83,7 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
         </Row>
         {!isOwner && <SubscriptionBanner />}
       </View>
-      {isOwner && <SalonSwitcherSheet visible={switching} onClose={() => setSwitching(false)} />}
+      {multi && <SalonSwitcherSheet visible={switching} onClose={() => setSwitching(false)} />}
     </SafeAreaView>
   );
 }
