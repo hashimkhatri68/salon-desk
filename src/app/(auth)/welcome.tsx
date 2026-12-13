@@ -24,8 +24,8 @@ export default function Welcome() {
         </View>
         <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="Salon24/7, ladies and gents salon management app"
           style={{ width: logoW, height: logoW / 2, borderRadius: 20, alignSelf: 'center' }} resizeMode="cover" />
-        <Body style={{ color: colors.inkSoft, marginTop: gap, fontSize: small ? 15 : 17, textAlign: 'center', lineHeight: small ? 21 : 24 }}>
-          Manage Every Service. Monitor Every Payment. Stay in Control – Anytime, Anywhere, 24/7.
+        <Body style={{ color: colors.inkSoft, marginTop: gap, fontSize: small ? 15 : 17, fontWeight: '600', textAlign: 'center', lineHeight: small ? 22 : 26 }}>
+          {'Manage Every Service.\nMonitor Every Payment.\nStay in Control.\nAnytime, Anywhere 24/7'}
         </Body>
         <View style={{ height: small ? space(5) : space(8) }} />
         <Button title="I'm staff (PIN sign in)" icon="keypad-outline" onPress={() => router.push('/staff-login')} />
