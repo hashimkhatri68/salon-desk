@@ -75,7 +75,7 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
             <PoweredBySalonQA />
           </View>
         </Row>
-        <SubscriptionBanner />
+        <SubscriptionBanner owner={isOwner} />
       </View>
       {isOwner && <SalonSwitcherSheet visible={switching} onClose={() => setSwitching(false)} />}
     </SafeAreaView>

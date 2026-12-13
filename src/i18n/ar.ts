@@ -228,4 +228,20 @@ export const AR: Record<string, string> = {
   'That image is too large. Pick one under 2 MB.': 'الصورة كبيرة جداً. اختر صورة أقل من 2 ميغابايت.',
   'Only the salon owner can change the logo': 'فقط مالك الصالون يمكنه تغيير الشعار',
   'The logo could not be uploaded ({error}). You can add it later in Settings.': 'تعذر رفع الشعار ({error}). يمكنك إضافته لاحقاً من الإعدادات.',
+  // Admin: load services for a salon
+  'Load services and prices': 'تحميل الخدمات والأسعار', 'Paste the price list': 'الصق قائمة الأسعار',
+  'One service per line, with its price. English or Arabic. A line without a price asks for the price each time.': 'خدمة واحدة في كل سطر مع سعرها، بالعربية أو الإنجليزية. السطر بدون سعر يطلب السعر في كل مرة.',
+  'Check the list': 'مراجعة القائمة', 'No services found. Put one service and its price on each line.': 'لم يتم العثور على خدمات. ضع خدمة واحدة وسعرها في كل سطر.',
+  'Their services now': 'خدماتهم الحالية', '{n} services now': 'الخدمات الحالية: {n}', 'Already in their list': 'موجودة في قائمتهم',
+  'Changes price from {price}': 'يغيّر السعر من {price}', 'Check the price of {name}': 'تحقق من سعر {name}',
+  "Untick anything you don't want, and fix names or prices. A blank price asks for the price each time.": 'ألغِ تحديد ما لا تريده، وصحّح الأسماء أو الأسعار. السعر الفارغ يطلب السعر في كل مرة.',
+  'Save services ({n})': 'حفظ الخدمات ({n})', 'Services saved: {n}': 'تم حفظ الخدمات: {n}', 'Nothing selected': 'لم يتم تحديد شيء',
+  'Back to the pasted text': 'العودة إلى النص الملصق',
+  // Subscription status for the owner
+  'Subscription ends soon': 'الاشتراك ينتهي قريبًا',
+  'Your subscription ends today ({date}). Renew to keep recording sales.': 'ينتهي اشتراكك اليوم ({date}). جدّد لمواصلة تسجيل المبيعات.',
+  'Your subscription ends tomorrow ({date}). Renew to keep recording sales.': 'ينتهي اشتراكك غدًا ({date}). جدّد لمواصلة تسجيل المبيعات.',
+  'Your subscription ends on {date} ({n} days left). Renew to keep recording sales.': 'ينتهي اشتراكك في {date} (متبقٍ {n} أيام). جدّد لمواصلة تسجيل المبيعات.',
+  'Subscription active until {date}': 'الاشتراك فعّال حتى {date}', 'Subscription active': 'الاشتراك فعّال',
+  'Your subscription ended on {date}. Renew before {end} to keep recording sales.': 'انتهى اشتراكك في {date}. جدّد قبل {end} لمواصلة تسجيل المبيعات.',
 };

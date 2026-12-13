@@ -171,3 +171,13 @@ export async function adminSetSubscription(input: {
     p_grace_days: input.graceDays, p_features: input.features, p_note: input.note,
   }));
 }
+
+/** Platform admin: a salon's services, and loading a price list into it (price list setup service). */
+export async function adminListServices(businessId: string): Promise<Service[]> {
+  const rows = ((await unwrap(supabase.rpc('admin_list_services', { p_business: businessId }))) ?? []) as Service[];
+  return rows.map((r) => ({ ...r, price: Number(r.price) }));
+}
+
+export async function adminSaveServices(businessId: string, items: { id: string | null; name: string; price: number }[]): Promise<number> {
+  return Number(await unwrap(supabase.rpc('admin_save_services', { p_business: businessId, p_items: items })));
+}

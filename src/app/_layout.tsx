@@ -74,6 +74,7 @@ function AppStack() {
         <Stack.Screen name="alerts" options={{ title: tr('Alerts') }} />
         <Stack.Screen name="audit" options={{ title: tr('Audit trail') }} />
         <Stack.Screen name="platform-admin" options={{ title: tr('SalonQA platform admin') }} />
+        <Stack.Screen name="admin-services" options={{ title: tr('Load services and prices') }} />
         <Stack.Screen name="add-salon" options={{ title: '' }} />
         <Stack.Screen name="all-salons" options={{ title: '' }} />
       </Stack.Protected>

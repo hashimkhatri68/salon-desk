@@ -265,3 +265,21 @@ select pg_temp.expect_error(format('select public.set_business_logo(%L, null)', 
 select pg_temp.assert(not public.owns_salon_folder(:'biz1' || '/a.png'), 'staff cannot upload logos');
 reset role;
 \echo SALON LOGO TESTS PASSED
+
+-- ADMIN SERVICE LOADING TESTS ---------------------------------------------
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+select pg_temp.expect_error(format('select public.admin_save_services(%L, %L)', :'biz2', '[]'), 'Only the platform admin');
+reset role;
+insert into platform_admins(user_id) values ('00000000-0000-0000-0000-00000000000b');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select pg_temp.assert(public.admin_save_services(:'biz2',
+  '[{"name":"Fade","price":35},{"name":"Kids cut","price":0},{"name":"FADE","price":40}]') = 3, 'admin saves services');
+select pg_temp.assert((select count(*) from public.admin_list_services(:'biz2') where lower(name) = 'fade') = 1, 'same name updates, no duplicate');
+select pg_temp.assert((select price from public.admin_list_services(:'biz2') where name = 'Fade') = 40, 'price updated');
+select pg_temp.expect_error(format('select public.admin_save_services(%L, %L)', :'biz2', '[{"name":"X","price":-1}]'), 'zero or more');
+reset role;
+delete from platform_admins;
+\echo ADMIN SERVICE LOADING TESTS PASSED

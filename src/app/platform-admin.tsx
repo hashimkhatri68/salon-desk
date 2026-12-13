@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Switch, View } from 'react-native';
 import { Text } from '@/components/Text';
@@ -118,6 +119,8 @@ function EditShop({ shop, onClose, onSaved }: { shop: AdminShop; onClose: () => 
       <Field style={{ marginTop: space(3) }} label="Note (only you see this)" value={note} onChangeText={setNote} placeholder="e.g. paid QAR 100 by cash on 12 Dec" />
       <ErrorBox message={error} />
       <Button title="Save" icon="checkmark-circle" onPress={save} loading={busy} />
+      <Button title="Load services and prices" icon="pricetags-outline" variant="secondary" style={{ marginTop: space(3) }}
+        onPress={() => { onClose(); router.push({ pathname: '/admin-services', params: { id: shop.id, name: shop.name } }); }} />
     </Sheet>
   );
 }
