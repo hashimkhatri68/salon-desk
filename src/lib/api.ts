@@ -159,6 +159,8 @@ export interface AdminShop {
   state: 'active' | 'grace' | 'expired' | 'suspended'; owner_email: string | null; staff_count: number; last_sale_at: string | null;
   owner_name: string | null; owner_user_id: string | null; contact_phone: string | null; monthly_fee: number | null; currency: string;
   services_count: number; month_sales: number; month_net: number; last_payment_on: string | null; paid_this_month: number;
+  /** on the 7-day free trial (until paid_until) */
+  trial: boolean;
 }
 export interface AdminPayment { id: string; business_id: string; business_name: string; paid_on: string; amount: number; method: 'cash' | 'card' | 'transfer' | 'other'; months: number | null; paid_until: string | null; note: string | null }
 export interface AdminStaff { id: string; name: string; role: string; username: string | null; active: boolean; created_at: string }
@@ -227,4 +229,16 @@ export async function adminListServices(businessId: string): Promise<Service[]> 
 
 export async function adminSaveServices(businessId: string, items: { id: string | null; name: string; price: number }[]): Promise<number> {
   return Number(await unwrap(supabase.rpc('admin_save_services', { p_business: businessId, p_items: items })));
+}
+
+/** Platform admins (people who can open the admin panel). */
+export interface AdminUser { user_id: string; email: string | null; added_at: string; is_me: boolean }
+export async function adminListAdmins(): Promise<AdminUser[]> {
+  return ((await unwrap(supabase.rpc('admin_list_admins'))) ?? []) as AdminUser[];
+}
+export async function adminAddAdmin(email: string): Promise<void> {
+  await unwrap(supabase.rpc('admin_add_admin', { p_email: email.trim() }));
+}
+export async function adminRemoveAdmin(userId: string): Promise<void> {
+  await unwrap(supabase.rpc('admin_remove_admin', { p_user: userId }));
 }

@@ -66,7 +66,7 @@ export default function AdminShopScreen() {
     <Screen onRefresh={reload} refreshing={shops.refreshing}>
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <H1 style={{ flex: 1 }}>{s.name}</H1>
-        <StatePill state={s.state} />
+        <StatePill state={s.state} trial={s.trial} />
       </Row>
       <Muted>{tr('Joined {date}', { date: longDate(s.created_at.slice(0, 10)) })} · {tr('Code {code}', { code: s.shop_code })}</Muted>
 

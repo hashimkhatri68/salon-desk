@@ -31,7 +31,9 @@ export function NewSale() {
     return (
       <Screen>
         <H1>New sale</H1>
-        <LockedCard title="New sales are paused" body="This shop's Salon24/7 subscription is not active, so new sales can't be recorded. Your existing data is safe and still visible." />
+        {sub.trial
+          ? <LockedCard title="Your free trial has ended" body="To keep using Salon24/7, subscribe with MHK Digital Solutions. Your data is safe and still visible." />
+          : <LockedCard title="New sales are paused" body="This shop's Salon24/7 subscription is not active, so new sales can't be recorded. Your existing data is safe and still visible." />}
       </Screen>
     );
   }

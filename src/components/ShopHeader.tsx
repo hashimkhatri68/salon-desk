@@ -12,6 +12,7 @@ import { listNotifications } from '@/lib/api';
 import { longDate, shortDate, weekdayLabel } from '@/lib/dates';
 import { useAuth, useShop } from '@/providers/AuthProvider';
 import { SubscriptionBanner, SubscriptionDot } from '@/components/SubscriptionBanner';
+import { useSubscription } from '@/providers/SubscriptionProvider';
 import { SalonSwitcherSheet } from '@/components/SalonSwitcher';
 import { SalonLogo } from '@/components/SalonLogo';
 import { colors, space, tint } from '@/theme';
@@ -46,6 +47,7 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
   const today = useToday();
   const isOwner = me.role === 'owner';
   const { salons } = useAuth();
+  const { trial } = useSubscription();
   // The salon switcher (and its arrow) only shows when the owner has more than one salon.
   const multi = isOwner && salons.length > 1;
   const [switching, setSwitching] = useState(false);
@@ -84,7 +86,7 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
             <PoweredBySalon247 />
           </View>
         </Row>
-        {!isOwner && <SubscriptionBanner />}
+        {(!isOwner || trial) && <SubscriptionBanner />}
       </View>
       {multi && <SalonSwitcherSheet visible={switching} onClose={() => setSwitching(false)} />}
     </SafeAreaView>

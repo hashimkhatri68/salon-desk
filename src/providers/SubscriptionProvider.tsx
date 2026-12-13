@@ -18,6 +18,8 @@ interface SubscriptionInfo {
   paidUntil: string | null;
   graceEnds: string | null;
   isAdmin: boolean;
+  /** a new salon's 7-day free trial (until paidUntil) */
+  trial: boolean;
   /** true when new sales, payments and closings are blocked */
   readOnly: boolean;
   has(feature: FeatureKey): boolean;
@@ -29,7 +31,7 @@ const Ctx = createContext<SubscriptionInfo | null>(null);
 export function SubscriptionProvider({ children }: { children: React.ReactNode }) {
   const { employee } = useAuth();
   const { version } = useSync();
-  const [raw, setRaw] = useState<{ state?: SubState; paid_until?: string | null; grace_ends?: string | null; is_admin?: boolean; features?: Record<string, boolean> } | null>(null);
+  const [raw, setRaw] = useState<{ state?: SubState; paid_until?: string | null; grace_ends?: string | null; is_admin?: boolean; trial?: boolean; features?: Record<string, boolean> } | null>(null);
 
   const refresh = useCallback(async () => {
     if (!employee) { setRaw(null); return; }
@@ -51,6 +53,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       paidUntil: raw?.paid_until ?? null,
       graceEnds: raw?.grace_ends ?? null,
       isAdmin: !!raw?.is_admin,
+      trial: !!raw?.trial,
       readOnly: state === 'expired' || state === 'suspended',
       has: (f) => raw?.features?.[f] !== false,
       refresh,

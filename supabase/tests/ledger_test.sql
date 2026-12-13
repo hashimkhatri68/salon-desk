@@ -331,3 +331,44 @@ set role authenticated;
 select pg_temp.expect_error(format('select public.set_business_phone(%L, %L)', :'biz1', '1'), 'Only the salon owner');
 reset role;
 \echo ADMIN DETAIL TESTS PASSED
+
+-- FREE TRIAL AND ADMIN LIST TESTS ------------------------------------------
+reset role;
+insert into auth.users(id, email) values ('00000000-0000-0000-0000-0000000000e1', 'trial.owner@example.com'),
+  ('00000000-0000-0000-0000-0000000000e2', 'second.admin@example.com') on conflict do nothing;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+set role authenticated;
+select public.create_business('Trial Salon', 'Tina', 'QAR', 'Asia/Qatar', 'QA') as trial_biz \gset
+reset role;
+select pg_temp.assert((select trial and grace_days = 0 and paid_until = (now() at time zone 'Asia/Qatar')::date + 7 from businesses where id = :'trial_biz'), 'new salon gets a 7-day trial');
+select pg_temp.assert((select public.subscription_state(b) from businesses b where id = :'trial_biz') = 'active', 'trial is active');
+select pg_temp.assert((select count(*) from businesses where trial and id <> :'trial_biz' and name in ('Royal Cuts', 'Second Shop')) = 0, 'other salons untouched');
+-- trial ends
+update businesses set paid_until = current_date - 1 where id = :'trial_biz';
+select pg_temp.assert((select public.subscription_state(b) from businesses b where id = :'trial_biz') = 'expired', 'ended trial is blocked straight away');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+set role authenticated;
+select pg_temp.assert((public.my_subscription()->>'trial')::boolean, 'owner sees trial flag');
+reset role;
+-- admin activates with a payment: trial over, months start today
+insert into platform_admins(user_id) values ('00000000-0000-0000-0000-00000000000b');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select pg_temp.assert((select trial from public.admin_list_shops() where id = :'trial_biz'), 'admin list shows trial');
+select public.admin_record_payment(:'trial_biz', current_date, 100, 'cash', 1, null);
+select pg_temp.assert((select not trial and paid_until = (current_date + interval '1 month')::date and grace_days = 7 from public.admin_list_shops() where id = :'trial_biz'), 'payment ends trial');
+-- admins
+select pg_temp.expect_error($$select public.admin_add_admin('nobody@example.com')$$, 'NO_ACCOUNT');
+select public.admin_add_admin('  Second.Admin@example.com ');
+select pg_temp.assert((select count(*) from public.admin_list_admins()) = 2, 'two admins');
+select pg_temp.assert((select is_me from public.admin_list_admins() where user_id = '00000000-0000-0000-0000-00000000000b'), 'is_me');
+select pg_temp.expect_error($$select public.admin_remove_admin('00000000-0000-0000-0000-00000000000b')$$, 'your own');
+select public.admin_remove_admin('00000000-0000-0000-0000-0000000000e2');
+select pg_temp.assert((select count(*) from public.admin_list_admins()) = 1, 'admin removed');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+set role authenticated;
+select pg_temp.expect_error($$select public.admin_add_admin('trial.owner@example.com')$$, 'Only the platform admin');
+reset role;
+delete from platform_admins;
+\echo TRIAL AND ADMIN TESTS PASSED

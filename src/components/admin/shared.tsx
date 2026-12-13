@@ -45,8 +45,10 @@ export function phoneDigits(phone: string | null | undefined) {
   return d.length === 8 ? `974${d}` : d;
 }
 
-export function StatePill({ state }: { state: AdminShop['state'] }) {
-  const st = STATE_STYLE[state];
+export function StatePill({ state, trial }: { state: AdminShop['state']; trial?: boolean }) {
+  const st = trial && state === 'active' ? { label: 'Free trial', fg: '#1D4ED8', bg: '#DBEAFE' }
+    : trial && state === 'expired' ? { label: 'Trial ended', fg: STATE_STYLE.expired.fg, bg: STATE_STYLE.expired.bg }
+    : STATE_STYLE[state];
   return (
     <View style={{ backgroundColor: st.bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
       <Text style={{ color: st.fg, fontWeight: '700', fontSize: 12 }}>{st.label}</Text>

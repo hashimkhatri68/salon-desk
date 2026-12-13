@@ -12,7 +12,7 @@ import { sharePdf } from '@/lib/pdfReport';
 import { useAuth } from '@/providers/AuthProvider';
 import { colors, space } from '@/theme';
 
-type Filter = 'all' | 'ending' | 'grace' | 'expired' | 'suspended' | 'inactive' | 'unpaid';
+type Filter = 'all' | 'trial' | 'ending' | 'grace' | 'expired' | 'suspended' | 'inactive' | 'unpaid';
 
 /** MHK Digital Solutions only: every salon, its subscription, fees and payments. */
 export default function PlatformAdmin() {
@@ -28,6 +28,7 @@ export default function PlatformAdmin() {
   const list = shops.data ?? [];
   const counts = useMemo(() => ({
     active: list.filter((s) => s.state === 'active').length,
+    trial: list.filter((s) => s.trial).length,
     grace: list.filter((s) => s.state === 'grace').length,
     expired: list.filter((s) => s.state === 'expired').length,
     suspended: list.filter((s) => s.state === 'suspended').length,
@@ -41,7 +42,8 @@ export default function PlatformAdmin() {
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     let rows = list.filter((s) => !q || [s.name, s.shop_code, s.owner_name, s.owner_email, s.contact_phone].some((v) => (v ?? '').toLowerCase().includes(q)));
-    if (filter === 'ending') rows = rows.filter(isEndingSoon).sort((a, b) => (a.paid_until ?? '').localeCompare(b.paid_until ?? ''));
+    if (filter === 'trial') rows = rows.filter((s) => s.trial).sort((a, b) => (a.paid_until ?? '').localeCompare(b.paid_until ?? ''));
+    else if (filter === 'ending') rows = rows.filter(isEndingSoon).sort((a, b) => (a.paid_until ?? '').localeCompare(b.paid_until ?? ''));
     else if (filter === 'inactive') rows = rows.filter(isInactive).sort((a, b) => idleDays(b) - idleDays(a));
     else if (filter === 'unpaid') rows = rows.filter((s) => (s.monthly_fee ?? 0) > 0 && s.paid_this_month === 0 && s.state !== 'suspended');
     else if (filter !== 'all') rows = rows.filter((s) => s.state === filter);
@@ -89,6 +91,7 @@ export default function PlatformAdmin() {
   const kpi = { flexBasis: isTablet ? '23%' : '47%' } as const;
   const filters: { key: Filter; label: string; n?: number }[] = [
     { key: 'all', label: 'All', n: list.length },
+    { key: 'trial', label: 'Free trial', n: counts.trial },
     { key: 'ending', label: 'Ending soon', n: counts.ending },
     { key: 'grace', label: 'Payment due', n: counts.grace },
     { key: 'expired', label: 'Expired', n: counts.expired },
@@ -115,6 +118,8 @@ export default function PlatformAdmin() {
             <Button title="Export PDF" icon="document-outline" variant="secondary" size="md" loading={exporting} onPress={exportPdf} style={{ flexGrow: 1 }} />
             <Button title={tr('Unfinished sign-ups ({n})', { n: signups.data?.length ?? 0 })} icon="person-add-outline" variant="secondary" size="md"
               onPress={() => router.push('/admin-signups')} style={{ flexGrow: 1 }} />
+            <Button title="Admins" icon="shield-checkmark-outline" variant="secondary" size="md"
+              onPress={() => router.push('/admin-admins')} style={{ flexGrow: 1 }} />
           </Row>
           <ErrorBox message={exportError} />
 
@@ -140,14 +145,16 @@ export default function PlatformAdmin() {
 function ShopCard({ s }: { s: AdminShop }) {
   const left = daysUntil(s.paid_until);
   const idle = idleDays(s);
-  const untilText = s.paid_until
+  const untilText = s.trial && s.paid_until
+    ? `${tr('Free trial until {date}', { date: longDate(s.paid_until) })}${left !== null && left >= 0 ? ` · ${tr('{n} days left', { n: left })}` : ''}`
+    : s.paid_until
     ? `${tr('Paid until: {date}', { date: longDate(s.paid_until) })}${left !== null && left >= 0 ? ` · ${tr('{n} days left', { n: left })}` : ''}`
     : tr('Paid until: no expiry');
   return (
     <Card onPress={() => router.push({ pathname: '/admin-shop', params: { id: s.id } })} style={{ marginBottom: space(3) }}>
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <H2 style={{ flex: 1 }}>{s.name}</H2>
-        <StatePill state={s.state} />
+        <StatePill state={s.state} trial={s.trial} />
       </Row>
       <Muted>{[s.owner_name, s.contact_phone, s.owner_email].filter(Boolean).join(' · ') || 'No owner details'}</Muted>
       <Muted>{tr('Code {code} · {n} staff', { code: s.shop_code, n: s.staff_count })} · {tr('{n} services', { n: s.services_count })}</Muted>

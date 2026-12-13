@@ -9,7 +9,7 @@ import { useSubscription } from '@/providers/SubscriptionProvider';
 import { tr } from '@/i18n';
 import { colors, space } from '@/theme';
 
-export const SUPPORT_PHONE = '\u2066+974-66443939\u2069'; // kept left-to-right inside Arabic text
+export const SUPPORT_PHONE = '\u2066+974\u201166443939\u2069'; // left-to-right inside Arabic text, with a non-breaking hyphen
 /** Same number for tel: and WhatsApp links, in international format. */
 export const SUPPORT_TEL = '+97466443939';
 
@@ -52,6 +52,17 @@ export function useSubscriptionStatus() {
   const today = useToday();
   const left = daysLeft(sub.paidUntil, today);
   const until = sub.paidUntil ? longDate(sub.paidUntil) : null;
+  if (sub.trial && sub.state === 'active') {
+    const n = Math.max(left ?? 0, 0);
+    return { tone: n <= 2 ? 'warn' as const : 'ok' as const, title: 'Free trial',
+      body: n === 0 ? `Your free trial ends today. Call or WhatsApp ${SUPPORT_PHONE} to subscribe.`
+        : n === 1 ? `Your free trial ends tomorrow. Call or WhatsApp ${SUPPORT_PHONE} to subscribe.`
+        : `${n} days left in your free trial (until ${until}).` };
+  }
+  if (sub.trial && sub.state === 'expired') {
+    return { tone: 'danger' as const, title: 'Free trial ended',
+      body: `Your free trial has ended. Call or WhatsApp ${SUPPORT_PHONE} to subscribe.` };
+  }
   if (sub.state === 'active') {
     if (left !== null && left <= SOON_DAYS) {
       return { tone: 'warn' as const, title: 'Subscription ends soon',
@@ -99,21 +110,23 @@ export function SubscriptionCard() {
   );
 }
 
-/** Staff: shown under the title bar when the shop's subscription is due or blocked (they can't open Settings). */
+/** Under the title bar: for staff when the subscription is due or blocked (they can't open Settings), and for everyone during the free trial. */
 export function SubscriptionBanner() {
   const sub = useSubscription();
   const st = useSubscriptionStatus();
-  if (sub.state === 'active') return null;
+  if (sub.state === 'active' && !sub.trial) return null;
   const t = TONES[st.tone];
   return (
-    <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_TEL}`)}
+    <Pressable onPress={() => Linking.openURL(SUPPORT_WHATSAPP)}
       style={{ backgroundColor: t.bg, borderRadius: 12, padding: space(3), marginTop: space(2), borderWidth: 1, borderColor: t.fg + '40' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Ionicons name={t.icon} size={18} color={t.fg} />
         <Text style={{ color: t.fg, fontWeight: '800', fontSize: 14, flex: 1 }}>{st.title}</Text>
       </View>
       <Text style={{ color: t.fg, fontSize: 13, marginTop: 4 }}>{st.body}</Text>
-      <Text style={{ color: t.fg, fontSize: 13, marginTop: 4, fontWeight: '700' }}>{tr('Contact MHK Digital Solutions: call or WhatsApp {phone}', { phone: SUPPORT_PHONE })}</Text>
+      {st.tone !== 'ok' && !st.body.includes(SUPPORT_PHONE) && (
+        <Text style={{ color: t.fg, fontSize: 13, marginTop: 4, fontWeight: '700' }}>{tr('Contact MHK Digital Solutions: call or WhatsApp {phone}', { phone: SUPPORT_PHONE })}</Text>
+      )}
     </Pressable>
   );
 }

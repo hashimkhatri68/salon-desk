@@ -83,6 +83,7 @@ function AppStack() {
         <Stack.Screen name="admin-services" options={{ title: tr('Load services and prices') }} />
         <Stack.Screen name="admin-shop" options={{ title: '' }} />
         <Stack.Screen name="admin-signups" options={{ title: tr('Unfinished sign-ups') }} />
+        <Stack.Screen name="admin-admins" options={{ title: tr('Admins') }} />
       </Stack.Protected>
     </Stack>
   );
