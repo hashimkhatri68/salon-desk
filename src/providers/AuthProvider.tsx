@@ -2,7 +2,6 @@ import type { Session } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { staffEmail, staffPassword } from '@/lib/staffAuth';
 import { friendlyError, supabase } from '@/lib/supabase';
-import { finishWebOAuthRedirect } from '@/lib/googleSignIn';
 import type { Business, Employee } from '@/lib/types';
 import { WEB_APP_URL } from '@/lib/version';
 import { PickedLogo, uploadLogo } from '@/lib/logo';
@@ -24,6 +23,10 @@ interface AuthState {
   /** Salon24/7 platform admin (MHK Digital Solutions). Can sign in without a salon. */
   isPlatformAdmin: boolean;
   signInOwner(email: string, password: string): Promise<void>;
+  /** Email a one-time sign-in code to an owner (creates the account if it's new). */
+  sendOwnerCode(email: string): Promise<void>;
+  /** Sign in with the code from the email. The session is kept on the device. */
+  verifyOwnerCode(email: string, code: string): Promise<void>;
   signUpOwner(email: string, password: string): Promise<{ needsConfirmation: boolean; existing?: boolean }>;
   signInStaff(shopCode: string, username: string, pin: string): Promise<void>;
   /** Creates a salon (and uploads its logo if one was picked). logoError is set if only the logo failed. */
@@ -87,11 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadSalons]);
 
   useEffect(() => {
-    // Web app: coming back from Google sign-in, keep the session from the address bar first.
-    finishWebOAuthRedirect().then((err) => {
-      if (err && typeof window !== 'undefined') window.alert(err);
-      return supabase.auth.getSession();
-    }).then(async ({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       setSession(data.session);
       await loadProfile(data.session);
       setLoading(false);
@@ -116,6 +115,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async signInOwner(email, password) {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw new Error(friendlyError(error.message));
+    },
+    async sendOwnerCode(email) {
+      const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true, emailRedirectTo: WEB_APP_URL } });
+      if (error) throw new Error(friendlyError(error.message));
+    },
+    async verifyOwnerCode(email, code) {
+      const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' });
+      if (error) throw new Error(/expired|invalid/i.test(error.message) ? 'That code is wrong or has expired. Ask for a new code.' : friendlyError(error.message));
     },
     async signUpOwner(email, password) {
       // After confirming, send people to the live web app (not the Supabase default, which may be localhost).
