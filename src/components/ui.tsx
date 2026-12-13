@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, Image, KeyboardAvoidingView, LayoutChangeEvent, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { Text } from '@/components/Text';
 import { tr, useDirection } from '@/i18n';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -188,12 +188,16 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
 }) {
   const goldHero = tone === 'accent';
   const c = color ?? (icon && metricColor[icon as string]) ?? colors.primary;
+  // Shrink long numbers to the card's real width so they never get cut off (web/iPhone has no auto-fit).
+  const [cardW, setCardW] = useState(0);
+  const fit = (base: number) => (cardW ? Math.max(13, Math.min(base, Math.floor((cardW - space(8)) / (value.length * 0.62)))) : base);
+  const onCardLayout = (e: LayoutChangeEvent) => setCardW(e.nativeEvent.layout.width);
   if (hero) {
     const bg = goldHero ? colors.gold : colors.primary;
     const fg = goldHero ? colors.primary : '#fff';
     const fgSoft = goldHero ? 'rgba(10,30,82,0.8)' : 'rgba(255,255,255,0.85)';
     return (
-      <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: bg, overflow: 'hidden' }, style]}>
+      <View onLayout={onCardLayout} style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: bg, overflow: 'hidden' }, style]}>
         <View style={{ position: 'absolute', right: -45, top: -45, width: 110, height: 110, borderRadius: 55, borderWidth: 12, borderColor: goldHero ? 'rgba(255,255,255,0.25)' : tint(colors.gold, 0.35) }} />
         <Row gap={8}>
           {icon && (
@@ -201,25 +205,25 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
               <Ionicons name={icon} size={16} color={goldHero ? colors.gold : colors.primary} />
             </View>
           )}
-          <Text style={{ flex: 1, color: goldHero ? colors.primary : colors.gold, fontSize: font.small, fontWeight: '700' }} numberOfLines={1}>{label}</Text>
+          <Text style={{ flex: 1, color: goldHero ? colors.primary : colors.gold, fontSize: font.small, fontWeight: '700' }} numberOfLines={2}>{label}</Text>
         </Row>
-        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: value.length > 14 ? 22 : 26, fontWeight: '800', color: fg, marginTop: space(2) }}>{value}</Text>
-        {sub ? <Text style={{ marginTop: 2, color: fgSoft, fontSize: font.small }} numberOfLines={1}>{sub}</Text> : null}
+        <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: fit(value.length > 14 ? 22 : 26), fontWeight: '800', color: fg, marginTop: space(2) }}>{value}</Text>
+        {sub ? <Text style={{ marginTop: 2, color: fgSoft, fontSize: font.small }} numberOfLines={2}>{sub}</Text> : null}
       </View>
     );
   }
   return (
-    <View style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, borderWidth: 1, borderColor: tint(colors.gold, 0.35) }, style]}>
+    <View onLayout={onCardLayout} style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, borderWidth: 1, borderColor: tint(colors.gold, 0.35) }, style]}>
       <Row gap={8}>
         {icon && (
           <View style={{ backgroundColor: c, borderRadius: 10, padding: 6 }}>
             <Ionicons name={icon} size={16} color={colors.gold} />
           </View>
         )}
-        <Muted style={{ flex: 1 }} numberOfLines={1}>{label}</Muted>
+        <Muted style={{ flex: 1 }} numberOfLines={2}>{label}</Muted>
       </Row>
-      <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: value.length > 11 ? 18 : value.length > 9 ? 20 : 24, fontWeight: '800', color: colors.ink, marginTop: space(2) }}>{value}</Text>
-      {sub ? <Muted style={{ marginTop: 2 }} numberOfLines={1}>{sub}</Muted> : null}
+      <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: fit(value.length > 11 ? 18 : value.length > 9 ? 20 : 24), fontWeight: '800', color: colors.ink, marginTop: space(2) }}>{value}</Text>
+      {sub ? <Muted style={{ marginTop: 2 }} numberOfLines={2}>{sub}</Muted> : null}
     </View>
   );
 }
@@ -297,8 +301,8 @@ export function ListRow({ title, subtitle, right, onPress, icon, iconColor }: {
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Body style={{ fontWeight: '600' }} numberOfLines={1}>{title}</Body>
-        {subtitle ? <Muted numberOfLines={1}>{subtitle}</Muted> : null}
+        <Body style={{ fontWeight: '600' }} numberOfLines={2}>{title}</Body>
+        {subtitle ? <Muted numberOfLines={3}>{subtitle}</Muted> : null}
       </View>
       {right}
       {onPress && <Ionicons name="chevron-forward" size={18} color={colors.muted} style={{ marginLeft: 6 }} />}

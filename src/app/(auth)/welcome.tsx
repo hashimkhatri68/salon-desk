@@ -14,11 +14,15 @@ export default function Welcome() {
   const height = windowH - insets.top - insets.bottom;
   const small = height < 700;
   // Logo gets about a third of the screen height, never wider than the content.
-  const logoW = Math.min(440, width - space(8), Math.round(height * (small ? 0.26 : 0.3) * 2));
+  const logoW = Math.min(440, width - space(16) - 4, Math.round(height * (small ? 0.26 : 0.3) * 2));
   const gap = small ? space(3) : space(5);
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', minHeight: height - space(8) - space(10) }}>
+      {/* Gold frame around the whole landing page. */}
+      <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', minHeight: height - space(8) - space(6),
+        borderWidth: 2, borderColor: colors.gold, borderRadius: 28, padding: space(4), backgroundColor: '#FFFDF7',
+        shadowColor: colors.gold, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderWidth: 1, borderColor: colors.gold, opacity: 0.45, borderRadius: 23 }} />
         <View style={{ alignItems: 'flex-end', marginBottom: small ? space(2) : space(4) }}>
           <LanguagePill />
         </View>

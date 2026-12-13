@@ -52,7 +52,10 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
   const { contentWidth, isTablet } = useLayout();
   // Long names step down in size so they fit beside the date (and wrap to two lines at most).
   const len = business.name.length;
-  const nameSize = (isTablet ? 4 : 0) - (multi ? 2 : 0) + (len <= 12 ? 25 : len <= 16 ? 21 : len <= 22 ? 19 : len <= 28 ? 17 : 15);
+  const wantSize = (isTablet ? 4 : 0) - (multi ? 2 : 0) + (len <= 12 ? 25 : len <= 16 ? 21 : len <= 22 ? 19 : len <= 28 ? 17 : 15);
+  // Fit the name to the space beside the logo and the bell (web/iPhone has no auto-fit).
+  const nameRoom = contentWidth - space(8) - (isTablet ? 54 : 46) - space(6) - 84 - (multi ? 22 : 0) - (isOwner ? 22 : 0);
+  const nameSize = Math.max(14, Math.min(wantSize, Math.floor(nameRoom / (len * 0.6))));
   return (
     <SafeAreaView edges={['top']} style={{ backgroundColor: colors.goldSoft, borderBottomWidth: 1, borderBottomColor: tint(colors.gold, 0.5) }}>
       <View style={{ width: contentWidth, alignSelf: 'center', paddingHorizontal: space(4), paddingTop: space(2), paddingBottom: space(2) }}>

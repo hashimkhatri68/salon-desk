@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { Loading } from '@/components/ui';
 import { LegalGate } from '@/components/LegalGate';
 import { UpdatePrompt } from '@/components/UpdatePrompt';
+import { SplitIntro } from '@/components/SplitIntro';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { SubscriptionProvider } from '@/providers/SubscriptionProvider';
 import { SyncProvider } from '@/providers/SyncProvider';
@@ -16,7 +17,7 @@ import { colors } from '@/theme';
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   useEffect(() => { initLang().finally(() => setReady(true)); }, []);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  if (!ready) return <View style={{ flex: 1, backgroundColor: '#02072F' }} />;
   return (
     <SafeAreaProvider>
       <DirectionRoot>
@@ -31,6 +32,7 @@ export default function RootLayout() {
         </SyncProvider>
       </AuthProvider>
       </DirectionRoot>
+      <SplitIntro />
     </SafeAreaProvider>
   );
 }

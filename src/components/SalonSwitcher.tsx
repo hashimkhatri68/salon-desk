@@ -73,7 +73,7 @@ export function SalonSwitcherSheet({ visible, onClose }: { visible: boolean; onC
             }, pressed && { opacity: 0.7 }]}>
             <Ionicons name={current ? 'checkmark-circle' : 'storefront-outline'} size={22} color={current ? colors.goldDeep : colors.primary} />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.ink }} numberOfLines={1}>{s.name}</Text>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.ink }} numberOfLines={2}>{s.name}</Text>
               <Muted>{tr('Shop code {code}', { code: s.shop_code })}</Muted>
             </View>
             <SalonStatePill state={s.state} />

@@ -28,8 +28,8 @@ export default function OwnerTabs() {
       }}
     >
       <Tabs.Screen name="dashboard" options={{ title: tr('Dashboard'), tabBarIcon: icon('grid-outline') }} />
-      <Tabs.Screen name="transactions" options={{ title: tr('Transactions'), tabBarIcon: icon('receipt-outline') }} />
-      <Tabs.Screen name="employees" options={{ title: tr('Employees'), tabBarIcon: icon('people-outline') }} />
+      <Tabs.Screen name="transactions" options={{ title: tr('Transactions'), tabBarLabel: tr('Sales'), tabBarIcon: icon('receipt-outline') }} />
+      <Tabs.Screen name="employees" options={{ title: tr('Employees'), tabBarLabel: tr('Staff'), tabBarIcon: icon('people-outline') }} />
       <Tabs.Screen name="reports" options={{ title: tr('Reports'), tabBarIcon: icon('bar-chart-outline') }} />
       <Tabs.Screen name="settings" options={{ title: tr('Settings'), tabBarIcon: icon('settings-outline') }} />
     </Tabs>

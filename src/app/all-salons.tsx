@@ -133,7 +133,7 @@ export default function AllSalons() {
           {rows.map((x) => (
             <Card key={x.business_id} style={{ marginBottom: space(3) }}>
               <Row style={{ justifyContent: 'space-between', marginBottom: space(2) }}>
-                <Text style={{ flex: 1, fontSize: 18, fontWeight: '800', color: colors.ink }} numberOfLines={1}>{x.name}</Text>
+                <Text style={{ flex: 1, fontSize: 18, fontWeight: '800', color: colors.ink }} numberOfLines={2}>{x.name}</Text>
                 <SalonStatePill state={x.state} />
               </Row>
               <Stat label="Net sales" value={money(x.net, x.currency)} strong />

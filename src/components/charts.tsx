@@ -50,14 +50,17 @@ export function LineChart({ points, format, height = 170, summary }: {
   const y = (v: number) => padT + innerH - (v / max) * innerH;
   const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
   const area = points.length ? `${d} L${x(points.length - 1)},${padT + innerH} L${x(0)},${padT + innerH} Z` : '';
-  const labelEvery = Math.ceil(points.length / 7);
+  // Enough room between labels (Arabic month names are long); the latest point is always labelled.
+  const longestLabel = Math.max(...points.map((pt) => pt.label.length), 1);
+  const stepW = points.length > 1 ? innerW / (points.length - 1) : innerW;
+  const labelEvery = Math.max(Math.ceil(points.length / 7), Math.ceil((longestLabel * 5.8 * 1.5 + 10) / Math.max(stepW, 1)));
   const active = sel ?? points.length - 1;
   const step = points.length > 1 ? innerW / (points.length - 1) : innerW;
 
   return (
     <View onLayout={onLayout}>
       {points.length > 0 && <Readout title={sel === null ? summary : points[active].label} value={format(points[active].value)} />}
-      <Svg width={w} height={height}>
+      <Svg width={w} height={height} style={{ direction: 'ltr' } as object}>
         {[0.5, 1].map((f) => (
           <Line key={f} x1={padL} x2={w - padR} y1={y(max * f)} y2={y(max * f)} stroke={GRID} strokeWidth={1} />
         ))}
@@ -95,6 +98,9 @@ export function BarChart({ points, format, height = 170, summary, compareLabel, 
   const innerH = height - padT - padB;
   const slot = w / Math.max(points.length, 1);
   const barW = Math.min(hasCompare ? slot * 0.32 : slot * 0.56, 36);
+  // Skip labels when they would overlap (e.g. 14 days on a phone); the latest bar is always labelled.
+  const longest = Math.max(...points.map((pt) => pt.label.length), 1);
+  const barLabelEvery = Math.max(1, Math.ceil((longest * 5.8 * 1.5 + 10) / Math.max(slot, 1)));
   const h = (v: number) => (v / max) * innerH;
   const base = padT + innerH;
   const bar = (x: number, v: number, fill: string, key: string) => {
@@ -113,7 +119,7 @@ export function BarChart({ points, format, height = 170, summary, compareLabel, 
         value={p ? (p.value === null ? '-' : format(p.value)) : ''}
         sub={p && p.compare !== undefined ? `${compareLabel ?? 'before'} ${format(p.compare)}` : undefined}
       />
-      <Svg width={w} height={height}>
+      <Svg width={w} height={height} style={{ direction: 'ltr' } as object}>
         {[0.5, 1].map((f) => (
           <Line key={f} x1={0} x2={w} y1={base - innerH * f} y2={base - innerH * f} stroke={GRID} strokeWidth={1} />
         ))}
@@ -123,7 +129,10 @@ export function BarChart({ points, format, height = 170, summary, compareLabel, 
             <G key={i} opacity={sel === null || sel === i ? 1 : 0.45}>
               {hasCompare && bar(cx - barW - 1, pt.compare ?? 0, chartNeutral, `c${i}`)}
               {pt.value !== null && bar(hasCompare ? cx + 1 : cx - barW / 2, pt.value, chartColors[0], `v${i}`)}
-              <SvgText x={cx} y={height - 6} fontSize={10} fill={AXIS} textAnchor="middle">{pt.label}</SvgText>
+              {(points.length - 1 - i) % barLabelEvery === 0 && (
+                <SvgText x={i === points.length - 1 && slot < longest * 5.8 + 8 ? (i + 1) * slot : cx} y={height - 6} fontSize={10} fill={AXIS}
+                  textAnchor={i === points.length - 1 && slot < longest * 5.8 + 8 ? 'end' : 'middle'}>{pt.label}</SvgText>
+              )}
               <Rect x={i * slot} y={0} width={slot} height={height} fill="transparent"
                 onPressIn={() => setSel(i)} onPress={() => setSel(i)} />
             </G>
