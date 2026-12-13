@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "SalonDesk",
+    "name": "Salon24/7",
     "slug": "salon-desk",
     "version": "1.0.0",
     "orientation": "default",
@@ -26,7 +26,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "SalonDesk uses your photos so you can add your salon logo.",
+          "photosPermission": "Salon24/7 uses your photos so you can add your salon logo.",
           "cameraPermission": false,
           "microphonePermission": false
         }

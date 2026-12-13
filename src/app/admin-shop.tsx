@@ -33,7 +33,7 @@ export default function AdminShopScreen() {
   const [sheet, setSheet] = useState<'sub' | 'pay' | 'info' | null>(null);
 
   if (!isPlatformAdmin) {
-    return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the SalonDesk platform admin can open this page." /></Screen>;
+    return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the Salon24/7 platform admin can open this page." /></Screen>;
   }
   const s = shops.data?.find((x) => x.id === id);
   if (shops.loading) return <Screen><Loading /></Screen>;
@@ -64,7 +64,7 @@ export default function AdminShopScreen() {
         <Body style={{ fontWeight: '700' }}>{s.owner_name ?? '—'}</Body>
         <Muted>{s.owner_email ?? 'No email'}</Muted>
         <Muted>{s.contact_phone ?? tr('No phone number yet')}</Muted>
-        <ContactButtons phone={s.contact_phone} email={s.owner_email} message={tr('Hello from SalonDesk about {salon}.', { salon: s.name })} />
+        <ContactButtons phone={s.contact_phone} email={s.owner_email} message={tr('Hello from Salon24/7 about {salon}.', { salon: s.name })} />
       </Card>
 
       <SectionHeader title="Subscription" />

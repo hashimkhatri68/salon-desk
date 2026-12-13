@@ -29,7 +29,7 @@ export function UpdatePrompt() {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => setDismissed(latest?.version ?? null)}>
       <View style={[dir, { flex: 1, backgroundColor: 'rgba(6,22,64,0.55)', justifyContent: 'center', padding: space(6) }]}>
         <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: space(6), borderWidth: 2, borderColor: colors.gold, maxWidth: 440, width: '100%', alignSelf: 'center' }}>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.primary }}>New SalonDesk update</Text>
+          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.primary }}>New Salon24/7 update</Text>
           <Text style={{ fontSize: 15, color: colors.inkSoft, marginTop: space(2) }}>
             Version {latest?.version} is ready. You have {APP_VERSION}. Update now to get the latest fixes. Your shop data stays safe.
           </Text>

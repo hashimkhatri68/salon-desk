@@ -1,4 +1,4 @@
-# SalonDesk by MHK Digital Solutions: salon & barber shop management (v1)
+# Salon24/7 by MHK Digital Solutions: salon & barber shop management (v1)
 
 A phone and tablet app for small barber shops and salons. Barbers record services on their own phones,
 the cashier takes payments and closes the day, and the owner watches sales and cash from anywhere in real time.

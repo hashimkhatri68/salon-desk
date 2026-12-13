@@ -16,14 +16,14 @@ export const AR: Record<string, string> = {
   'Your session expired. Please sign in again.': 'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.',
 
   // ---- brand / footer / legal
-  'SalonDesk': 'SalonDesk', 'MHK Digital Solutions': 'MHK Digital Solutions', 'Powered by ': 'بدعم من ', 'Powered by': 'بدعم من',
-  'SalonDesk Ver. {v}': 'SalonDesk الإصدار {v}', 'Using the SalonDesk platform': 'باستخدام منصة SalonDesk',
+  'Salon24/7': 'Salon24/7', 'MHK Digital Solutions': 'MHK Digital Solutions', 'Powered by ': 'بدعم من ', 'Powered by': 'بدعم من',
+  'Salon24/7 Ver. {v}': 'Salon24/7 الإصدار {v}', 'Using the Salon24/7 platform': 'باستخدام منصة Salon24/7',
   'Terms of Use': 'شروط الاستخدام', 'Privacy Policy': 'سياسة الخصوصية', 'Before you start': 'قبل أن تبدأ',
-  'Please read and accept the SalonDesk Terms of Use and Privacy Policy.': 'يرجى قراءة شروط استخدام SalonDesk وسياسة الخصوصية والموافقة عليها.',
+  'Please read and accept the Salon24/7 Terms of Use and Privacy Policy.': 'يرجى قراءة شروط استخدام Salon24/7 وسياسة الخصوصية والموافقة عليها.',
   'I have read and agree to the Terms of Use and Privacy Policy': 'قرأت شروط الاستخدام وسياسة الخصوصية وأوافق عليها',
-  'I agree': 'أوافق', 'Close SalonDesk now': 'أغلق SalonDesk الآن',
-  'Close and reopen SalonDesk to finish switching the layout direction.': 'أغلق SalonDesk وافتحه مجدداً لإكمال تغيير اتجاه الواجهة.',
-  'New SalonDesk update': 'تحديث جديد لـ SalonDesk', 'Update now': 'حدّث الآن',
+  'I agree': 'أوافق', 'Close Salon24/7 now': 'أغلق Salon24/7 الآن',
+  'Close and reopen Salon24/7 to finish switching the layout direction.': 'أغلق Salon24/7 وافتحه مجدداً لإكمال تغيير اتجاه الواجهة.',
+  'New Salon24/7 update': 'تحديث جديد لـ Salon24/7', 'Update now': 'حدّث الآن',
   'Version {latest} is ready. You have {current}. Update now to get the latest fixes. Your shop data stays safe.': 'الإصدار {latest} جاهز، ولديك {current}. حدّث الآن للحصول على آخر التحسينات. بيانات محلك تبقى آمنة.',
 
   // ---- welcome / sign in
@@ -52,7 +52,7 @@ export const AR: Record<string, string> = {
   'Dashboard': 'الرئيسية', 'Transactions': 'المعاملات', 'Employees': 'الموظفون', 'Reports': 'التقارير', 'Settings': 'الإعدادات',
   'Home': 'الرئيسية', 'New Service': 'خدمة جديدة', 'My Sales': 'مبيعاتي', 'Bills': 'الفواتير', 'Closing': 'الإقفال', 'Profile': 'الملف الشخصي',
   'Sale': 'عملية بيع', 'New sale': 'بيع جديد', 'Daily closing': 'الإقفال اليومي', 'Performance': 'الأداء', 'Services & prices': 'الخدمات والأسعار',
-  'Alerts': 'التنبيهات', 'Audit trail': 'سجل التدقيق', 'SalonDesk platform admin': 'إدارة منصة SalonDesk', 'My sales': 'مبيعاتي',
+  'Alerts': 'التنبيهات', 'Audit trail': 'سجل التدقيق', 'Salon24/7 platform admin': 'إدارة منصة Salon24/7', 'My sales': 'مبيعاتي',
 
   // ---- dashboard / KPIs
   'Today': 'اليوم', 'Yesterday': 'أمس', 'This week': 'هذا الأسبوع', 'This month': 'هذا الشهر', 'Last month': 'الشهر الماضي',
@@ -92,7 +92,7 @@ export const AR: Record<string, string> = {
   'Saved on this phone. It will sync automatically when online.': 'تم الحفظ على هذا الهاتف، وسيتزامن تلقائياً عند الاتصال.',
   'No services yet': 'لا توجد خدمات بعد', 'No services yet.': 'لا توجد خدمات بعد.', 'The owner can add services and prices in Settings.': 'يمكن للمالك إضافة الخدمات والأسعار من الإعدادات.',
   'New sales are paused': 'المبيعات الجديدة متوقفة',
-  "This shop's SalonDesk subscription is not active, so new sales can't be recorded. Your existing data is safe and still visible.": 'اشتراك هذا المحل في SalonDesk غير نشط، لذا لا يمكن تسجيل مبيعات جديدة. بياناتك الحالية آمنة وما زالت ظاهرة.',
+  "This shop's Salon24/7 subscription is not active, so new sales can't be recorded. Your existing data is safe and still visible.": 'اشتراك هذا المحل في Salon24/7 غير نشط، لذا لا يمكن تسجيل مبيعات جديدة. بياناتك الحالية آمنة وما زالت ظاهرة.',
   'Save & mark paid ({method})': 'حفظ وتسجيل كمدفوعة ({method})', '{n} services': '{n} خدمات', '1 service': 'خدمة واحدة',
   'e.g. regular customer': 'مثال: عميل دائم',
 
@@ -128,7 +128,7 @@ export const AR: Record<string, string> = {
   'Money that actually came in during this period, which can differ from sales (unpaid bills, payments for older bills, refunds).': 'المبالغ التي وصلت فعلاً خلال هذه الفترة، وقد تختلف عن المبيعات (فواتير غير مدفوعة، دفعات لفواتير سابقة، مستردات).',
   'By payment method': 'حسب طريقة الدفع', 'By employee': 'حسب الموظف', 'By service': 'حسب الخدمة', 'No services in this period.': 'لا توجد خدمات في هذه الفترة.',
   'Daily closing reports': 'تقارير الإقفال اليومي', 'No days closed yet.': 'لم يتم إقفال أي يوم بعد.', 'Payments by method': 'الدفعات حسب الطريقة',
-  'Reports are not included': 'التقارير غير مشمولة', "Reports aren't part of this shop's SalonDesk plan. Contact MHK Digital Solutions to add them.": 'التقارير ليست ضمن باقة SalonDesk لهذا المحل. تواصل مع MHK Digital Solutions لإضافتها.',
+  'Reports are not included': 'التقارير غير مشمولة', "Reports aren't part of this shop's Salon24/7 plan. Contact MHK Digital Solutions to add them.": 'التقارير ليست ضمن باقة Salon24/7 لهذا المحل. تواصل مع MHK Digital Solutions لإضافتها.',
   'This period': 'هذه الفترة', 'Staff performance': 'أداء الموظفين', 'Sales report': 'تقرير المبيعات', 'Nothing in this period': 'لا يوجد شيء في هذه الفترة',
   'Customers served': 'العملاء المخدومون', 'Sales generated': 'المبيعات المحققة', 'Services performed': 'الخدمات المنفذة',
 
@@ -186,8 +186,8 @@ export const AR: Record<string, string> = {
   'Reports tab': 'تبويب التقارير', 'PDF exports': 'تصدير PDF', 'Adding staff accounts': 'إضافة حسابات الموظفين',
 
   // ---- platform admin
-  'Every shop using SalonDesk. Tap a shop to change its subscription.': 'كل المحلات التي تستخدم SalonDesk. اضغط على محل لتغيير اشتراكه.',
-  'Only the SalonDesk platform admin can open this page.': 'لا يمكن فتح هذه الصفحة إلا لمدير منصة SalonDesk.',
+  'Every shop using Salon24/7. Tap a shop to change its subscription.': 'كل المحلات التي تستخدم Salon24/7. اضغط على محل لتغيير اشتراكه.',
+  'Only the Salon24/7 platform admin can open this page.': 'لا يمكن فتح هذه الصفحة إلا لمدير منصة Salon24/7.',
   'Payment due': 'الدفع مستحق', 'Expired (read-only)': 'منتهٍ (للقراءة فقط)', 'Shop access': 'وصول المحل',
   'Paused makes the shop read-only straight away.': 'الإيقاف يجعل المحل للقراءة فقط فوراً.', 'Features': 'المزايا',
   'Paid until (YYYY-MM-DD, empty = no expiry)': 'مدفوع حتى (YYYY-MM-DD، فارغ = بلا انتهاء)', '+1 month': '+ شهر', '+3 months': '+ 3 أشهر',
@@ -266,7 +266,7 @@ export const AR: Record<string, string> = {
   'Extends the subscription by': 'تمديد الاشتراك بمدة',
   'Fee and phone': 'الرسوم والهاتف',
   'Fee {amount}/month': 'الرسوم {amount} شهريًا',
-  'Hello from SalonDesk about {salon}.': 'مرحبًا من SalonDesk بخصوص {salon}.',
+  'Hello from Salon24/7 about {salon}.': 'مرحبًا من Salon24/7 بخصوص {salon}.',
   'In grace days': 'في أيام السماح',
   'Inactive': 'غير نشط',
   'Joined {date}': 'انضم في {date}',
@@ -300,7 +300,7 @@ export const AR: Record<string, string> = {
   'Save payment': 'حفظ الدفعة',
   'Search': 'بحث',
   'Signed up {date}': 'سجّل في {date}',
-  'So SalonDesk support can reach you about renewals. Not shown to staff.': 'ليتمكن دعم SalonDesk من التواصل معك بخصوص التجديد. لا يظهر للموظفين.',
+  'So Salon24/7 support can reach you about renewals. Not shown to staff.': 'ليتمكن دعم Salon24/7 من التواصل معك بخصوص التجديد. لا يظهر للموظفين.',
   'Staff ({n})': 'الموظفون ({n})',
   'Subscription': 'الاشتراك',
   'Switched off': 'متوقفة',

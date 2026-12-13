@@ -27,7 +27,7 @@ jobs:
       - name: Build the iPhone web app
         run: |
           cp app.json /tmp/app.json.native
-          jq '.expo.platforms += ["web"] | .expo.experiments.baseUrl="/salonqa/app" | .expo.web={"output":"single","bundler":"metro","name":"SalonDesk"}' /tmp/app.json.native > app.json
+          jq '.expo.platforms += ["web"] | .expo.experiments.baseUrl="/salonqa/app" | .expo.web={"output":"single","bundler":"metro","name":"Salon24/7"}' /tmp/app.json.native > app.json
           npx expo export -p web --output-dir web-dist
           cp /tmp/app.json.native app.json
           node scripts/pwa.js web-dist /salonqa/app "$VERSION"
@@ -38,25 +38,25 @@ jobs:
       - name: Rename APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk out/SalonDesk.apk
+          cp android/app/build/outputs/apk/release/app-release.apk out/Salon24-7.apk
           NOTES="$(git log -1 --pretty=%s)"
-          jq -n --arg v "$VERSION" --arg n "$NOTES" --arg u "https://hashimkhatri68.github.io/salonqa/SalonDesk.apk" \
+          jq -n --arg v "$VERSION" --arg n "$NOTES" --arg u "https://hashimkhatri68.github.io/salonqa/Salon24-7.apk" \
             '{version:$v, notes:$n, url:$u}' > out/version.json
       - uses: actions/upload-artifact@v4
-        with: { name: SalonDesk-apk, path: out/SalonDesk.apk }
+        with: { name: Salon24-7-apk, path: out/Salon24-7.apk }
       - name: Publish as "latest" release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest out/SalonDesk.apk out/version.json --title "SalonDesk v$VERSION" \
-            --notes "Version $VERSION: $(git log -1 --pretty=%s). Built from ${GITHUB_SHA::7}. On your Android phone, download SalonDesk.apk and open it to install."
-      - name: Publish to the public SalonDesk download repo
+          gh release create latest out/Salon24-7.apk out/version.json --title "Salon24/7 v$VERSION" \
+            --notes "Version $VERSION: $(git log -1 --pretty=%s). Built from ${GITHUB_SHA::7}. On your Android phone, download Salon24-7.apk and open it to install."
+      - name: Publish to the public Salon24/7 download repo
         env: { GH_TOKEN: '${{ secrets.SALONQA_PUBLISH_TOKEN }}' }
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "SALONQA_PUBLISH_TOKEN not set, skipping"; exit 0; fi
           gh release delete latest -R hashimkhatri68/salonqa --yes --cleanup-tag || true
-          gh release create latest out/SalonDesk.apk out/version.json -R hashimkhatri68/salonqa --title "SalonDesk v$VERSION" \
-            --notes "SalonDesk version $VERSION for Android. Download SalonDesk.apk on your phone and open it to install. Powered by MHK Digital Solutions."
+          gh release create latest out/Salon24-7.apk out/version.json -R hashimkhatri68/salonqa --title "Salon24/7 v$VERSION" \
+            --notes "Salon24/7 version $VERSION for Android. Download Salon24-7.apk on your phone and open it to install. Powered by MHK Digital Solutions."
       - name: Publish the website (download page, APK and iPhone web app) to salonqa
         env: { GH_TOKEN: '${{ secrets.SALONQA_PUBLISH_TOKEN }}' }
         run: |
@@ -66,11 +66,12 @@ jobs:
           rm -rf site && mkdir site
           cp -r docs/. site/
           cp -r web-dist site/app
-          cp out/SalonDesk.apk out/version.json site/
-          cp out/SalonDesk.apk site/SalonQA.apk  # older app versions still download the old file name
+          cp out/Salon24-7.apk out/version.json site/
+          cp out/Salon24-7.apk site/SalonQA.apk  # older app versions still download the old file names
+          cp out/Salon24-7.apk site/SalonDesk.apk
           touch site/.nojekyll
           cd site
           git init -q -b main
-          git config user.name "SalonDesk build" && git config user.email "actions@users.noreply.github.com"
-          git add -A && git commit -qm "SalonDesk $VERSION"
+          git config user.name "Salon24/7 build" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Salon24/7 $VERSION"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/hashimkhatri68/salonqa.git" main

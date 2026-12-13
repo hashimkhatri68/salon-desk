@@ -49,7 +49,7 @@ export default function PlatformAdmin() {
   }, [list, search, filter]);
 
   if (!isPlatformAdmin) {
-    return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the SalonDesk platform admin can open this page." /></Screen>;
+    return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the Salon24/7 platform admin can open this page." /></Screen>;
   }
 
   const exportPdf = async () => {
@@ -58,7 +58,7 @@ export default function PlatformAdmin() {
       const from = monthStart(todayIso());
       const pays = await adminListPayments({ from, to: todayIso() });
       await sharePdf({
-        shopName: 'SalonDesk', title: tr('Salons and subscriptions'), period: longDate(todayIso()),
+        shopName: 'Salon24/7', title: tr('Salons and subscriptions'), period: longDate(todayIso()),
         summary: [
           ['Salons', String(list.length)], ['Active', String(counts.active)],
           ['Payment due', String(counts.grace)], ['Expired or paused', String(counts.expired + counts.suspended)],
@@ -78,7 +78,7 @@ export default function PlatformAdmin() {
           widths: [14, 26, 14, 12, 10, 24], right: [2, 4],
           rows: pays.map((p) => [longDate(p.paid_on), p.business_name, adminMoney(p.amount), tr(METHOD_LABEL[p.method]), p.months ?? '', p.note ?? '']),
         }],
-      }, `SalonDesk_admin_${todayIso()}`);
+      }, `Salon24-7_admin_${todayIso()}`);
     } catch (e) {
       setExportError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -162,7 +162,7 @@ function ShopCard({ s }: { s: AdminShop }) {
       )}
       {s.subscription_note ? <Muted>Note: {s.subscription_note}</Muted> : null}
       <ContactButtons phone={s.contact_phone} email={s.owner_email}
-        message={tr('Hello from SalonDesk about {salon}.', { salon: s.name })} />
+        message={tr('Hello from Salon24/7 about {salon}.', { salon: s.name })} />
     </Card>
   );
 }

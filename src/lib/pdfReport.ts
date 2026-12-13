@@ -63,7 +63,7 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 </style></head><body>
 <div class="head">${r.logoUrl ? `<img class="logo" src="${esc(r.logoUrl)}" alt="">` : ''}<div><div class="shop">${esc(r.shopName)}</div><div class="title">${esc(r.title)}</div><div class="period">${esc(r.period)}</div></div></div>
 ${summary}${tables}
-<div class="foot"><span>${esc(r.footnote ?? '')}</span><span>${esc(tr('Generated {when}', { when: new Date().toLocaleString() }))} · ${esc('Using the SalonDesk platform')} · ${esc(tr('Powered by'))} MHK Digital Solutions</span></div>
+<div class="foot"><span>${esc(r.footnote ?? '')}</span><span>${esc(tr('Generated {when}', { when: new Date().toLocaleString() }))} · ${esc('Using the Salon24/7 platform')} · ${esc(tr('Powered by'))} MHK Digital Solutions</span></div>
 </body></html>`;
 }
 

@@ -42,7 +42,7 @@ export function LegalGate() {
       <View style={[dir, { flex: 1, backgroundColor: colors.bg, paddingTop: space(10) }]}>
         <View style={{ paddingHorizontal: space(4) }}>
           <Text style={{ fontSize: 20, fontWeight: '800', color: colors.primary }}>Before you start</Text>
-          <Text style={{ fontSize: 14, color: colors.inkSoft, marginTop: 4, marginBottom: space(3) }}>Please read and accept the SalonDesk Terms of Use and Privacy Policy.</Text>
+          <Text style={{ fontSize: 14, color: colors.inkSoft, marginTop: 4, marginBottom: space(3) }}>Please read and accept the Salon24/7 Terms of Use and Privacy Policy.</Text>
           <Segmented options={[{ key: 'terms', label: 'Terms of Use' }, { key: 'privacy', label: 'Privacy Policy' }]} value={tab} onChange={setTab} />
         </View>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space(4) }}>

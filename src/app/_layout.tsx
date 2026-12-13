@@ -77,7 +77,7 @@ function AppStack() {
         <Stack.Screen name="all-salons" options={{ title: '' }} />
       </Stack.Protected>
       <Stack.Protected guard={isPlatformAdmin}>
-        <Stack.Screen name="platform-admin" options={{ title: tr('SalonDesk platform admin') }} />
+        <Stack.Screen name="platform-admin" options={{ title: tr('Salon24/7 platform admin') }} />
         <Stack.Screen name="admin-services" options={{ title: tr('Load services and prices') }} />
         <Stack.Screen name="admin-shop" options={{ title: '' }} />
         <Stack.Screen name="admin-signups" options={{ title: tr('Unfinished sign-ups') }} />

@@ -13,7 +13,7 @@ export default function AdminSignups() {
   const { isPlatformAdmin } = useAuth();
   const q = useQuery(() => adminUnfinishedSignups(), []);
   if (!isPlatformAdmin) {
-    return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the SalonDesk platform admin can open this page." /></Screen>;
+    return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the Salon24/7 platform admin can open this page." /></Screen>;
   }
   const rows = q.data ?? [];
   return (
@@ -28,7 +28,7 @@ export default function AdminSignups() {
             <ListRow key={u.user_id} icon="mail-outline" title={u.email}
               subtitle={[tr('Signed up {date}', { date: longDate(u.created_at.slice(0, 10)) }), u.confirmed ? tr('Email confirmed') : tr('Email not confirmed'),
                 u.last_sign_in_at ? tr('last sign-in {date}', { date: longDate(u.last_sign_in_at.slice(0, 10)) }) : null].filter(Boolean).join(' · ')}
-              onPress={() => Linking.openURL(`mailto:${u.email}?subject=${encodeURIComponent('Setting up SalonDesk')}`)} />
+              onPress={() => Linking.openURL(`mailto:${u.email}?subject=${encodeURIComponent('Setting up Salon24/7')}`)} />
           ))}
         </Card>
       )}
