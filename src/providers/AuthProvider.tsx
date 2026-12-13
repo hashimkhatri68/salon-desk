@@ -20,7 +20,7 @@ interface AuthState {
   business: Business | null;
   /** signed in but not yet linked to a shop (owner mid-onboarding) */
   needsShop: boolean;
-  /** SalonQA platform admin (MHK Digital Solutions). Can sign in without a salon. */
+  /** SalonDesk platform admin (MHK Digital Solutions). Can sign in without a salon. */
   isPlatformAdmin: boolean;
   signInOwner(email: string, password: string): Promise<void>;
   signUpOwner(email: string, password: string): Promise<{ needsConfirmation: boolean; existing?: boolean }>;
@@ -147,7 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (error) throw new Error(friendlyError(error.message));
       // A second salon: open it on this device straight away.
       if (session && employee && typeof id === 'string') await saveSelectedSalon(session.user.id, id);
-      // Contact number for SalonQA support (renewal reminders). Never blocks setting up the salon.
+      // Contact number for SalonDesk support (renewal reminders). Never blocks setting up the salon.
       if (phone?.trim() && typeof id === 'string') await supabase.rpc('set_business_phone', { p_business: id, p_phone: phone.trim() });
       let logoError: string | undefined;
       if (logo && typeof id === 'string') {

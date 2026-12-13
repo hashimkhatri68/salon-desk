@@ -7,8 +7,8 @@ const [dist, base = '', version = ''] = process.argv.slice(2);
 if (!dist) { console.error('usage: pwa.js <distDir> <baseUrl> <version>'); process.exit(1); }
 
 const manifest = {
-  name: 'SalonQA',
-  short_name: 'SalonQA',
+  name: 'SalonDesk',
+  short_name: 'SalonDesk',
   description: 'Salon & barber management',
   id: `${base}/`,
   start_url: `${base}/`,
@@ -31,8 +31,8 @@ const head = `
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="SalonQA">
-<meta name="application-name" content="SalonQA">
+<meta name="apple-mobile-web-app-title" content="SalonDesk">
+<meta name="application-name" content="SalonDesk">
 <meta name="theme-color" content="#F7F5EF">
 <meta name="format-detection" content="telephone=no">
 <meta name="salonqa-version" content="${version}">
@@ -45,7 +45,7 @@ __SPLASH__
 
 const file = path.join(dist, 'index.html');
 let html = fs.readFileSync(file, 'utf8');
-html = html.replace(/<title>[^<]*<\/title>/, '<title>SalonQA</title>');
+html = html.replace(/<title>[^<]*<\/title>/, '<title>SalonDesk</title>');
 html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">');
 html = html.replace(/<link rel="icon"[^>]*>/g, '');
 html = html.replace('</head>', head + '</head>');

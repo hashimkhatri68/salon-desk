@@ -31,16 +31,16 @@ function AlertsBell() {
   );
 }
 
-/** Small SalonQA wordmark: the platform the salon runs on. */
-function PoweredBySalonQA() {
+/** Small SalonDesk wordmark: the platform the salon runs on. */
+function PoweredBySalonDesk() {
   return (
-    <View accessibilityLabel="Powered by SalonQA" style={{ backgroundColor: '#01072F', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2 }}>
-      <Image source={require('../../assets/salonqa-wordmark.png')} style={{ width: 70, height: 15 }} resizeMode="contain" />
+    <View accessibilityLabel="Powered by SalonDesk" style={{ backgroundColor: '#01072F', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2 }}>
+      <Image source={require('../../assets/salondesk-wordmark.png')} style={{ width: 70, height: 15 }} resizeMode="contain" />
     </View>
   );
 }
 
-/** Salon logo, name + date, and the SalonQA badge. Stays fixed at the top of every tab while the page scrolls. */
+/** Salon logo, name + date, and the SalonDesk badge. Stays fixed at the top of every tab while the page scrolls. */
 export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
   const { business, me } = useShop();
   const today = useToday();
@@ -72,10 +72,10 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
               {'  '}{isTablet ? longDate(today) : `${shortDate(today)} ${today.slice(0, 4)}`}
             </Text>
           </View>
-          {/* SalonQA sits at the side as "powered by", so the salon's own name and logo lead. */}
+          {/* SalonDesk sits at the side as "powered by", so the salon's own name and logo lead. */}
           <View style={{ alignItems: 'flex-end', justifyContent: 'center', gap: 4 }}>
             {showAlerts && <AlertsBell />}
-            <PoweredBySalonQA />
+            <PoweredBySalonDesk />
           </View>
         </Row>
         {!isOwner && <SubscriptionBanner />}

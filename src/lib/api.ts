@@ -152,7 +152,7 @@ export async function listAudit(limit = 100) {
   }[];
 }
 
-// ---- SalonQA platform admin (MHK Digital Solutions only; enforced on the server) ----
+// ---- SalonDesk platform admin (MHK Digital Solutions only; enforced on the server) ----
 export interface AdminShop {
   id: string; name: string; shop_code: string; created_at: string; subscription_status: 'active' | 'suspended';
   paid_until: string | null; grace_days: number; features: Record<string, boolean>; subscription_note: string | null;
@@ -200,7 +200,7 @@ export async function adminUnfinishedSignups(): Promise<AdminSignup[]> {
   return ((await unwrap(supabase.rpc('admin_unfinished_signups'))) ?? []) as AdminSignup[];
 }
 
-/** Owner: the salon's contact number for SalonQA support. */
+/** Owner: the salon's contact number for SalonDesk support. */
 export async function setBusinessPhone(businessId: string, phone: string) {
   return unwrap(supabase.rpc('set_business_phone', { p_business: businessId, p_phone: phone }));
 }

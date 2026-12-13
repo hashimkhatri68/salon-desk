@@ -24,7 +24,7 @@ export default function Reports() {
     return (
       <Screen>
         <H1>Reports</H1>
-        <LockedCard title="Reports are not included" body="Reports aren't part of this shop's SalonQA plan. Contact MHK Digital Solutions to add them." />
+        <LockedCard title="Reports are not included" body="Reports aren't part of this shop's SalonDesk plan. Contact MHK Digital Solutions to add them." />
       </Screen>
     );
   }

@@ -31,7 +31,7 @@ export function NewSale() {
     return (
       <Screen>
         <H1>New sale</H1>
-        <LockedCard title="New sales are paused" body="This shop's SalonQA subscription is not active, so new sales can't be recorded. Your existing data is safe and still visible." />
+        <LockedCard title="New sales are paused" body="This shop's SalonDesk subscription is not active, so new sales can't be recorded. Your existing data is safe and still visible." />
       </Screen>
     );
   }

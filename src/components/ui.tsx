@@ -260,16 +260,16 @@ export function Loading() {
   );
 }
 
-/** "Using the SalonQA platform" badge shown under each shop's name. */
+/** "Using the SalonDesk platform" badge shown under each shop's name. */
 export function PlatformBadge({ shopName, compact }: { shopName?: string; compact?: boolean }) {
   const h = compact ? 21 : 27;
   return (
     <Row gap={8} style={{ marginTop: compact ? 4 : 6 }}>
       <View style={{ backgroundColor: '#01072F', borderRadius: compact ? 6 : 8, paddingHorizontal: compact ? 5 : 6, paddingVertical: compact ? 2 : 3, borderWidth: 1, borderColor: tint(colors.gold, 0.6) }}>
-        <Image source={require('../../assets/salonqa-wordmark.png')} accessibilityLabel="SalonQA"
+        <Image source={require('../../assets/salondesk-wordmark.png')} accessibilityLabel="SalonDesk"
           style={{ width: Math.round(h * 4.66), height: h }} resizeMode="contain" />
       </View>
-      <Muted style={[{ flex: 1 }, compact && { fontSize: 13 }]} numberOfLines={2}>{shopName ? `${shopName}\n` : ''}Using the SalonQA platform</Muted>
+      <Muted style={[{ flex: 1 }, compact && { fontSize: 13 }]} numberOfLines={2}>{shopName ? `${shopName}\n` : ''}Using the SalonDesk platform</Muted>
     </Row>
   );
 }
@@ -361,7 +361,7 @@ export function PoweredBy({ compact }: { compact?: boolean } = {}) {
         <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
           Powered by <Text style={{ color: colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
         </Text>
-        <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>SalonQA Ver. {APP_VERSION}</Text>
+        <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>SalonDesk Ver. {APP_VERSION}</Text>
       </Pressable>
       <Row gap={14} style={{ marginTop: space(2) }}>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/terms')}><Text style={link}>Terms of Use</Text></Pressable>

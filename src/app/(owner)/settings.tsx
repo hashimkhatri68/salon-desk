@@ -102,7 +102,7 @@ export default function Settings() {
         <ListRow icon="notifications-outline" title="Alerts" subtitle="Refunds, cancellations, closings, cash differences" onPress={() => router.push('/alerts')} />
         <ListRow icon="shield-checkmark-outline" title="Audit trail" subtitle="Every change, who made it and when" onPress={() => router.push('/audit')} />
         <ListRow icon="add-circle-outline" title="Record a sale" onPress={() => router.push('/new-sale')} />
-        {sub.isAdmin && <ListRow icon="key-outline" title="SalonQA platform admin" subtitle="Shops, subscriptions and features" onPress={() => router.push('/platform-admin')} />}
+        {sub.isAdmin && <ListRow icon="key-outline" title="SalonDesk platform admin" subtitle="Shops, subscriptions and features" onPress={() => router.push('/platform-admin')} />}
       </Card>
 
       <SectionHeader title="Your salons" />
@@ -134,7 +134,7 @@ export default function Settings() {
         <Field label="Shop name" value={name} onChangeText={setName} />
         <Field label="Currency (3 letters)" value={currency} onChangeText={(t) => setCurrency(t.toUpperCase().slice(0, 3))} autoCapitalize="characters" />
         <Field label="Time zone" value={timezone} onChangeText={setTimezone} autoCapitalize="none" hint="e.g. Asia/Karachi, Europe/London" />
-        <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" hint="So SalonQA support can reach you about renewals. Not shown to staff." />
+        <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" hint="So SalonDesk support can reach you about renewals. Not shown to staff." />
         <Field label="Alert me when the cash difference is more than" value={threshold} onChangeText={setThreshold} keyboardType="decimal-pad" />
         <ErrorBox message={error} />
         {msg && <Muted style={{ color: colors.success, marginBottom: space(2) }}>{msg}</Muted>}

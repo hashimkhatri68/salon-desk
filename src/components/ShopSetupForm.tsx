@@ -54,7 +54,7 @@ export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
         <Field label="Shop name" value={shopName} onChangeText={setShopName} placeholder="e.g. Classic Cuts" />
         <Field label="Your name" value={ownerName} onChangeText={setOwnerName} />
         <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="e.g. 5512 3456"
-          hint="So SalonQA support can reach you about renewals. Not shown to staff." />
+          hint="So SalonDesk support can reach you about renewals. Not shown to staff." />
         <Label>Salon logo (optional)</Label>
         <Row style={{ marginBottom: space(4) }} gap={space(3)}>
           <SalonLogo name={shopName || 'S'} url={logo?.uri} size={56} />

@@ -17,7 +17,7 @@ interface Draft { key: string; name: string; priceText: string; include: boolean
 const EXAMPLE = 'Haircut - 40\nBeard trim - 20\nKids haircut - 25\nقص شعر - ٤٠';
 
 /**
- * SalonQA platform admin: load a salon's services and prices for them. Paste the price
+ * SalonDesk platform admin: load a salon's services and prices for them. Paste the price
  * list (one service per line), check the list, then save.
  */
 export default function AdminServices() {
@@ -34,7 +34,7 @@ export default function AdminServices() {
   const existing = useMemo(() => new Map((current.data ?? []).map((s) => [normName(s.name), s])), [current.data]);
 
   if (!isPlatformAdmin) {
-    return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the SalonQA platform admin can open this page." /></Screen>;
+    return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the SalonDesk platform admin can open this page." /></Screen>;
   }
 
   const check = () => {
