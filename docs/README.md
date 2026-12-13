@@ -1,6 +1,6 @@
 # Salon24/7
 
-Salon & barber shop management app for Android and iPhone (web app), by MHK Digital Solutions (Qatar).
+Salon & barber shop management app for Android and iPhone (web app), by MHK Digital Solutions.
 
 **Download page:** https://hashimkhatri68.github.io/salonqa/
 
