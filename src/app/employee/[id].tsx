@@ -105,9 +105,9 @@ export default function EmployeeDetail() {
         <Button title="Save" loading={busy} onPress={() => run(() => updateEmployee(e.id, name, role))} />
       </Sheet>
       <Sheet visible={edit === 'pin'} onClose={() => setEdit(null)} title={`New PIN for ${e.name}`}>
-        <Field label="PIN (4 to 6 digits)" value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" secureTextEntry />
+        <Field label="PIN (4 digits)" value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} secureTextEntry />
         <ErrorBox message={error} />
-        <Button title="Set PIN" loading={busy} onPress={() => run(() => staffAdmin({ action: 'reset_pin', employee_id: e.id, pin }))} />
+        <Button title="Set PIN" loading={busy} onPress={() => /^\d{4}$/.test(pin) ? run(() => staffAdmin({ action: 'reset_pin', employee_id: e.id, pin })) : setError('PIN must be 4 digits')} />
       </Sheet>
     </Screen>
   );

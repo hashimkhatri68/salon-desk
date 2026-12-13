@@ -58,13 +58,14 @@ Deno.serve(async (req) => {
     if (!biz) return json(404, { error: 'Shop not found' });
 
     const body = (await req.json()) as Body;
-    const pinOk = (pin: string) => /^\d{4,6}$/.test(pin);
+    // New and reset PINs are exactly 4 digits. Older 5-6 digit PINs keep working until the owner resets them.
+    const pinOk = (pin: string) => /^\d{4}$/.test(pin);
 
     if (body.action === 'create') {
       const username = body.username?.trim().toLowerCase();
       if (!body.name?.trim()) return json(400, { error: 'Name is required' });
       if (!/^[a-z0-9_]{2,20}$/.test(username ?? '')) return json(400, { error: 'Username: 2-20 letters, numbers or _' });
-      if (!pinOk(body.pin)) return json(400, { error: 'PIN must be 4 to 6 digits' });
+      if (!pinOk(body.pin)) return json(400, { error: 'PIN must be 4 digits' });
       if (!['barber', 'cashier'].includes(body.role)) return json(400, { error: 'Role must be barber or cashier' });
 
       const { data: created, error } = await admin.auth.admin.createUser({
@@ -95,7 +96,7 @@ Deno.serve(async (req) => {
     if (emp.role === 'owner') return json(400, { error: 'Use the owner account settings instead' });
 
     if (body.action === 'reset_pin') {
-      if (!pinOk(body.pin)) return json(400, { error: 'PIN must be 4 to 6 digits' });
+      if (!pinOk(body.pin)) return json(400, { error: 'PIN must be 4 digits' });
       const { error } = await admin.auth.admin.updateUserById(emp.user_id, {
         password: staffPassword(biz.login_key, body.pin),
       });

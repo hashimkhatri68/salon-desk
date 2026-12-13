@@ -70,7 +70,9 @@ function AddStaffSheet({ visible, onClose, onDone }: { visible: boolean; onClose
   const [created, setCreated] = useState<string | null>(null);
 
   const submit = async () => {
-    setError(null); setBusy(true);
+    setError(null);
+    if (!/^\d{4}$/.test(pin)) { setError('PIN must be 4 digits'); return; }
+    setBusy(true);
     try {
       await staffAdmin({ action: 'create', name, username, pin, role });
       setCreated(`${name} can now sign in with shop code ${business.shop_code}, username "${username.toLowerCase()}" and their PIN.`);
@@ -93,7 +95,7 @@ function AddStaffSheet({ visible, onClose, onDone }: { visible: boolean; onClose
         <>
           <Field label="Name" value={name} onChangeText={setName} placeholder="e.g. Ali Khan" />
           <Field label="Username" value={username} onChangeText={(t) => setUsername(t.replace(/\s/g, '').toLowerCase())} autoCapitalize="none" hint="Letters and numbers, used to sign in" />
-          <Field label="PIN (4 to 6 digits)" value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" secureTextEntry />
+          <Field label="PIN (4 digits)" value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} secureTextEntry />
           <Label>Role</Label>
           <Row style={{ marginBottom: space(4) }}>
             <Chip label="Stylist / Barber" selected={role === 'barber'} onPress={() => setRole('barber')} />

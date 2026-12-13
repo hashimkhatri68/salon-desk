@@ -146,7 +146,7 @@ export const AR: Record<string, string> = {
   'Add employee': 'إضافة موظف', 'Edit employee': 'تعديل الموظف', 'Edit name or role': 'تعديل الاسم أو الدور', 'Owner': 'المالك',
   'Stylist / Barber': 'مصفف / حلاق', 'Cashier / Reception': 'أمين صندوق / استقبال', 'Cashier': 'أمين صندوق', 'Staff': 'الموظفون',
   'Full access to the dashboard, reports, staff and settings.': 'وصول كامل إلى الرئيسية والتقارير والموظفين والإعدادات.',
-  'Letters and numbers, used to sign in': 'أحرف وأرقام، تُستخدم لتسجيل الدخول', 'PIN (4 to 6 digits)': 'الرقم السري (4 إلى 6 أرقام)',
+  'Letters and numbers, used to sign in': 'أحرف وأرقام، تُستخدم لتسجيل الدخول', 'PIN (4 to 6 digits)': 'الرقم السري (4 إلى 6 أرقام)', 'PIN (4 digits)': 'الرقم السري (4 أرقام)', 'PIN must be 4 digits': 'يجب أن يكون الرقم السري 4 أرقام',
   'Set PIN': 'تعيين الرقم السري', 'Reset PIN': 'إعادة تعيين الرقم السري', 'PIN reset': 'تمت إعادة تعيين الرقم السري', 'Create login': 'إنشاء دخول',
   'Deactivate': 'إيقاف', 'Deactivate (remove access)': 'إيقاف (إزالة الوصول)', 'Reactivate': 'إعادة التفعيل', 'Former staff': 'موظفون سابقون',
   'Show inactive staff': 'إظهار الموظفين غير النشطين', 'Hide inactive staff': 'إخفاء الموظفين غير النشطين', 'Enter a name': 'أدخل اسماً',
