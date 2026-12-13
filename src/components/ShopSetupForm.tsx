@@ -6,6 +6,7 @@ import { tr } from '@/i18n';
 import { PickedLogo, pickLogo } from '@/lib/logo';
 import { Button, Chip, ErrorBox, Field, H1, Label, Muted, Row, Screen, Spacer } from '@/components/ui';
 import { COMMON_CURRENCIES } from '@/lib/money';
+import { COUNTRIES, countryByCode, defaultCountry } from '@/lib/countries';
 import { useAuth } from '@/providers/AuthProvider';
 import { space } from '@/theme';
 
@@ -17,10 +18,12 @@ const deviceTimezone = () => {
 export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
   const { createShop, signOut, employee, business } = useAuth();
   const adding = mode === 'add';
+  const startCountry = (adding && countryByCode(business?.country)) || defaultCountry(deviceTimezone());
+  const [country, setCountry] = useState(startCountry.code);
   const [shopName, setShopName] = useState('');
   const [ownerName, setOwnerName] = useState(adding ? employee?.name ?? '' : '');
-  const [currency, setCurrency] = useState(adding ? business?.currency ?? 'USD' : 'USD');
-  const [timezone, setTimezone] = useState(adding ? business?.timezone ?? deviceTimezone() : deviceTimezone());
+  const [currency, setCurrency] = useState(adding ? business?.currency ?? startCountry.currency : startCountry.currency);
+  const [timezone, setTimezone] = useState(adding ? business?.timezone ?? startCountry.timezone : startCountry.timezone);
   const [logo, setLogo] = useState<PickedLogo | null>(null);
   const [phone, setPhone] = useState(adding ? business?.contact_phone ?? '' : '');
   const [busy, setBusy] = useState(false);
@@ -32,7 +35,7 @@ export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
     if (!/^[A-Z]{3}$/.test(currency)) return setError('Currency must be a 3-letter code like USD');
     setBusy(true);
     try {
-      const r = await createShop({ shopName, ownerName, currency, timezone, logo, phone });
+      const r = await createShop({ shopName, ownerName, currency, timezone, country, logo, phone });
       router.replace('/dashboard');
       if (r.logoError) Alert.alert(tr('Salon created'), tr('The logo could not be uploaded ({error}). You can add it later in Settings.', { error: r.logoError }));
     } catch (e) {
@@ -64,6 +67,12 @@ export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
             <Muted style={{ marginTop: 4 }}>Shown beside your salon name and on PDF reports.</Muted>
           </View>
         </Row>
+        <Label>Country</Label>
+        <Row style={{ flexWrap: 'wrap', marginBottom: space(1) }}>
+          {COUNTRIES.map((c) => <Chip key={c.code} label={`${c.flag} ${tr(c.name)}`} selected={country === c.code}
+            onPress={() => { setCountry(c.code); setCurrency(c.currency); setTimezone(c.timezone); }} />)}
+        </Row>
+        <Muted style={{ marginBottom: space(4) }}>{tr('Your shop code is given by Salon24/7 and starts with {cc}, for example {cc}4821.', { cc: country })}</Muted>
         <Label>Currency</Label>
         <Row style={{ flexWrap: 'wrap', marginBottom: space(2) }}>
           {COMMON_CURRENCIES.slice(0, 12).map((c) => <Chip key={c} label={c} selected={currency === c} onPress={() => setCurrency(c)} />)}

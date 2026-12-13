@@ -154,22 +154,39 @@ select pg_temp.assert((select count(*) from sale_ledger) = 4, 'ben sees his 3 + 
 reset role;
 \echo REPORT TESTS PASSED
 
--- Shop code can be changed; login_key stays put; lookup works.
+-- Shop codes are given by the app (country + digits); owners can't change them;
+-- the admin can give a new one and login_key stays put so staff logins keep working.
 do $$
-declare b businesses; j json;
+declare b businesses; j json; v_code text; v_new uuid;
 begin
   select * into b from businesses order by created_at limit 1;
   perform set_config('request.jwt.claim.sub', (select user_id::text from employees where business_id = b.id and role = 'owner' limit 1), true);
-  perform update_business(b.name, b.currency, b.timezone, 0, ' hair 1 ');
-  j := shop_for_code('Hair1');
-  assert j->>'login_key' = b.login_key, 'login_key must survive code change';
-  assert (select shop_code from businesses where id = b.id) = 'HAIR1';
+  perform update_business(b.name, b.currency, b.timezone, 0, 'HAIR1');
+  assert (select shop_code from businesses where id = b.id) = b.shop_code, 'owner cannot change the code any more';
+  -- a new salon in the UAE gets an AE code (made by a separate owner so later tests are unaffected)
+  insert into auth.users(id, email) values ('00000000-0000-0000-0000-0000000000c1', 'gulf@example.com') on conflict do nothing;
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', true);
+  v_new := create_business('Gulf Cuts', 'Owner', 'AED', 'Asia/Dubai', 'AE');
+  v_code := (select shop_code from businesses where id = v_new);
+  assert v_code ~ '^AE[0-9]{4}$', 'UAE code format: ' || v_code;
+  assert (select country from businesses where id = v_new) = 'AE';
+  -- the old 4-argument call (older app versions) guesses Qatar from the time zone
+  v_new := create_business('Doha Cuts', 'Owner', 'QAR', 'Asia/Qatar');
+  assert (select shop_code from businesses where id = v_new) ~ '^QA[0-9]{4}$', 'Qatar code from old call';
+  -- only the admin can give a new code
   begin
-    perform update_business(b.name, b.currency, b.timezone, 0, 'ab');
-    raise exception 'short code accepted';
+    perform admin_assign_shop_code(b.id);
+    raise exception 'owner could assign a code';
   exception when others then
-    assert sqlerrm like 'Shop code:%', sqlerrm;
+    assert sqlerrm like 'Only the platform admin%', sqlerrm;
   end;
+  insert into platform_admins(user_id) values ('00000000-0000-0000-0000-0000000000ad') on conflict do nothing;
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000ad', true);
+  v_code := admin_assign_shop_code(b.id, 'SA');
+  assert v_code ~ '^SA[0-9]{4}$', 'admin code format: ' || v_code;
+  j := shop_for_code(lower(v_code));
+  assert j->>'login_key' = b.login_key, 'login_key must survive code change';
+  delete from platform_admins where user_id = '00000000-0000-0000-0000-0000000000ad';
   raise notice 'SHOP CODE TESTS PASSED';
 end $$;
 \echo SHOP CODE TESTS PASSED

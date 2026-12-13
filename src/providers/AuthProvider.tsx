@@ -26,7 +26,7 @@ interface AuthState {
   signUpOwner(email: string, password: string): Promise<{ needsConfirmation: boolean; existing?: boolean }>;
   signInStaff(shopCode: string, username: string, pin: string): Promise<void>;
   /** Creates a salon (and uploads its logo if one was picked). logoError is set if only the logo failed. */
-  createShop(input: { shopName: string; ownerName: string; currency: string; timezone: string; logo?: PickedLogo | null; phone?: string }): Promise<{ logoError?: string }>;
+  createShop(input: { shopName: string; ownerName: string; currency: string; timezone: string; country: string; logo?: PickedLogo | null; phone?: string }): Promise<{ logoError?: string }>;
   refreshProfile(): Promise<void>;
   signOut(): Promise<void>;
   /** the owner's salons (empty for staff) */
@@ -140,9 +140,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       if (error) throw new Error(/Invalid login/i.test(error.message) ? 'Shop code, username or PIN is wrong' : friendlyError(error.message));
     },
-    async createShop({ shopName, ownerName, currency, timezone, logo, phone }) {
+    async createShop({ shopName, ownerName, currency, timezone, country, logo, phone }) {
       const { data: id, error } = await supabase.rpc('create_business', {
-        p_name: shopName, p_owner_name: ownerName, p_currency: currency, p_timezone: timezone,
+        p_name: shopName, p_owner_name: ownerName, p_currency: currency, p_timezone: timezone, p_country: country,
       });
       if (error) throw new Error(friendlyError(error.message));
       // A second salon: open it on this device straight away.

@@ -6,7 +6,8 @@ import { Body, Button, Card, Chip, EmptyState, ErrorBox, Field, H1, Label, ListR
 import { ContactButtons, ENDING_DAYS, METHOD_LABEL, StatePill, adminMoney, daysUntil, idleDays, todayIso } from '@/components/admin/shared';
 import { useQuery } from '@/hooks/useQuery';
 import { tr } from '@/i18n';
-import { AdminPayment, AdminShop, adminDeletePayment, adminListPayments, adminListShops, adminRecordPayment, adminSetShopInfo, adminSetSubscription, adminShopStaff } from '@/lib/api';
+import { AdminPayment, AdminShop, adminAssignShopCode, adminDeletePayment, adminListPayments, adminListShops, adminRecordPayment, adminSetShopInfo, adminSetSubscription, adminShopStaff } from '@/lib/api';
+import { COUNTRIES } from '@/lib/countries';
 import { addDays, longDate } from '@/lib/dates';
 import { parseAmount } from '@/lib/money';
 import { useAuth } from '@/providers/AuthProvider';
@@ -44,6 +45,16 @@ export default function AdminShopScreen() {
   const idle = idleDays(s);
   const off = Object.entries(s.features ?? {}).filter(([, v]) => v === false).map(([k]) => FEATURES.find((f) => f.key === k)?.label ?? k);
 
+  const giveCode = (cc: string, countryName: string) => {
+    Alert.alert(tr('Give a new shop code?'), tr('{salon} gets a new {country} code starting with {cc}. Tell the owner and staff the new code.', { salon: s.name, country: tr(countryName), cc }), [
+      { text: tr('Cancel'), style: 'cancel' },
+      { text: tr('Give new code'), onPress: async () => {
+        try { const code = await adminAssignShopCode(s.id, cc); shops.reload(); Alert.alert(tr('New shop code'), code); }
+        catch (e) { Alert.alert(tr('Could not change the code'), e instanceof Error ? e.message : String(e)); }
+      } },
+    ]);
+  };
+
   const removePayment = (p: AdminPayment) => {
     Alert.alert(tr('Delete this payment?'), tr('{amount} on {date}. The paid-until date is not changed.', { amount: adminMoney(p.amount), date: longDate(p.paid_on) }), [
       { text: tr('Cancel'), style: 'cancel' },
@@ -58,6 +69,16 @@ export default function AdminShopScreen() {
         <StatePill state={s.state} />
       </Row>
       <Muted>{tr('Joined {date}', { date: longDate(s.created_at.slice(0, 10)) })} · {tr('Code {code}', { code: s.shop_code })}</Muted>
+
+      <SectionHeader title="Shop code" />
+      <Card>
+        <Body style={{ fontSize: 22, fontWeight: '800', color: colors.primary, letterSpacing: 1 }}>{s.shop_code}</Body>
+        {!/^[A-Z]{2}[0-9]{4,5}$/.test(s.shop_code) && <Muted>{tr('This salon still has an old-style code.')}</Muted>}
+        <Muted style={{ marginTop: 4 }}>{tr('Pick the country to give a new code in the standard format. Staff keep their username and PIN; they just type the new code.')}</Muted>
+        <Row style={{ flexWrap: 'wrap', marginTop: space(2) }}>
+          {COUNTRIES.map((c) => <Chip key={c.code} label={`${c.flag} ${c.code}`} onPress={() => giveCode(c.code, c.name)} />)}
+        </Row>
+      </Card>
 
       <SectionHeader title="Owner" />
       <Card>

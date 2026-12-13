@@ -173,6 +173,11 @@ export async function adminListShops(): Promise<AdminShop[]> {
   }));
 }
 
+/** Admin: give a salon a new shop code in the standard format (country + 4 digits). Staff keep their username and PIN. */
+export async function adminAssignShopCode(businessId: string, country?: string | null): Promise<string> {
+  return unwrap(supabase.rpc('admin_assign_shop_code', { p_business: businessId, p_country: country ?? null })) as Promise<string>;
+}
+
 export async function adminSetShopInfo(businessId: string, monthlyFee: number | null, phone: string | null) {
   return unwrap(supabase.rpc('admin_set_shop_info', { p_business: businessId, p_monthly_fee: monthlyFee, p_phone: phone }));
 }

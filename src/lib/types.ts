@@ -7,6 +7,8 @@ export interface Business {
   id: string;
   name: string;
   shop_code: string;
+  /** ISO country code (QA, AE, SA, ...): the start of the shop code. */
+  country?: string | null;
   logo_url?: string | null;
   contact_phone?: string | null;
   currency: string;

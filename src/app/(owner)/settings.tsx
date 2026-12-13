@@ -1,9 +1,10 @@
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import { Button, Card, ErrorBox, Field, H1, ListRow, Muted, PoweredBy, Screen, SectionHeader } from '@/components/ui';
+import { Button, Card, ErrorBox, Field, H1, Label, ListRow, Muted, PoweredBy, Screen, SectionHeader } from '@/components/ui';
+import { countryByCode } from '@/lib/countries';
 import { setBusinessPhone, updateBusiness } from '@/lib/api';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { parseAmount } from '@/lib/money';
@@ -43,7 +44,6 @@ export default function Settings() {
   const [name, setName] = useState(business.name);
   const [currency, setCurrency] = useState(business.currency);
   const [timezone, setTimezone] = useState(business.timezone);
-  const [shopCode, setShopCode] = useState(business.shop_code);
   const [threshold, setThreshold] = useState(String(business.variance_alert_threshold ?? 0));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export default function Settings() {
   // Owners with several salons: show the newly picked salon's details after a switch.
   useEffect(() => {
     setName(business.name); setCurrency(business.currency); setTimezone(business.timezone);
-    setShopCode(business.shop_code); setThreshold(String(business.variance_alert_threshold ?? 0));
+    setThreshold(String(business.variance_alert_threshold ?? 0));
     setMsg(null); setError(null);
   }, [business.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -74,7 +74,7 @@ export default function Settings() {
   };
 
   useEffect(() => {
-    setName(business.name); setShopCode(business.shop_code); setCurrency(business.currency); setTimezone(business.timezone);
+    setName(business.name); setCurrency(business.currency); setTimezone(business.timezone);
     setThreshold(String(business.variance_alert_threshold ?? 0));
     setPhone(business.contact_phone ?? '');
   }, [business]);
@@ -82,7 +82,7 @@ export default function Settings() {
   const save = async () => {
     setBusy(true); setError(null); setMsg(null);
     try {
-      await updateBusiness({ name, currency: currency.toUpperCase(), timezone, threshold: parseAmount(threshold) ?? 0, shopCode });
+      await updateBusiness({ name, currency: currency.toUpperCase(), timezone, threshold: parseAmount(threshold) ?? 0 });
       if (phone.trim() !== (business.contact_phone ?? '')) await setBusinessPhone(business.id, phone.trim());
       await refreshProfile();
       setMsg('Saved');
@@ -128,9 +128,9 @@ export default function Settings() {
 
       <SectionHeader title="Shop" />
       <Card>
-        <Field label="Shop code (staff type this to sign in)" value={shopCode}
-          onChangeText={(t) => setShopCode(t.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 12))}
-          autoCapitalize="characters" autoCorrect={false} hint="3 to 12 letters or numbers, e.g. HAIR1. Staff keep their username and PIN." />
+        <Label>Shop code (staff type this to sign in)</Label>
+        <Text selectable style={{ fontSize: 22, fontWeight: '800', color: colors.primary, letterSpacing: 1 }}>{business.shop_code}</Text>
+        <Muted style={{ marginBottom: space(4) }}>{tr('Given by Salon24/7{country}. To change it, call support.', { country: countryByCode(business.country) ? ` · ${countryByCode(business.country)!.flag} ${tr(countryByCode(business.country)!.name)}` : '' })}</Muted>
         <Field label="Shop name" value={name} onChangeText={setName} />
         <Field label="Currency (3 letters)" value={currency} onChangeText={(t) => setCurrency(t.toUpperCase().slice(0, 3))} autoCapitalize="characters" />
         <Field label="Time zone" value={timezone} onChangeText={setTimezone} autoCapitalize="none" hint="e.g. Asia/Karachi, Europe/London" />
