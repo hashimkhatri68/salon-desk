@@ -29,7 +29,7 @@ export const TERMS: Record<'en' | 'ar', LegalDoc> = {
       { h: '7. Liability', p: ['To the extent the law allows, MHK Digital Solutions is not liable for indirect losses, lost profit or lost data, and our total liability is limited to the subscription fees you paid in the three months before the claim.'] },
       { h: '8. Ending the service', p: ['You can stop using Salon24/7 at any time. We may end or suspend access for non-payment or misuse. On request, we will help you export your records before an account is closed.'] },
       { h: '9. Law', p: ['These terms are governed by the laws of the State of Qatar, and the courts of Qatar have jurisdiction over any dispute.'] },
-      { h: '10. Contact', p: ['MHK Digital Solutions · Phone \u2066+974-66443939\u2069 · mhkdigitals.com'] },
+      { h: '10. Contact', p: ['MHK Digital Solutions · Call or WhatsApp \u2066+974-66443939\u2069 · mhkdigitals.com'] },
     ],
   },
   ar: {
@@ -54,7 +54,7 @@ export const TERMS: Record<'en' | 'ar', LegalDoc> = {
       { h: '7. المسؤولية', p: ['في الحدود التي يسمح بها القانون، لا تتحمل MHK Digital Solutions المسؤولية عن الخسائر غير المباشرة أو الأرباح الفائتة أو فقدان البيانات، وتقتصر مسؤوليتنا الإجمالية على رسوم الاشتراك التي دفعتها خلال الأشهر الثلاثة السابقة للمطالبة.'] },
       { h: '8. إنهاء الخدمة', p: ['يمكنك التوقف عن استخدام Salon24/7 في أي وقت. يجوز لنا إنهاء الوصول أو إيقافه بسبب عدم الدفع أو سوء الاستخدام. وعند الطلب، سنساعدك على تصدير سجلاتك قبل إغلاق الحساب.'] },
       { h: '9. القانون', p: ['تخضع هذه الشروط لقوانين دولة قطر، وتختص محاكم قطر بالنظر في أي نزاع.'] },
-      { h: '10. التواصل', p: ['MHK Digital Solutions · هاتف \u2066+974-66443939\u2069 · mhkdigitals.com'] },
+      { h: '10. التواصل', p: ['MHK Digital Solutions · اتصال أو واتساب \u2066+974-66443939\u2069 · mhkdigitals.com'] },
     ],
   },
 };
@@ -78,7 +78,7 @@ export const PRIVACY: Record<'en' | 'ar', LegalDoc> = {
       { h: '5. Who can see it', p: ['The shop owner, the staff they add (limited by role), and MHK Digital Solutions staff when needed to run, support or bill the service. We only share data if the law requires it.'] },
       { h: '6. Sharing reports', p: ['When you share a PDF or report through WhatsApp, email or another app, that app\'s own privacy policy applies to the copy you send.'] },
       { h: '7. How long we keep it', p: ['We keep shop data while the account is active and for up to 12 months after it ends, unless the owner asks us to delete it sooner or the law requires us to keep it longer. Ledger records are append-only so the history stays accurate.'] },
-      { h: '8. Your rights', p: ['You can ask to see, correct, export or delete your personal data, and you can object to how it is used. Contact us on \u2066+974-66443939\u2069 or through mhkdigitals.com.'] },
+      { h: '8. Your rights', p: ['You can ask to see, correct, export or delete your personal data, and you can object to how it is used. Call or WhatsApp us on \u2066+974-66443939\u2069 or through mhkdigitals.com.'] },
       { h: '9. Changes', p: ['If we change this policy, we will show the new version in the app and ask you to accept it again.'] },
     ],
   },

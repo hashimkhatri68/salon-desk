@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { staffEmail, staffPassword } from '@/lib/staffAuth';
 import { friendlyError, supabase } from '@/lib/supabase';
+import { finishWebOAuthRedirect } from '@/lib/googleSignIn';
 import type { Business, Employee } from '@/lib/types';
 import { WEB_APP_URL } from '@/lib/version';
 import { PickedLogo, uploadLogo } from '@/lib/logo';
@@ -86,7 +87,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadSalons]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
+    // Web app: coming back from Google sign-in, keep the session from the address bar first.
+    finishWebOAuthRedirect().then((err) => {
+      if (err && typeof window !== 'undefined') window.alert(err);
+      return supabase.auth.getSession();
+    }).then(async ({ data }) => {
       setSession(data.session);
       await loadProfile(data.session);
       setLoading(false);

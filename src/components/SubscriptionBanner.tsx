@@ -13,6 +13,26 @@ export const SUPPORT_PHONE = '\u2066+974-66443939\u2069'; // kept left-to-right 
 /** Same number for tel: and WhatsApp links, in international format. */
 export const SUPPORT_TEL = '+97466443939';
 
+export const SUPPORT_WHATSAPP = 'https://wa.me/97466443939';
+
+/** "Call or WhatsApp +974-66443939" with a Call and a WhatsApp button. */
+export function SupportContact({ color, onColor }: { color: string; onColor: string }) {
+  const btn = { flex: 1, backgroundColor: color, borderRadius: 10, paddingVertical: 10, alignItems: 'center' as const, flexDirection: 'row' as const, justifyContent: 'center' as const, gap: 6 };
+  return (
+    <View style={{ marginTop: space(3), alignSelf: 'stretch' }}>
+      <Text style={{ color, fontWeight: '700', fontSize: 13, textAlign: 'center' }}>{tr('Call or WhatsApp {phone}', { phone: SUPPORT_PHONE })}</Text>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+        <Pressable accessibilityRole="button" onPress={() => Linking.openURL(`tel:${SUPPORT_TEL}`)} style={btn}>
+          <Ionicons name="call" size={16} color={onColor} /><Text style={{ color: onColor, fontWeight: '800' }}>{tr('Call')}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => Linking.openURL(SUPPORT_WHATSAPP)} style={btn}>
+          <Ionicons name="logo-whatsapp" size={16} color={onColor} /><Text style={{ color: onColor, fontWeight: '800' }}>WhatsApp</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 /** Days from today until the paid-until date (0 = ends today). */
 function daysLeft(paidUntil: string | null, today: string) {
   if (!paidUntil) return null;
@@ -73,10 +93,7 @@ export function SubscriptionCard() {
       </View>
       <Text style={{ color: t.fg, fontSize: 14, marginTop: 6 }}>{st.body}</Text>
       {st.tone !== 'ok' && (
-        <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_TEL}`)}
-          style={{ marginTop: space(3), backgroundColor: t.fg, borderRadius: 10, paddingVertical: 10, alignItems: 'center' }}>
-          <Text style={{ color: '#fff', fontWeight: '800' }}>Call MHK Digital Solutions · {SUPPORT_PHONE}</Text>
-        </Pressable>
+        <SupportContact color={t.fg} onColor="#fff" />
       )}
     </View>
   );
@@ -96,7 +113,7 @@ export function SubscriptionBanner() {
         <Text style={{ color: t.fg, fontWeight: '800', fontSize: 14, flex: 1 }}>{st.title}</Text>
       </View>
       <Text style={{ color: t.fg, fontSize: 13, marginTop: 4 }}>{st.body}</Text>
-      <Text style={{ color: t.fg, fontSize: 13, marginTop: 4, fontWeight: '700' }}>Contact MHK Digital Solutions · Call {SUPPORT_PHONE}</Text>
+      <Text style={{ color: t.fg, fontSize: 13, marginTop: 4, fontWeight: '700' }}>{tr('Contact MHK Digital Solutions: call or WhatsApp {phone}', { phone: SUPPORT_PHONE })}</Text>
     </Pressable>
   );
 }
@@ -110,9 +127,7 @@ export function LockedCard({ title, body }: { title: string; body: string }) {
       </View>
       <Text style={{ fontSize: 18, fontWeight: '800', color: colors.ink, marginTop: space(3), textAlign: 'center' }}>{title}</Text>
       <Text style={{ fontSize: 14, color: colors.inkSoft, marginTop: space(2), textAlign: 'center' }}>{body}</Text>
-      <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_TEL}`)} style={{ marginTop: space(4), backgroundColor: colors.gold, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 18 }}>
-        <Text style={{ color: colors.primary, fontWeight: '800' }}>Call MHK Digital Solutions · {SUPPORT_PHONE}</Text>
-      </Pressable>
+      <SupportContact color={colors.primary} onColor={colors.gold} />
     </View>
   );
 }

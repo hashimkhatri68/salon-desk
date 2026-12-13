@@ -344,4 +344,11 @@ export const AR: Record<string, string> = {
   'Give new code': 'إعطاء رمز جديد',
   'New shop code': 'رمز المحل الجديد',
   'Could not change the code': 'تعذر تغيير الرمز',
+  'Call or WhatsApp {phone}': 'اتصال أو واتساب {phone}',
+  'Contact MHK Digital Solutions: call or WhatsApp {phone}': 'تواصل مع MHK Digital Solutions: اتصال أو واتساب {phone}',
+  'Continue with Google': 'المتابعة باستخدام Google',
+  'Quickest way in. New owners can start here too. You stay signed in on this phone.': 'أسرع طريقة للدخول. يمكن للمالكين الجدد البدء من هنا أيضًا. تبقى مسجلاً على هذا الهاتف.',
+  'or use email': 'أو استخدم البريد الإلكتروني',
+  'Google sign-in did not finish. Please try again.': 'لم يكتمل تسجيل الدخول عبر Google. حاول مرة أخرى.',
+  'Google sign-in is not available': 'تسجيل الدخول عبر Google غير متاح',
 };
