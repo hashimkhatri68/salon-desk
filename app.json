@@ -26,8 +26,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "SalonQA uses your photos so you can add your salon logo.",
-          "cameraPermission": false,
+          "photosPermission": "SalonQA uses your photos so you can add your salon logo or a photo of your price list.",
+          "cameraPermission": "Allow SalonQA to use the camera to take a photo of your price list.",
           "microphonePermission": false
         }
       ]
