@@ -26,7 +26,7 @@ interface AuthState {
   signUpOwner(email: string, password: string): Promise<{ needsConfirmation: boolean; existing?: boolean }>;
   signInStaff(shopCode: string, username: string, pin: string): Promise<void>;
   /** Creates a salon (and uploads its logo if one was picked). logoError is set if only the logo failed. */
-  createShop(input: { shopName: string; ownerName: string; currency: string; timezone: string; logo?: PickedLogo | null }): Promise<{ logoError?: string }>;
+  createShop(input: { shopName: string; ownerName: string; currency: string; timezone: string; logo?: PickedLogo | null; phone?: string }): Promise<{ logoError?: string }>;
   refreshProfile(): Promise<void>;
   signOut(): Promise<void>;
   /** the owner's salons (empty for staff) */
@@ -140,13 +140,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       if (error) throw new Error(/Invalid login/i.test(error.message) ? 'Shop code, username or PIN is wrong' : friendlyError(error.message));
     },
-    async createShop({ shopName, ownerName, currency, timezone, logo }) {
+    async createShop({ shopName, ownerName, currency, timezone, logo, phone }) {
       const { data: id, error } = await supabase.rpc('create_business', {
         p_name: shopName, p_owner_name: ownerName, p_currency: currency, p_timezone: timezone,
       });
       if (error) throw new Error(friendlyError(error.message));
       // A second salon: open it on this device straight away.
       if (session && employee && typeof id === 'string') await saveSelectedSalon(session.user.id, id);
+      // Contact number for SalonQA support (renewal reminders). Never blocks setting up the salon.
+      if (phone?.trim() && typeof id === 'string') await supabase.rpc('set_business_phone', { p_business: id, p_phone: phone.trim() });
       let logoError: string | undefined;
       if (logo && typeof id === 'string') {
         try { await uploadLogo(id, logo); } catch (e) { logoError = e instanceof Error ? e.message : String(e); }

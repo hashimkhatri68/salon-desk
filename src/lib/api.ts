@@ -157,10 +157,52 @@ export interface AdminShop {
   id: string; name: string; shop_code: string; created_at: string; subscription_status: 'active' | 'suspended';
   paid_until: string | null; grace_days: number; features: Record<string, boolean>; subscription_note: string | null;
   state: 'active' | 'grace' | 'expired' | 'suspended'; owner_email: string | null; staff_count: number; last_sale_at: string | null;
+  owner_name: string | null; owner_user_id: string | null; contact_phone: string | null; monthly_fee: number | null; currency: string;
+  services_count: number; month_sales: number; month_net: number; last_payment_on: string | null; paid_this_month: number;
 }
+export interface AdminPayment { id: string; business_id: string; business_name: string; paid_on: string; amount: number; method: 'cash' | 'card' | 'transfer' | 'other'; months: number | null; paid_until: string | null; note: string | null }
+export interface AdminStaff { id: string; name: string; role: string; username: string | null; active: boolean; created_at: string }
+export interface AdminSignup { user_id: string; email: string; created_at: string; confirmed: boolean; last_sign_in_at: string | null }
 
 export async function adminListShops(): Promise<AdminShop[]> {
-  return ((await unwrap(supabase.rpc('admin_list_shops'))) ?? []) as AdminShop[];
+  const rows = ((await unwrap(supabase.rpc('admin_list_shops'))) ?? []) as AdminShop[];
+  return rows.map((r) => ({
+    ...r, staff_count: Number(r.staff_count ?? 0), services_count: Number(r.services_count ?? 0), month_sales: Number(r.month_sales ?? 0),
+    month_net: Number(r.month_net ?? 0), paid_this_month: Number(r.paid_this_month ?? 0),
+    monthly_fee: r.monthly_fee === null || r.monthly_fee === undefined ? null : Number(r.monthly_fee), currency: r.currency ?? 'QAR',
+  }));
+}
+
+export async function adminSetShopInfo(businessId: string, monthlyFee: number | null, phone: string | null) {
+  return unwrap(supabase.rpc('admin_set_shop_info', { p_business: businessId, p_monthly_fee: monthlyFee, p_phone: phone }));
+}
+
+export async function adminRecordPayment(input: { businessId: string; paidOn: string; amount: number; method: AdminPayment['method']; months: number; note: string | null }) {
+  return unwrap(supabase.rpc('admin_record_payment', {
+    p_business: input.businessId, p_paid_on: input.paidOn, p_amount: input.amount, p_method: input.method, p_months: input.months, p_note: input.note,
+  }));
+}
+
+export async function adminDeletePayment(id: string) {
+  return unwrap(supabase.rpc('admin_delete_payment', { p_payment: id }));
+}
+
+export async function adminListPayments(opts: { businessId?: string; from?: string; to?: string } = {}): Promise<AdminPayment[]> {
+  const rows = ((await unwrap(supabase.rpc('admin_list_payments', { p_business: opts.businessId ?? null, p_from: opts.from ?? null, p_to: opts.to ?? null }))) ?? []) as AdminPayment[];
+  return rows.map((r) => ({ ...r, amount: Number(r.amount) }));
+}
+
+export async function adminShopStaff(businessId: string): Promise<AdminStaff[]> {
+  return ((await unwrap(supabase.rpc('admin_shop_staff', { p_business: businessId }))) ?? []) as AdminStaff[];
+}
+
+export async function adminUnfinishedSignups(): Promise<AdminSignup[]> {
+  return ((await unwrap(supabase.rpc('admin_unfinished_signups'))) ?? []) as AdminSignup[];
+}
+
+/** Owner: the salon's contact number for SalonQA support. */
+export async function setBusinessPhone(businessId: string, phone: string) {
+  return unwrap(supabase.rpc('set_business_phone', { p_business: businessId, p_phone: phone }));
 }
 
 export async function adminSetSubscription(input: {

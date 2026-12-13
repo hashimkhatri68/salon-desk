@@ -283,3 +283,34 @@ select pg_temp.expect_error(format('select public.admin_save_services(%L, %L)', 
 reset role;
 delete from platform_admins;
 \echo ADMIN SERVICE LOADING TESTS PASSED
+
+-- ADMIN DETAIL TESTS --------------------------------------------------------
+reset role;
+insert into platform_admins(user_id) values ('00000000-0000-0000-0000-00000000000b');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select public.admin_set_shop_info(:'biz1', 100, '+974 6644-3939');
+select pg_temp.assert((select monthly_fee from public.admin_list_shops() where id = :'biz1') = 100, 'fee set');
+select pg_temp.assert((select contact_phone from public.admin_list_shops() where id = :'biz1') = '+974 66443939', 'phone cleaned');
+select public.admin_record_payment(:'biz1', current_date, 300, 'cash', 3, 'three months');
+select pg_temp.assert((select paid_until from public.admin_list_shops() where id = :'biz1') = (current_date + interval '3 months')::date, 'payment extends 3 months');
+select pg_temp.assert((select paid_this_month from public.admin_list_shops() where id = :'biz1') = 300, 'paid this month');
+select pg_temp.assert((select count(*) from public.admin_list_payments(:'biz1')) = 1, 'payment listed');
+select pg_temp.assert((select count(*) from public.admin_shop_staff(:'biz1')) >= 2, 'staff listed');
+select pg_temp.assert((select owner_name from public.admin_list_shops() where id = :'biz1') is not null, 'owner name');
+select count(*) from public.admin_unfinished_signups();
+select pg_temp.expect_error($$select public.subscription_payments_direct()$$, 'does not exist');
+reset role;
+delete from platform_admins;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+select pg_temp.expect_error($$select * from public.admin_list_payments()$$, 'Only the platform admin');
+select pg_temp.expect_error($$select * from public.subscription_payments$$, 'permission denied');
+select public.set_business_phone(:'biz1', '55512345');
+reset role;
+select pg_temp.assert((select contact_phone from businesses where id = :'biz1') = '55512345', 'owner sets phone');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+set role authenticated;
+select pg_temp.expect_error(format('select public.set_business_phone(%L, %L)', :'biz1', '1'), 'Only the salon owner');
+reset role;
+\echo ADMIN DETAIL TESTS PASSED

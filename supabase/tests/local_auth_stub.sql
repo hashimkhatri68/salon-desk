@@ -12,3 +12,6 @@ $$;
 grant usage on schema auth to anon, authenticated;
 grant usage on schema public to anon, authenticated;
 create table if not exists auth.users (id uuid primary key, email text);
+alter table auth.users add column if not exists created_at timestamptz not null default now();
+alter table auth.users add column if not exists email_confirmed_at timestamptz;
+alter table auth.users add column if not exists last_sign_in_at timestamptz;

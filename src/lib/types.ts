@@ -8,6 +8,7 @@ export interface Business {
   name: string;
   shop_code: string;
   logo_url?: string | null;
+  contact_phone?: string | null;
   currency: string;
   timezone: string;
   variance_alert_threshold: number;

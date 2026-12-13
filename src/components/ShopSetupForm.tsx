@@ -22,6 +22,7 @@ export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
   const [currency, setCurrency] = useState(adding ? business?.currency ?? 'USD' : 'USD');
   const [timezone, setTimezone] = useState(adding ? business?.timezone ?? deviceTimezone() : deviceTimezone());
   const [logo, setLogo] = useState<PickedLogo | null>(null);
+  const [phone, setPhone] = useState(adding ? business?.contact_phone ?? '' : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +32,7 @@ export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
     if (!/^[A-Z]{3}$/.test(currency)) return setError('Currency must be a 3-letter code like USD');
     setBusy(true);
     try {
-      const r = await createShop({ shopName, ownerName, currency, timezone, logo });
+      const r = await createShop({ shopName, ownerName, currency, timezone, logo, phone });
       router.replace('/dashboard');
       if (r.logoError) Alert.alert(tr('Salon created'), tr('The logo could not be uploaded ({error}). You can add it later in Settings.', { error: r.logoError }));
     } catch (e) {
@@ -52,6 +53,8 @@ export function ShopSetupForm({ mode }: { mode: 'first' | 'add' }) {
         </Muted>
         <Field label="Shop name" value={shopName} onChangeText={setShopName} placeholder="e.g. Classic Cuts" />
         <Field label="Your name" value={ownerName} onChangeText={setOwnerName} />
+        <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="e.g. 5512 3456"
+          hint="So SalonQA support can reach you about renewals. Not shown to staff." />
         <Label>Salon logo (optional)</Label>
         <Row style={{ marginBottom: space(4) }} gap={space(3)}>
           <SalonLogo name={shopName || 'S'} url={logo?.uri} size={56} />

@@ -1,132 +1,168 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
-import { Switch, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { ScrollView, View } from 'react-native';
 import { Text } from '@/components/Text';
-import { Button, Card, Chip, EmptyState, ErrorBox, Field, H2, Label, Loading, Muted, Row, Screen, Segmented, Sheet } from '@/components/ui';
+import { Body, Button, Card, Chip, EmptyState, ErrorBox, Field, H2, KpiCard, Loading, Muted, Row, Screen, SectionHeader, useLayout } from '@/components/ui';
+import { ContactButtons, ENDING_DAYS, METHOD_LABEL, STATE_LABEL, INACTIVE_DAYS, StatePill, adminMoney, daysUntil, idleDays, isEndingSoon, isInactive, todayIso } from '@/components/admin/shared';
 import { useQuery } from '@/hooks/useQuery';
-import { AdminShop, adminListShops, adminSetSubscription } from '@/lib/api';
-import { addDays, longDate } from '@/lib/dates';
-import { FEATURES, useSubscription } from '@/providers/SubscriptionProvider';
+import { tr } from '@/i18n';
+import { AdminShop, adminListPayments, adminListShops, adminUnfinishedSignups } from '@/lib/api';
+import { longDate, monthStart } from '@/lib/dates';
+import { sharePdf } from '@/lib/pdfReport';
 import { useAuth } from '@/providers/AuthProvider';
 import { colors, space } from '@/theme';
 
-const STATE_STYLE: Record<AdminShop['state'], { label: string; fg: string; bg: string }> = {
-  active: { label: 'Active', fg: '#166534', bg: '#DCFCE7' },
-  grace: { label: 'Payment due', fg: '#92400E', bg: '#FEF3C7' },
-  expired: { label: 'Expired (read-only)', fg: '#991B1B', bg: '#FEE2E2' },
-  suspended: { label: 'Paused', fg: '#991B1B', bg: '#FEE2E2' },
-};
+type Filter = 'all' | 'ending' | 'grace' | 'expired' | 'suspended' | 'inactive' | 'unpaid';
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
-/** Same day n months later (31 Jan + 1 month = 28/29 Feb). */
-function plusMonths(day: string, n: number) {
-  const [y, m, d] = day.split('-').map(Number);
-  const target = new Date(Date.UTC(y, m - 1 + n, 1));
-  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-  target.setUTCDate(Math.min(d, last));
-  return target.toISOString().slice(0, 10);
-}
-
-/** MHK Digital Solutions only: switch shops and features on and off, and extend paid-until dates. */
+/** MHK Digital Solutions only: every salon, its subscription, fees and payments. */
 export default function PlatformAdmin() {
-  const sub = useSubscription();
   const { isPlatformAdmin, employee, signOut } = useAuth();
+  const { isTablet } = useLayout();
   const shops = useQuery(() => adminListShops(), []);
-  const [editing, setEditing] = useState<AdminShop | null>(null);
+  const signups = useQuery(() => adminUnfinishedSignups(), []);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const list = shops.data ?? [];
+  const counts = useMemo(() => ({
+    active: list.filter((s) => s.state === 'active').length,
+    grace: list.filter((s) => s.state === 'grace').length,
+    expired: list.filter((s) => s.state === 'expired').length,
+    suspended: list.filter((s) => s.state === 'suspended').length,
+    ending: list.filter(isEndingSoon).length,
+    inactive: list.filter(isInactive).length,
+    unpaid: list.filter((s) => (s.monthly_fee ?? 0) > 0 && s.paid_this_month === 0 && s.state !== 'suspended').length,
+  }), [list]);
+  const expected = list.filter((s) => s.state !== 'suspended').reduce((a, s) => a + (s.monthly_fee ?? 0), 0);
+  const received = list.reduce((a, s) => a + s.paid_this_month, 0);
+
+  const shown = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    let rows = list.filter((s) => !q || [s.name, s.shop_code, s.owner_name, s.owner_email, s.contact_phone].some((v) => (v ?? '').toLowerCase().includes(q)));
+    if (filter === 'ending') rows = rows.filter(isEndingSoon).sort((a, b) => (a.paid_until ?? '').localeCompare(b.paid_until ?? ''));
+    else if (filter === 'inactive') rows = rows.filter(isInactive).sort((a, b) => idleDays(b) - idleDays(a));
+    else if (filter === 'unpaid') rows = rows.filter((s) => (s.monthly_fee ?? 0) > 0 && s.paid_this_month === 0 && s.state !== 'suspended');
+    else if (filter !== 'all') rows = rows.filter((s) => s.state === filter);
+    return rows;
+  }, [list, search, filter]);
 
   if (!isPlatformAdmin) {
     return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the SalonQA platform admin can open this page." /></Screen>;
   }
-  const list = shops.data ?? [];
-  const count = (s: AdminShop['state']) => list.filter((x) => x.state === s).length;
+
+  const exportPdf = async () => {
+    setExportError(null); setExporting(true);
+    try {
+      const from = monthStart(todayIso());
+      const pays = await adminListPayments({ from, to: todayIso() });
+      await sharePdf({
+        shopName: 'SalonQA', title: tr('Salons and subscriptions'), period: longDate(todayIso()),
+        summary: [
+          ['Salons', String(list.length)], ['Active', String(counts.active)],
+          ['Payment due', String(counts.grace)], ['Expired or paused', String(counts.expired + counts.suspended)],
+          [tr('Ending in {n} days', { n: ENDING_DAYS }), String(counts.ending)], ['Inactive', String(counts.inactive)],
+          ['Expected per month', adminMoney(expected)], ['Received this month', adminMoney(received)],
+        ],
+        tables: [{
+          title: tr('Salons ({n})', { n: list.length }),
+          headers: ['Salon', 'Owner', 'Phone', 'Status', 'Paid until', 'Fee', 'Paid this month', 'Sales this month'],
+          widths: [17, 15, 12, 11, 12, 9, 12, 12], right: [5, 6, 7],
+          rows: list.map((s) => [s.name, s.owner_name ?? s.owner_email ?? '', s.contact_phone ?? '', tr(STATE_LABEL[s.state]),
+            s.paid_until ? longDate(s.paid_until) : tr('No expiry'), s.monthly_fee !== null ? adminMoney(s.monthly_fee) : '',
+            adminMoney(s.paid_this_month), `${s.month_sales} · ${s.month_net.toFixed(0)} ${s.currency}`]),
+        }, {
+          title: tr('Payments this month ({n})', { n: pays.length }),
+          headers: ['Date', 'Salon', 'Amount', 'Method', 'Months', 'Note'],
+          widths: [14, 26, 14, 12, 10, 24], right: [2, 4],
+          rows: pays.map((p) => [longDate(p.paid_on), p.business_name, adminMoney(p.amount), tr(METHOD_LABEL[p.method]), p.months ?? '', p.note ?? '']),
+        }],
+      }, `SalonQA_admin_${todayIso()}`);
+    } catch (e) {
+      setExportError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const kpi = { flexBasis: isTablet ? '23%' : '47%' } as const;
+  const filters: { key: Filter; label: string; n?: number }[] = [
+    { key: 'all', label: 'All', n: list.length },
+    { key: 'ending', label: 'Ending soon', n: counts.ending },
+    { key: 'grace', label: 'Payment due', n: counts.grace },
+    { key: 'expired', label: 'Expired', n: counts.expired },
+    { key: 'suspended', label: 'Paused', n: counts.suspended },
+    { key: 'inactive', label: 'Inactive', n: counts.inactive },
+    { key: 'unpaid', label: 'Not paid this month', n: counts.unpaid },
+  ];
+
   return (
-    <Screen onRefresh={shops.refresh} refreshing={shops.refreshing}>
-      <Muted>Every shop using SalonQA. Tap a shop to change its subscription.</Muted>
-      <Row style={{ marginTop: space(3), flexWrap: 'wrap' }}>
-        <Muted>{list.length} shops · {count('active')} active · {count('grace')} payment due · {count('expired') + count('suspended')} blocked</Muted>
-      </Row>
+    <Screen onRefresh={() => { shops.refresh(); signups.refresh(); }} refreshing={shops.refreshing}>
       <ErrorBox message={shops.error} />
-      {shops.loading ? <Loading /> : list.map((s) => {
-        const st = STATE_STYLE[s.state];
-        const off = Object.entries(s.features ?? {}).filter(([, v]) => v === false).map(([k]) => FEATURES.find((f) => f.key === k)?.label ?? k);
-        return (
-          <Card key={s.id} onPress={() => setEditing(s)} style={{ marginTop: space(3) }}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <H2 style={{ flex: 1 }}>{s.name}</H2>
-              <View style={{ backgroundColor: st.bg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
-                <Text style={{ color: st.fg, fontWeight: '700', fontSize: 12 }}>{st.label}</Text>
-              </View>
+      {shops.loading ? <Loading /> : (
+        <>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            <KpiCard style={[kpi, { flexBasis: isTablet ? '48%' : '100%' }]} hero icon="wallet-outline" label="Received this month"
+              value={adminMoney(received)} sub={expected > 0 ? tr('of {amount} expected per month', { amount: adminMoney(expected) }) : 'Set each salon’s monthly fee to see expected income'} />
+            <KpiCard style={kpi} icon="storefront-outline" tone="ink" label="Salons" value={String(list.length)} sub={tr('{n} active', { n: counts.active })} />
+            <KpiCard style={kpi} icon="alarm-outline" tone="warn" label="Ending soon" value={String(counts.ending)} sub={tr('in the next {n} days', { n: ENDING_DAYS })} />
+            <KpiCard style={kpi} icon="alert-circle-outline" tone="warn" label="Payment due" value={String(counts.grace)} sub="In grace days" />
+            <KpiCard style={kpi} icon="lock-closed-outline" tone="ink" label="Blocked" value={String(counts.expired + counts.suspended)} sub="Expired or paused" />
+          </View>
+
+          <Row style={{ marginTop: space(3), flexWrap: 'wrap' }} gap={10}>
+            <Button title="Export PDF" icon="document-outline" variant="secondary" size="md" loading={exporting} onPress={exportPdf} style={{ flexGrow: 1 }} />
+            <Button title={tr('Unfinished sign-ups ({n})', { n: signups.data?.length ?? 0 })} icon="person-add-outline" variant="secondary" size="md"
+              onPress={() => router.push('/admin-signups')} style={{ flexGrow: 1 }} />
+          </Row>
+          <ErrorBox message={exportError} />
+
+          <SectionHeader title="Salons" />
+          <Field label="Search" value={search} onChangeText={setSearch} placeholder="Name, shop code, owner, email or phone" autoCapitalize="none" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: space(2) }}>
+            <Row gap={6}>
+              {filters.map((f) => <Chip key={f.key} label={`${tr(f.label)} (${f.n ?? 0})`} selected={filter === f.key} onPress={() => setFilter(f.key)} />)}
             </Row>
-            <Muted>Code {s.shop_code} · {s.staff_count} staff · {s.owner_email ?? 'no owner email'}</Muted>
-            <Muted>Paid until: {s.paid_until ? longDate(s.paid_until) : 'no expiry'}{s.paid_until ? ` · ${s.grace_days} days' grace` : ''}</Muted>
-            <Muted>Last sale: {s.last_sale_at ? new Date(s.last_sale_at).toLocaleString() : 'none yet'}</Muted>
-            {off.length > 0 && <Muted style={{ color: colors.warn }}>Switched off: {off.join(', ')}</Muted>}
-            {s.subscription_note ? <Muted>Note: {s.subscription_note}</Muted> : null}
-          </Card>
-        );
-      })}
+          </ScrollView>
+          {shown.length === 0 ? <EmptyState icon="search-outline" title="No salons here" /> : shown.map((s) => <ShopCard key={s.id} s={s} />)}
+        </>
+      )}
       {!employee && (
         <Button title="Sign out" icon="log-out-outline" variant="secondary" style={{ marginTop: space(6) }}
           onPress={async () => { await signOut(); router.replace('/'); }} />
       )}
-      {editing && <EditShop shop={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); shops.refresh(); sub.refresh(); }} />}
     </Screen>
   );
 }
 
-function EditShop({ shop, onClose, onSaved }: { shop: AdminShop; onClose: () => void; onSaved: () => void }) {
-  const [status, setStatus] = useState<'active' | 'suspended'>(shop.subscription_status);
-  const [paidUntil, setPaidUntil] = useState(shop.paid_until ?? '');
-  const [grace, setGrace] = useState(String(shop.grace_days ?? 7));
-  const [features, setFeatures] = useState<Record<string, boolean>>({ ...(shop.features ?? {}) });
-  const [note, setNote] = useState(shop.subscription_note ?? '');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const base = paidUntil && paidUntil >= todayIso() ? paidUntil : todayIso();
-  const save = async () => {
-    setError(null);
-    if (paidUntil && !/^\d{4}-\d{2}-\d{2}$/.test(paidUntil)) { setError('Paid until must look like 2027-01-31, or be empty for no expiry.'); return; }
-    const g = parseInt(grace, 10);
-    if (!(g >= 0 && g <= 90)) { setError('Grace days must be 0 to 90.'); return; }
-    setBusy(true);
-    try {
-      await adminSetSubscription({ businessId: shop.id, status, paidUntil: paidUntil || null, graceDays: g, features, note: note.trim() || null });
-      onSaved();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
+function ShopCard({ s }: { s: AdminShop }) {
+  const left = daysUntil(s.paid_until);
+  const idle = idleDays(s);
+  const untilText = s.paid_until
+    ? `${tr('Paid until: {date}', { date: longDate(s.paid_until) })}${left !== null && left >= 0 ? ` · ${tr('{n} days left', { n: left })}` : ''}`
+    : tr('Paid until: no expiry');
   return (
-    <Sheet visible onClose={onClose} title={shop.name}>
-      <Label>Shop access</Label>
-      <Segmented options={[{ key: 'active', label: 'On' }, { key: 'suspended', label: 'Paused' }]} value={status} onChange={setStatus} />
-      <Muted style={{ marginTop: 4, marginBottom: space(3) }}>Paused makes the shop read-only straight away.</Muted>
-      <Field label="Paid until (YYYY-MM-DD, empty = no expiry)" value={paidUntil} onChangeText={setPaidUntil} autoCapitalize="none" placeholder="2027-01-31" />
-      <Row style={{ flexWrap: 'wrap', marginTop: -space(1), marginBottom: space(3) }}>
-        <Chip label="+1 month" onPress={() => setPaidUntil(plusMonths(base, 1))} />
-        <Chip label="+3 months" onPress={() => setPaidUntil(plusMonths(base, 3))} />
-        <Chip label="+1 year" onPress={() => setPaidUntil(plusMonths(base, 12))} />
-        <Chip label="Trial 14 days" onPress={() => setPaidUntil(addDays(todayIso(), 14))} />
-        <Chip label="No expiry" onPress={() => setPaidUntil('')} />
+    <Card onPress={() => router.push({ pathname: '/admin-shop', params: { id: s.id } })} style={{ marginBottom: space(3) }}>
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <H2 style={{ flex: 1 }}>{s.name}</H2>
+        <StatePill state={s.state} />
       </Row>
-      <Field label="Grace days after expiry" value={grace} onChangeText={setGrace} keyboardType="number-pad" />
-      <Label>Features</Label>
-      {FEATURES.map((f) => (
-        <Row key={f.key} style={{ justifyContent: 'space-between', paddingVertical: 6 }}>
-          <Text style={{ fontSize: 15, color: colors.ink, flex: 1 }}>{f.label}</Text>
-          <Switch value={features[f.key] !== false} onValueChange={(v) => setFeatures((x) => ({ ...x, [f.key]: v }))}
-            trackColor={{ true: colors.gold, false: colors.line }} thumbColor={colors.primary} />
-        </Row>
-      ))}
-      <Field style={{ marginTop: space(3) }} label="Note (only you see this)" value={note} onChangeText={setNote} placeholder="e.g. paid QAR 100 by cash on 12 Dec" />
-      <ErrorBox message={error} />
-      <Button title="Save" icon="checkmark-circle" onPress={save} loading={busy} />
-      <Button title="Load services and prices" icon="pricetags-outline" variant="secondary" style={{ marginTop: space(3) }}
-        onPress={() => { onClose(); router.push({ pathname: '/admin-services', params: { id: shop.id, name: shop.name } }); }} />
-    </Sheet>
+      <Muted>{[s.owner_name, s.contact_phone, s.owner_email].filter(Boolean).join(' · ') || 'No owner details'}</Muted>
+      <Muted>{tr('Code {code} · {n} staff', { code: s.shop_code, n: s.staff_count })} · {tr('{n} services', { n: s.services_count })}</Muted>
+      <Text style={{ fontSize: 14, color: left !== null && left <= ENDING_DAYS && s.state === 'active' ? '#C2410C' : colors.inkSoft, marginTop: 2, fontWeight: left !== null && left <= ENDING_DAYS ? '700' : '400' }}>{untilText}</Text>
+      <Muted>
+        {s.monthly_fee !== null ? `${tr('Fee {amount}/month', { amount: adminMoney(s.monthly_fee) })} · ` : ''}
+        {tr('Paid this month: {amount}', { amount: adminMoney(s.paid_this_month) })}
+      </Muted>
+      <Muted>{tr('This month: {n} sales', { n: s.month_sales })}{s.last_sale_at ? ` · ${tr('last sale {date}', { date: longDate(s.last_sale_at.slice(0, 10)) })}` : ` · ${tr('no sales yet')}`}</Muted>
+      {idle >= INACTIVE_DAYS && s.state !== 'suspended' && (
+        <Body style={{ color: '#C2410C', fontWeight: '700', fontSize: 13, marginTop: 2 }}>{tr('No sales for {n} days', { n: idle })}</Body>
+      )}
+      {s.subscription_note ? <Muted>Note: {s.subscription_note}</Muted> : null}
+      <ContactButtons phone={s.contact_phone} email={s.owner_email}
+        message={tr('Hello from SalonQA about {salon}.', { salon: s.name })} />
+    </Card>
   );
 }

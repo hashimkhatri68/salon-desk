@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { Button, Card, ErrorBox, Field, H1, ListRow, Muted, PoweredBy, Screen, SectionHeader } from '@/components/ui';
-import { updateBusiness } from '@/lib/api';
+import { setBusinessPhone, updateBusiness } from '@/lib/api';
 import { friendlyError, supabase } from '@/lib/supabase';
 import { parseAmount } from '@/lib/money';
 import { useAuth, useShop } from '@/providers/AuthProvider';
@@ -57,6 +57,7 @@ export default function Settings() {
 
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
+  const [phone, setPhone] = useState(business.contact_phone ?? '');
   const [pwBusy, setPwBusy] = useState(false);
   const [pwMsg, setPwMsg] = useState<string | null>(null);
   const [pwError, setPwError] = useState<string | null>(null);
@@ -75,12 +76,14 @@ export default function Settings() {
   useEffect(() => {
     setName(business.name); setShopCode(business.shop_code); setCurrency(business.currency); setTimezone(business.timezone);
     setThreshold(String(business.variance_alert_threshold ?? 0));
+    setPhone(business.contact_phone ?? '');
   }, [business]);
 
   const save = async () => {
     setBusy(true); setError(null); setMsg(null);
     try {
       await updateBusiness({ name, currency: currency.toUpperCase(), timezone, threshold: parseAmount(threshold) ?? 0, shopCode });
+      if (phone.trim() !== (business.contact_phone ?? '')) await setBusinessPhone(business.id, phone.trim());
       await refreshProfile();
       setMsg('Saved');
     } catch (e) {
@@ -131,6 +134,7 @@ export default function Settings() {
         <Field label="Shop name" value={name} onChangeText={setName} />
         <Field label="Currency (3 letters)" value={currency} onChangeText={(t) => setCurrency(t.toUpperCase().slice(0, 3))} autoCapitalize="characters" />
         <Field label="Time zone" value={timezone} onChangeText={setTimezone} autoCapitalize="none" hint="e.g. Asia/Karachi, Europe/London" />
+        <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" hint="So SalonQA support can reach you about renewals. Not shown to staff." />
         <Field label="Alert me when the cash difference is more than" value={threshold} onChangeText={setThreshold} keyboardType="decimal-pad" />
         <ErrorBox message={error} />
         {msg && <Muted style={{ color: colors.success, marginBottom: space(2) }}>{msg}</Muted>}
