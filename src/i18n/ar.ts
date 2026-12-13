@@ -64,7 +64,7 @@ export const AR: Record<string, string> = {
   'Digital': 'رقمي', 'Wallet + bank': 'محفظة + بنك', 'Wallet': 'محفظة', 'Bank transfer': 'تحويل بنكي', 'Customers': 'العملاء',
   'Average bill': 'متوسط الفاتورة', 'Avg bill': 'متوسط الفاتورة', 'Daily sales': 'المبيعات اليومية', 'Tap a bar for the day': 'اضغط على عمود لعرض اليوم',
   'This week vs last week': 'هذا الأسبوع مقابل الأسبوع الماضي', 'Monthly sales': 'المبيعات الشهرية', 'Monthly': 'شهري',
-  'Payment methods': 'طرق الدفع', 'Sales by barber': 'المبيعات حسب الحلاق', 'Latest today': 'أحدث عمليات اليوم', 'Record a sale': 'تسجيل عملية بيع',
+  'Payment methods': 'طرق الدفع', 'Sales by staff': 'المبيعات حسب الموظف', 'Latest today': 'أحدث عمليات اليوم', 'Record a sale': 'تسجيل عملية بيع',
   'Day still open': 'اليوم ما زال مفتوحاً', 'Day closed': 'تم إقفال اليوم', 'Close today': 'أقفل اليوم', 'Count the drawer': 'عُدّ الدرج',
   'Close the day to lock the cash count and send the report.': 'أقفل اليوم لتثبيت عدّ النقد وإرسال التقرير.',
   'Sales today': 'مبيعات اليوم', 'Services today': 'خدمات اليوم', 'Services this month': 'خدمات هذا الشهر', 'Total transactions': 'إجمالي المعاملات',
@@ -144,7 +144,7 @@ export const AR: Record<string, string> = {
 
   // ---- employees
   'Add employee': 'إضافة موظف', 'Edit employee': 'تعديل الموظف', 'Edit name or role': 'تعديل الاسم أو الدور', 'Owner': 'المالك',
-  'Barber / Staff': 'حلاق / موظف', 'Cashier / Reception': 'أمين صندوق / استقبال', 'Cashier': 'أمين صندوق', 'Staff': 'الموظفون',
+  'Stylist / Barber': 'مصفف / حلاق', 'Cashier / Reception': 'أمين صندوق / استقبال', 'Cashier': 'أمين صندوق', 'Staff': 'الموظفون',
   'Full access to the dashboard, reports, staff and settings.': 'وصول كامل إلى الرئيسية والتقارير والموظفين والإعدادات.',
   'Letters and numbers, used to sign in': 'أحرف وأرقام، تُستخدم لتسجيل الدخول', 'PIN (4 to 6 digits)': 'الرقم السري (4 إلى 6 أرقام)',
   'Set PIN': 'تعيين الرقم السري', 'Reset PIN': 'إعادة تعيين الرقم السري', 'PIN reset': 'تمت إعادة تعيين الرقم السري', 'Create login': 'إنشاء دخول',
@@ -157,7 +157,7 @@ export const AR: Record<string, string> = {
   '{name} can now sign in with shop code {code}, username "{username}" and their PIN.': 'يمكن لـ {name} الآن تسجيل الدخول برمز المحل {code} واسم المستخدم "{username}" ورقمه السري.',
   '{role} · no sales': '{role} · لا مبيعات', 'no sales': 'لا مبيعات', ' · inactive': ' · غير نشط', 'inactive': 'غير نشط',
   '{n} customers': '{n} عميلاً', '1 customer': 'عميل واحد', '3 customers': '3 عملاء',
-  'Barber': 'حلاق',
+  'Barber': 'حلاق', 'Stylist': 'مصفف',
 
   // ---- services
   'Add service': 'إضافة خدمة', 'Edit service': 'تعديل الخدمة', 'Service added': 'تمت إضافة خدمة', 'Service or price changed': 'تم تعديل خدمة أو سعر',

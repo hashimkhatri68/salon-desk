@@ -96,7 +96,7 @@ function AddStaffSheet({ visible, onClose, onDone }: { visible: boolean; onClose
           <Field label="PIN (4 to 6 digits)" value={pin} onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" secureTextEntry />
           <Label>Role</Label>
           <Row style={{ marginBottom: space(4) }}>
-            <Chip label="Barber / Staff" selected={role === 'barber'} onPress={() => setRole('barber')} />
+            <Chip label="Stylist / Barber" selected={role === 'barber'} onPress={() => setRole('barber')} />
             <Chip label="Cashier / Reception" selected={role === 'cashier'} onPress={() => setRole('cashier')} />
           </Row>
           <ErrorBox message={error} />

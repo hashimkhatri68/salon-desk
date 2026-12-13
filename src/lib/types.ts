@@ -167,5 +167,5 @@ export const methodLabel = (m: PaymentMethod | string) =>
 export const ROLE_LABEL: Record<Role, string> = {
   owner: 'Owner',
   cashier: 'Cashier',
-  barber: 'Barber / Staff',
+  barber: 'Stylist / Barber',
 };

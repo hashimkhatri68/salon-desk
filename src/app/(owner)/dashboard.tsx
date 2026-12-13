@@ -127,7 +127,7 @@ export default function Dashboard() {
             </Card>
           </View>
           <View style={isTablet ? { flexBasis: '100%' } : undefined}>
-            <SectionHeader title="Sales by barber" action={<Button title="All staff" size="md" variant="ghost" onPress={() => router.push('/employees')} />} />
+            <SectionHeader title="Sales by staff" action={<Button title="All staff" size="md" variant="ghost" onPress={() => router.push('/employees')} />} />
             <Card>
               <HBarList
                 rows={perf.map((p) => ({

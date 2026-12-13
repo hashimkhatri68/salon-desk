@@ -22,7 +22,7 @@ export default function Welcome() {
         <View style={{ alignItems: 'flex-end', marginBottom: small ? space(2) : space(4) }}>
           <LanguagePill />
         </View>
-        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="Salon24/7, salon and barber management app"
+        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="Salon24/7, ladies and gents salon management app"
           style={{ width: logoW, height: logoW / 2, borderRadius: 20, alignSelf: 'center' }} resizeMode="cover" />
         <Body style={{ color: colors.inkSoft, marginTop: gap, fontSize: small ? 15 : 17, textAlign: 'center', lineHeight: small ? 21 : 24 }}>
           Record every service, track every payment, and see your shop live from anywhere.

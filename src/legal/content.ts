@@ -11,7 +11,7 @@ export const TERMS: Record<'en' | 'ar', LegalDoc> = {
     title: 'Terms of Use',
     updated: 'Last updated 12 December 2026',
     sections: [
-      { h: '1. Who we are', p: ['Salon24/7 is a salon and barber shop management app provided by MHK Digital Solutions, Qatar (mhkdigitals.com, phone 66443939). By creating a shop, signing in or using Salon24/7, you agree to these terms.'] },
+      { h: '1. Who we are', p: ['Salon24/7 is a management app for ladies and gents salons and barber shops provided by MHK Digital Solutions, Qatar (mhkdigitals.com, phone 66443939). By creating a shop, signing in or using Salon24/7, you agree to these terms.'] },
       { h: '2. Accounts', p: [
         'The shop owner creates the shop and is responsible for every staff account added to it, for keeping the shop code, usernames, PINs and passwords private, and for what staff record in the app.',
         'Tell us straight away if you think someone has used your account without permission.'] },

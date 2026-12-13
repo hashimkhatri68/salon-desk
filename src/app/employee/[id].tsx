@@ -98,7 +98,7 @@ export default function EmployeeDetail() {
         <Field label="Name" value={name} onChangeText={setName} />
         <Label>Role</Label>
         <Row style={{ marginBottom: space(4) }}>
-          <Chip label="Barber / Staff" selected={role === 'barber'} onPress={() => setRole('barber')} />
+          <Chip label="Stylist / Barber" selected={role === 'barber'} onPress={() => setRole('barber')} />
           <Chip label="Cashier" selected={role === 'cashier'} onPress={() => setRole('cashier')} />
         </Row>
         <ErrorBox message={error} />

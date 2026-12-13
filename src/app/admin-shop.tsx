@@ -109,7 +109,7 @@ export default function AdminShopScreen() {
       <SectionHeader title={tr('Staff ({n})', { n: staff.data?.length ?? 0 })} />
       <Card style={{ paddingVertical: 0 }}>
         {(staff.data ?? []).map((e) => (
-          <ListRow key={e.id} title={e.name} subtitle={[tr(e.role === 'owner' ? 'Owner' : e.role === 'cashier' ? 'Cashier' : 'Barber'), e.username, e.active ? null : tr('Inactive')].filter(Boolean).join(' · ')} />
+          <ListRow key={e.id} title={e.name} subtitle={[tr(e.role === 'owner' ? 'Owner' : e.role === 'cashier' ? 'Cashier' : 'Stylist / Barber'), e.username, e.active ? null : tr('Inactive')].filter(Boolean).join(' · ')} />
         ))}
       </Card>
 
