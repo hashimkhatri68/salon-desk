@@ -7,6 +7,7 @@ import { useQuery } from '@/hooks/useQuery';
 import { AdminShop, adminListShops, adminSetSubscription } from '@/lib/api';
 import { addDays, longDate } from '@/lib/dates';
 import { FEATURES, useSubscription } from '@/providers/SubscriptionProvider';
+import { useAuth } from '@/providers/AuthProvider';
 import { colors, space } from '@/theme';
 
 const STATE_STYLE: Record<AdminShop['state'], { label: string; fg: string; bg: string }> = {
@@ -29,10 +30,11 @@ function plusMonths(day: string, n: number) {
 /** MHK Digital Solutions only: switch shops and features on and off, and extend paid-until dates. */
 export default function PlatformAdmin() {
   const sub = useSubscription();
+  const { isPlatformAdmin, employee, signOut } = useAuth();
   const shops = useQuery(() => adminListShops(), []);
   const [editing, setEditing] = useState<AdminShop | null>(null);
 
-  if (!sub.isAdmin) {
+  if (!isPlatformAdmin) {
     return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the SalonQA platform admin can open this page." /></Screen>;
   }
   const list = shops.data ?? [];
@@ -63,6 +65,10 @@ export default function PlatformAdmin() {
           </Card>
         );
       })}
+      {!employee && (
+        <Button title="Sign out" icon="log-out-outline" variant="secondary" style={{ marginTop: space(6) }}
+          onPress={async () => { await signOut(); router.replace('/'); }} />
+      )}
       {editing && <EditShop shop={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); shops.refresh(); sub.refresh(); }} />}
     </Screen>
   );

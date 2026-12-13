@@ -9,7 +9,7 @@ import { adminListServices, adminSaveServices } from '@/lib/api';
 import { formatMoney, parseAmount } from '@/lib/money';
 import { normName, parseServicesText } from '@/lib/servicesPaste';
 import { tr } from '@/i18n';
-import { useSubscription } from '@/providers/SubscriptionProvider';
+import { useAuth } from '@/providers/AuthProvider';
 import { colors, radius, space } from '@/theme';
 
 interface Draft { key: string; name: string; priceText: string; include: boolean; existingId?: string; existingName?: string; existingPrice?: number }
@@ -21,7 +21,7 @@ const EXAMPLE = 'Haircut - 40\nBeard trim - 20\nKids haircut - 25\nقص شعر -
  * list (one service per line), check the list, then save.
  */
 export default function AdminServices() {
-  const sub = useSubscription();
+  const { isPlatformAdmin } = useAuth();
   const { id, name, currency } = useLocalSearchParams<{ id: string; name?: string; currency?: string }>();
   const current = useQuery(() => adminListServices(id), [id]);
   const [text, setText] = useState('');
@@ -33,7 +33,7 @@ export default function AdminServices() {
 
   const existing = useMemo(() => new Map((current.data ?? []).map((s) => [normName(s.name), s])), [current.data]);
 
-  if (!sub.isAdmin) {
+  if (!isPlatformAdmin) {
     return <Screen><EmptyState icon="lock-closed-outline" title="Not available" body="Only the SalonQA platform admin can open this page." /></Screen>;
   }
 

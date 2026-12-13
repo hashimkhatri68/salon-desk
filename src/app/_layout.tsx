@@ -44,7 +44,7 @@ function DirectionRoot({ children }: { children: React.ReactNode }) {
 /** Shop screens only exist for a signed-in, active employee; anything else goes back to the start. */
 function AppStack() {
   useLang();
-  const { loading, employee } = useAuth();
+  const { loading, employee, isPlatformAdmin } = useAuth();
   if (loading) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.bg }}><Loading /></View>;
   return (
     <Stack
@@ -73,10 +73,12 @@ function AppStack() {
         <Stack.Screen name="services" options={{ title: tr('Services & prices') }} />
         <Stack.Screen name="alerts" options={{ title: tr('Alerts') }} />
         <Stack.Screen name="audit" options={{ title: tr('Audit trail') }} />
-        <Stack.Screen name="platform-admin" options={{ title: tr('SalonQA platform admin') }} />
-        <Stack.Screen name="admin-services" options={{ title: tr('Load services and prices') }} />
         <Stack.Screen name="add-salon" options={{ title: '' }} />
         <Stack.Screen name="all-salons" options={{ title: '' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={isPlatformAdmin}>
+        <Stack.Screen name="platform-admin" options={{ title: tr('SalonQA platform admin') }} />
+        <Stack.Screen name="admin-services" options={{ title: tr('Load services and prices') }} />
       </Stack.Protected>
     </Stack>
   );

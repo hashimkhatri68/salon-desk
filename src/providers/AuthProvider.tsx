@@ -20,6 +20,8 @@ interface AuthState {
   business: Business | null;
   /** signed in but not yet linked to a shop (owner mid-onboarding) */
   needsShop: boolean;
+  /** SalonQA platform admin (MHK Digital Solutions). Can sign in without a salon. */
+  isPlatformAdmin: boolean;
   signInOwner(email: string, password: string): Promise<void>;
   signUpOwner(email: string, password: string): Promise<{ needsConfirmation: boolean; existing?: boolean }>;
   signInStaff(shopCode: string, username: string, pin: string): Promise<void>;
@@ -43,6 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [salons, setSalons] = useState<SalonSummary[]>([]);
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
 
   const loadSalons = useCallback(async () => {
     const { data, error } = await supabase.rpc('my_businesses');
@@ -55,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setEmployee(null);
       setBusiness(null);
       setSalons([]);
+      setIsPlatformAdmin(false);
       setProfileLoaded(true);
       return;
     }
@@ -66,6 +70,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data } = await supabase.from('businesses').select('*').eq('id', emp.business_id).single();
       biz = (data as Business) ?? null;
     }
+    const { data: admin } = await supabase.rpc('is_platform_admin');
+    setIsPlatformAdmin(admin === true);
     // set together so screens never see an employee without their shop
     setEmployee(emp && biz ? (emp as Employee) : null);
     setBusiness(emp && biz ? biz : null);
@@ -100,7 +106,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session,
     employee,
     business,
-    needsShop: !!session && profileLoaded && !employee,
+    needsShop: !!session && profileLoaded && !employee && !isPlatformAdmin,
+    isPlatformAdmin,
     async signInOwner(email, password) {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw new Error(friendlyError(error.message));
@@ -162,7 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async signOut() {
       await supabase.auth.signOut();
     },
-  }), [loading, session, employee, business, profileLoaded, loadProfile, salons, loadSalons]);
+  }), [loading, session, employee, business, profileLoaded, loadProfile, salons, loadSalons, isPlatformAdmin]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
