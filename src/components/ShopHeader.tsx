@@ -73,10 +73,9 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
             </Text>
           </View>
           {/* Salon24/7 sits at the side as "powered by", so the salon's own name and logo lead. */}
-          {/* Product name at the top right, the alerts bell under it. */}
-          <View style={{ alignItems: 'flex-end', justifyContent: 'flex-start', alignSelf: 'flex-start', gap: 4 }}>
-            <PoweredBySalon247 />
+          <View style={{ alignItems: 'flex-end', justifyContent: 'center', gap: 4 }}>
             {showAlerts && <AlertsBell />}
+            <PoweredBySalon247 />
           </View>
         </Row>
         {!isOwner && <SubscriptionBanner />}
