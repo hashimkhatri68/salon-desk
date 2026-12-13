@@ -242,6 +242,7 @@ export const AR: Record<string, string> = {
   'Your subscription ends today ({date}). Renew to keep recording sales.': 'ينتهي اشتراكك اليوم ({date}). جدّد لمواصلة تسجيل المبيعات.',
   'Your subscription ends tomorrow ({date}). Renew to keep recording sales.': 'ينتهي اشتراكك غدًا ({date}). جدّد لمواصلة تسجيل المبيعات.',
   'Your subscription ends on {date} ({n} days left). Renew to keep recording sales.': 'ينتهي اشتراكك في {date} (متبقٍ {n} أيام). جدّد لمواصلة تسجيل المبيعات.',
-  'Subscription active until {date}': 'الاشتراك فعّال حتى {date}', 'Subscription active': 'الاشتراك فعّال',
+  'Subscription active': 'الاشتراك فعّال',
   'Your subscription ended on {date}. Renew before {end} to keep recording sales.': 'انتهى اشتراكك في {date}. جدّد قبل {end} لمواصلة تسجيل المبيعات.',
+  'Paid until {date}.': 'مدفوع حتى {date}.', 'No end date.': 'بدون تاريخ انتهاء.',
 };

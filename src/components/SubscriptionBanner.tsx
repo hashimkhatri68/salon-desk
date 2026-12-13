@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import React from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { longDate, parseDay } from '@/lib/dates';
 import { useToday } from '@/hooks/useShopData';
 import { useSubscription } from '@/providers/SubscriptionProvider';
+import { tr } from '@/i18n';
 import { colors, space } from '@/theme';
 
 export const SUPPORT_PHONE = '66443939';
@@ -16,58 +18,83 @@ function daysLeft(paidUntil: string | null, today: string) {
 }
 
 const SOON_DAYS = 7;
+const TONES = {
+  ok: { fg: '#166534', bg: '#DCFCE7', icon: 'checkmark-circle' },
+  warn: { fg: '#C2410C', bg: '#FFEDD5', icon: 'alert-circle' },
+  danger: { fg: '#B91C1C', bg: '#FEE2E2', icon: 'close-circle' },
+} as const;
 
-/**
- * Shown under the title bar. Everyone sees it when the subscription needs attention.
- * The owner also sees when it ends soon, and a small "active" line when all is well.
- */
-export function SubscriptionBanner({ owner = false }: { owner?: boolean }) {
+/** The salon's subscription as green (fine), orange (owner should act soon) or red (expired or paused). */
+export function useSubscriptionStatus() {
   const sub = useSubscription();
   const today = useToday();
   const left = daysLeft(sub.paidUntil, today);
-
+  const until = sub.paidUntil ? longDate(sub.paidUntil) : null;
   if (sub.state === 'active') {
-    if (!owner) return null;
     if (left !== null && left <= SOON_DAYS) {
-      return (
-        <Notice tone="warn" icon="alarm-outline" title="Subscription ends soon"
-          body={left <= 0 ? `Your subscription ends today (${longDate(sub.paidUntil!)}). Renew to keep recording sales.`
-            : left === 1 ? `Your subscription ends tomorrow (${longDate(sub.paidUntil!)}). Renew to keep recording sales.`
-            : `Your subscription ends on ${longDate(sub.paidUntil!)} (${left} days left). Renew to keep recording sales.`} />
-      );
+      return { tone: 'warn' as const, title: 'Subscription ends soon',
+        body: left <= 0 ? `Your subscription ends today (${until}). Renew to keep recording sales.`
+          : left === 1 ? `Your subscription ends tomorrow (${until}). Renew to keep recording sales.`
+          : `Your subscription ends on ${until} (${left} days left). Renew to keep recording sales.` };
     }
-    return (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space(2), alignSelf: 'flex-start',
-        backgroundColor: '#DCFCE7', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
-        <Ionicons name="checkmark-circle" size={15} color="#166534" />
-        <Text style={{ color: '#166534', fontWeight: '700', fontSize: 12 }}>
-          {sub.paidUntil ? `Subscription active until ${longDate(sub.paidUntil)}` : 'Subscription active'}
-        </Text>
-      </View>
-    );
+    return { tone: 'ok' as const, title: 'Subscription active', body: until ? `Paid until ${until}.` : 'No end date.' };
   }
-  const grace = sub.state === 'grace';
+  if (sub.state === 'grace') {
+    return { tone: 'warn' as const, title: 'Subscription payment due',
+      body: `Your subscription ended on ${until ?? 'its paid-until date'}. Renew before ${sub.graceEnds ? longDate(sub.graceEnds) : 'the grace period ends'} to keep recording sales.` };
+  }
+  return { tone: 'danger' as const, title: sub.state === 'suspended' ? 'Subscription paused' : 'Subscription expired',
+    body: 'Read-only: you can view your data, but new sales, payments and closings are blocked.' };
+}
+
+/** Owner: a small tick beside the salon name. Green is fine; orange and red open Settings to explain. */
+export function SubscriptionDot() {
+  const st = useSubscriptionStatus();
+  const t = TONES[st.tone];
   return (
-    <Notice tone={grace ? 'warn' : 'danger'} icon={grace ? 'time-outline' : 'lock-closed'}
-      title={grace ? 'Subscription payment due' : sub.state === 'suspended' ? 'Subscription paused' : 'Subscription expired'}
-      body={grace
-        ? `Your subscription ended on ${sub.paidUntil ? longDate(sub.paidUntil) : 'its paid-until date'}. Renew before ${sub.graceEnds ? longDate(sub.graceEnds) : 'the grace period ends'} to keep recording sales.`
-        : 'Read-only: you can view your data, but new sales, payments and closings are blocked.'} />
+    <Pressable onPress={() => router.push('/settings')} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr(st.title)}
+      style={({ pressed }) => [{ marginLeft: 2 }, pressed && { opacity: 0.6 }]}>
+      <Ionicons name={t.icon} size={20} color={t.fg} />
+    </Pressable>
   );
 }
 
-function Notice({ tone, icon, title, body }: { tone: 'warn' | 'danger'; icon: React.ComponentProps<typeof Ionicons>['name']; title: string; body: string }) {
-  const bg = tone === 'warn' ? '#FEF3C7' : '#FEE2E2';
-  const fg = tone === 'warn' ? '#92400E' : '#991B1B';
+/** Settings: the subscription's state, with what to do when it needs attention. */
+export function SubscriptionCard() {
+  const st = useSubscriptionStatus();
+  const t = TONES[st.tone];
+  return (
+    <View style={{ backgroundColor: t.bg, borderRadius: 14, padding: space(4), marginBottom: space(4), borderWidth: st.tone === 'ok' ? 1 : 2, borderColor: t.fg + (st.tone === 'ok' ? '30' : '90') }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Ionicons name={t.icon} size={22} color={t.fg} />
+        <Text style={{ color: t.fg, fontWeight: '800', fontSize: 16, flex: 1 }}>{st.title}</Text>
+      </View>
+      <Text style={{ color: t.fg, fontSize: 14, marginTop: 6 }}>{st.body}</Text>
+      {st.tone !== 'ok' && (
+        <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_PHONE}`)}
+          style={{ marginTop: space(3), backgroundColor: t.fg, borderRadius: 10, paddingVertical: 10, alignItems: 'center' }}>
+          <Text style={{ color: '#fff', fontWeight: '800' }}>Call MHK Digital Solutions · {SUPPORT_PHONE}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+/** Staff: shown under the title bar when the shop's subscription is due or blocked (they can't open Settings). */
+export function SubscriptionBanner() {
+  const sub = useSubscription();
+  const st = useSubscriptionStatus();
+  if (sub.state === 'active') return null;
+  const t = TONES[st.tone];
   return (
     <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_PHONE}`)}
-      style={{ backgroundColor: bg, borderRadius: 12, padding: space(3), marginTop: space(2), borderWidth: 1, borderColor: fg + '40' }}>
+      style={{ backgroundColor: t.bg, borderRadius: 12, padding: space(3), marginTop: space(2), borderWidth: 1, borderColor: t.fg + '40' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Ionicons name={icon} size={18} color={fg} />
-        <Text style={{ color: fg, fontWeight: '800', fontSize: 14, flex: 1 }}>{title}</Text>
+        <Ionicons name={t.icon} size={18} color={t.fg} />
+        <Text style={{ color: t.fg, fontWeight: '800', fontSize: 14, flex: 1 }}>{st.title}</Text>
       </View>
-      <Text style={{ color: fg, fontSize: 13, marginTop: 4 }}>{body}</Text>
-      <Text style={{ color: fg, fontSize: 13, marginTop: 4, fontWeight: '700' }}>Contact MHK Digital Solutions · Call {SUPPORT_PHONE}</Text>
+      <Text style={{ color: t.fg, fontSize: 13, marginTop: 4 }}>{st.body}</Text>
+      <Text style={{ color: t.fg, fontSize: 13, marginTop: 4, fontWeight: '700' }}>Contact MHK Digital Solutions · Call {SUPPORT_PHONE}</Text>
     </Pressable>
   );
 }

@@ -11,7 +11,7 @@ import { useQuery } from '@/hooks/useQuery';
 import { listNotifications } from '@/lib/api';
 import { longDate, shortDate, weekdayLabel } from '@/lib/dates';
 import { useShop } from '@/providers/AuthProvider';
-import { SubscriptionBanner } from '@/components/SubscriptionBanner';
+import { SubscriptionBanner, SubscriptionDot } from '@/components/SubscriptionBanner';
 import { SalonSwitcherSheet } from '@/components/SalonSwitcher';
 import { SalonLogo } from '@/components/SalonLogo';
 import { colors, space, tint } from '@/theme';
@@ -49,7 +49,7 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
   const { contentWidth, isTablet } = useLayout();
   // Long names step down in size so they fit beside the date (and wrap to two lines at most).
   const len = business.name.length;
-  const nameSize = (isTablet ? 4 : 0) + (len <= 14 ? 24 : len <= 20 ? 20 : len <= 28 ? 17 : 15);
+  const nameSize = (isTablet ? 4 : 0) - (isOwner ? 2 : 0) + (len <= 14 ? 24 : len <= 20 ? 20 : len <= 28 ? 17 : 15);
   return (
     <SafeAreaView edges={['top']} style={{ backgroundColor: colors.goldSoft, borderBottomWidth: 1, borderBottomColor: tint(colors.gold, 0.5) }}>
       <View style={{ width: contentWidth, alignSelf: 'center', paddingHorizontal: space(4), paddingTop: space(2), paddingBottom: space(2) }}>
@@ -57,13 +57,16 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
           <SalonLogo name={business.name} url={business.logo_url} size={isTablet ? 54 : 46} />
           <View style={{ flex: 1 }}>
             {/* Owners tap the salon name to switch salons or add another one. */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Pressable disabled={!isOwner} onPress={() => setSwitching(true)} accessibilityRole={isOwner ? 'button' : undefined}
               accessibilityLabel={isOwner ? 'Switch salon' : undefined}
-              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4 }, pressed && { opacity: 0.6 }]}>
+              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 }, pressed && { opacity: 0.6 }]}>
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}
                 style={{ flexShrink: 1, fontSize: nameSize, fontWeight: '800', color: colors.ink }}>{business.name}</Text>
               {isOwner && <Ionicons name="chevron-down" size={18} color={colors.goldDeep} />}
             </Pressable>
+            {isOwner && <SubscriptionDot />}
+            </View>
             <Text style={{ fontSize: 13, color: colors.inkSoft, marginTop: 1 }} numberOfLines={1}>
               <Text style={{ fontSize: 13, fontWeight: '700', color: colors.goldDeep }}>{weekdayLabel(today)}</Text>
               {'  '}{isTablet ? longDate(today) : `${shortDate(today)} ${today.slice(0, 4)}`}
@@ -75,7 +78,7 @@ export function ShopHeader({ showAlerts = false }: { showAlerts?: boolean }) {
             <PoweredBySalonQA />
           </View>
         </Row>
-        <SubscriptionBanner owner={isOwner} />
+        {!isOwner && <SubscriptionBanner />}
       </View>
       {isOwner && <SalonSwitcherSheet visible={switching} onClose={() => setSwitching(false)} />}
     </SafeAreaView>

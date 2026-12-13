@@ -11,6 +11,7 @@ import { useAuth, useShop } from '@/providers/AuthProvider';
 import { SalonSwitcherSheet } from '@/components/SalonSwitcher';
 import { tr } from '@/i18n';
 import { SalonLogo } from '@/components/SalonLogo';
+import { SubscriptionCard } from '@/components/SubscriptionBanner';
 import { pickLogo, removeLogo, uploadLogo } from '@/lib/logo';
 import { Row } from '@/components/ui';
 import { colors, space } from '@/theme';
@@ -92,6 +93,7 @@ export default function Settings() {
   return (
     <Screen>
       <H1 style={{ marginBottom: space(4) }}>Settings</H1>
+      <SubscriptionCard />
       <Card style={{ paddingVertical: 0 }}>
         <ListRow icon="cut-outline" title="Services & prices" subtitle="Add services and set selling prices" onPress={() => router.push('/services')} />
         <ListRow icon="notifications-outline" title="Alerts" subtitle="Refunds, cancellations, closings, cash differences" onPress={() => router.push('/alerts')} />
