@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Switch } from 'react-native';
 import { Body, Button, Card, EmptyState, ErrorBox, Field, ListRow, Muted, Row, Screen, Sheet } from '@/components/ui';
-import { PriceListImport } from '@/components/PriceListImport';
 import { useMoney } from '@/hooks/useShopData';
 import { useQuery } from '@/hooks/useQuery';
 import { listServices, upsertService } from '@/lib/api';
@@ -17,8 +16,6 @@ export default function Services() {
   const [priceText, setPriceText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const open = (s: Partial<Service>) => { setEditing(s); setPriceText(s.price ? String(s.price) : ''); setError(null); };
 
@@ -51,13 +48,7 @@ export default function Services() {
           ))}
       </Card>
       <ErrorBox message={q.error} />
-      {notice ? <Body style={{ marginTop: space(3), color: colors.success, fontWeight: '700' }}>{notice}</Body> : null}
       <Button title="Add service" icon="add" onPress={() => open({ name: '', price: 0, active: true })} style={{ marginTop: space(4) }} />
-      <Button title="Import price list" icon="scan-outline" variant="secondary" onPress={() => { setNotice(null); setImporting(true); }} style={{ marginTop: space(3) }} />
-      <Muted style={{ marginTop: space(2), textAlign: 'center' }}>Upload a photo or PDF of your price list to add services quickly.</Muted>
-
-      <PriceListImport visible={importing} onClose={() => setImporting(false)} services={q.data ?? []}
-        onSaved={(n) => { setNotice(`Services saved: ${n}`); q.reload(); }} />
 
       <Sheet visible={!!editing} onClose={() => setEditing(null)} title={editing?.id ? 'Edit service' : 'New service'}>
         {editing && (
