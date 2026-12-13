@@ -28,7 +28,7 @@ export const AR: Record<string, string> = {
 
   // ---- welcome / sign in
   "I'm staff (PIN sign in)": 'أنا موظف (دخول بالرقم السري)', "I'm the owner": 'أنا المالك',
-  'Record every service, track every payment, and see your shop live from anywhere.': 'سجّل كل خدمة، وتابع كل دفعة، وشاهد محلك مباشرة من أي مكان.',
+  'Manage Every Service. Monitor Every Payment. Stay in Control – Anytime, Anywhere, 24/7.': 'أدِر كل خدمة. راقب كل دفعة. وابقَ مسيطرًا في أي وقت ومن أي مكان، 24/7.',
   'Staff accounts are created by the shop owner.': 'حسابات الموظفين ينشئها مالك المحل.',
   'Sign in': 'تسجيل الدخول', 'Sign out': 'تسجيل الخروج', 'Staff sign in': 'دخول الموظفين', 'Owner account': 'حساب المالك',
   'Create account': 'إنشاء حساب', 'Show password': 'إظهار كلمة المرور', 'Hide password': 'إخفاء كلمة المرور',

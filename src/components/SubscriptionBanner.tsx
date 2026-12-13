@@ -9,7 +9,9 @@ import { useSubscription } from '@/providers/SubscriptionProvider';
 import { tr } from '@/i18n';
 import { colors, space } from '@/theme';
 
-export const SUPPORT_PHONE = '66443939';
+export const SUPPORT_PHONE = '\u2066+974-66443939\u2069'; // kept left-to-right inside Arabic text
+/** Same number for tel: and WhatsApp links, in international format. */
+export const SUPPORT_TEL = '+97466443939';
 
 /** Days from today until the paid-until date (0 = ends today). */
 function daysLeft(paidUntil: string | null, today: string) {
@@ -71,7 +73,7 @@ export function SubscriptionCard() {
       </View>
       <Text style={{ color: t.fg, fontSize: 14, marginTop: 6 }}>{st.body}</Text>
       {st.tone !== 'ok' && (
-        <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_PHONE}`)}
+        <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_TEL}`)}
           style={{ marginTop: space(3), backgroundColor: t.fg, borderRadius: 10, paddingVertical: 10, alignItems: 'center' }}>
           <Text style={{ color: '#fff', fontWeight: '800' }}>Call MHK Digital Solutions · {SUPPORT_PHONE}</Text>
         </Pressable>
@@ -87,7 +89,7 @@ export function SubscriptionBanner() {
   if (sub.state === 'active') return null;
   const t = TONES[st.tone];
   return (
-    <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_PHONE}`)}
+    <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_TEL}`)}
       style={{ backgroundColor: t.bg, borderRadius: 12, padding: space(3), marginTop: space(2), borderWidth: 1, borderColor: t.fg + '40' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Ionicons name={t.icon} size={18} color={t.fg} />
@@ -108,7 +110,7 @@ export function LockedCard({ title, body }: { title: string; body: string }) {
       </View>
       <Text style={{ fontSize: 18, fontWeight: '800', color: colors.ink, marginTop: space(3), textAlign: 'center' }}>{title}</Text>
       <Text style={{ fontSize: 14, color: colors.inkSoft, marginTop: space(2), textAlign: 'center' }}>{body}</Text>
-      <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_PHONE}`)} style={{ marginTop: space(4), backgroundColor: colors.gold, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 18 }}>
+      <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_TEL}`)} style={{ marginTop: space(4), backgroundColor: colors.gold, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 18 }}>
         <Text style={{ color: colors.primary, fontWeight: '800' }}>Call MHK Digital Solutions · {SUPPORT_PHONE}</Text>
       </Pressable>
     </View>
