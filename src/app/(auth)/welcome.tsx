@@ -43,7 +43,7 @@ export default function Welcome() {
         <Button title="I'm the owner" icon="briefcase-outline" variant="success" onPress={() => router.push('/owner-login')} />
         <Muted style={{ textAlign: 'center', marginTop: space(3), color: 'rgba(255,255,255,0.72)' }}>Staff accounts are created by the shop owner.</Muted>
         <View style={{ flex: 1 }} />
-        <PoweredBy compact onDark />
+        <PoweredBy compact onDark help />
       </View>
     </Screen>
   );

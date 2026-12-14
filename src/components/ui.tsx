@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space(5), paddingBottom: space(8) },
 });
 
-export function PoweredBy({ compact, onDark }: { compact?: boolean; onDark?: boolean } = {}) {
+export function PoweredBy({ compact, onDark, help }: { compact?: boolean; onDark?: boolean; help?: boolean } = {}) {
   const soft = onDark ? 'rgba(255,255,255,0.72)' : colors.inkSoft;
   const link = { color: onDark ? '#fff' : colors.primary, fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' } as const;
   return (
@@ -375,7 +375,7 @@ export function PoweredBy({ compact, onDark }: { compact?: boolean; onDark?: boo
       <Row gap={14} style={{ marginTop: space(2) }}>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/terms')}><Text style={link}>Terms of Use</Text></Pressable>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/privacy')}><Text style={link}>Privacy Policy</Text></Pressable>
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/help')}><Text style={link}>Help</Text></Pressable>
+        {help && <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/help')}><Text style={link}>Help</Text></Pressable>}
       </Row>
     </View>
   );
