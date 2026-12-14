@@ -1,7 +1,9 @@
 import '@/lib/webAlert';
 import { initLang, tr, useDirection, useLang } from '@/i18n';
+import { useSegments } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
+import { AdminTitle } from '@/components/admin/AdminTitle';
 import React, { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View } from 'react-native';
@@ -29,7 +31,7 @@ export default function RootLayout() {
       <AuthProvider>
         <SyncProvider>
           <SubscriptionProvider>
-            <StatusBar style="dark" />
+            <RootStatusBar />
             <AppStack />
             <UpdatePrompt />
             <LegalGate />
@@ -40,6 +42,13 @@ export default function RootLayout() {
       <SplitIntro />
     </SafeAreaProvider>
   );
+}
+
+/** Light status bar text over the navy admin header, dark everywhere else. */
+function RootStatusBar() {
+  const first = useSegments()[0] ?? '';
+  const admin = first === 'platform-admin' || first.startsWith('admin-');
+  return <StatusBar style={admin ? 'light' : 'dark'} />;
 }
 
 /** Lays the whole app out right to left in Arabic, straight away. */
@@ -53,6 +62,12 @@ function AppStack() {
   const lang = useLang();
   const { loading, employee, isPlatformAdmin } = useAuth();
   if (loading) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.bg }}><Loading /></View>;
+  // Admin pages get a navy title bar so the header stands apart from the page body.
+  const adminHeader = {
+    headerStyle: { backgroundColor: colors.primary },
+    headerTintColor: '#FFFFFF',
+    headerTitleStyle: { color: '#FFFFFF', fontFamily: brandFamily('700', lang === 'ar') },
+  };
   return (
     <Stack
       screenOptions={{
@@ -84,11 +99,11 @@ function AppStack() {
         <Stack.Screen name="all-salons" options={{ title: '' }} />
       </Stack.Protected>
       <Stack.Protected guard={isPlatformAdmin}>
-        <Stack.Screen name="platform-admin" options={{ title: tr('Salon24/7 platform admin') }} />
-        <Stack.Screen name="admin-services" options={{ title: tr('Load services and prices') }} />
-        <Stack.Screen name="admin-shop" options={{ title: '' }} />
-        <Stack.Screen name="admin-signups" options={{ title: tr('Unfinished sign-ups') }} />
-        <Stack.Screen name="admin-admins" options={{ title: tr('Admins') }} />
+        <Stack.Screen name="platform-admin" options={{ ...adminHeader, title: tr('Salon24/7 platform admin'), headerTitle: () => <AdminTitle /> }} />
+        <Stack.Screen name="admin-services" options={{ ...adminHeader, title: tr('Load services and prices') }} />
+        <Stack.Screen name="admin-shop" options={{ ...adminHeader, title: '' }} />
+        <Stack.Screen name="admin-signups" options={{ ...adminHeader, title: tr('Unfinished sign-ups') }} />
+        <Stack.Screen name="admin-admins" options={{ ...adminHeader, title: tr('Admins') }} />
       </Stack.Protected>
     </Stack>
   );
