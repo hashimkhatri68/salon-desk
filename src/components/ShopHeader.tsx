@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { Text } from '@/components/Text';
-import { tr } from '@/i18n';
 import { SafeAreaView } from 'react-native-safe-area-context';
 export { PinnedHeaderContext } from '@/components/pinnedHeader';
 import { Row, useLayout } from '@/components/ui';
@@ -36,10 +35,9 @@ function AlertsBell() {
 /** Small gold Salon24/7 "S" badge: the platform the salon runs on. */
 function PoweredBySalon247() {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={tr('Help')} hitSlop={8} onPress={() => router.push('/help')}
-      style={({ pressed }) => [{ backgroundColor: '#01072F', borderRadius: 8, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(212,165,60,0.5)' }, pressed && { opacity: 0.6 }]}>
+    <View accessibilityLabel="Powered by Salon24/7" style={{ backgroundColor: '#01072F', borderRadius: 8, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(212,165,60,0.5)' }}>
       <Image source={require('../../assets/salon247-monogram-gold.png')} style={{ width: 19, height: 22 }} resizeMode="contain" />
-    </Pressable>
+    </View>
   );
 }
 

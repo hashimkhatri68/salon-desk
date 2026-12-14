@@ -1,9 +1,7 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
-import { Image, Pressable, useWindowDimensions, View } from 'react-native';
-import { Text } from '@/components/Text';
-import { tr } from '@/i18n';
+import { Image, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LanguagePill } from '@/components/LanguageSwitch';
 import { Body, Button, Muted, PoweredBy, Screen } from '@/components/ui';
@@ -32,12 +30,8 @@ export default function Welcome() {
         <View style={{ alignItems: 'flex-end', marginBottom: small ? 0 : space(1) }}>
           <LanguagePill />
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr('Help')} onPress={() => router.push('/help')} hitSlop={10}
-          style={({ pressed }) => [{ alignSelf: 'center', alignItems: 'center', marginBottom: small ? space(1) : space(2) }, pressed && { opacity: 0.6 }]}>
-          <Image source={require("../../../assets/salon247-monogram-gold.png")} accessible={false}
-            style={{ width: small ? 34 : 42, height: (small ? 34 : 42) * 273 / 240 }} resizeMode="contain" />
-          <Text style={{ color: colors.gold, fontSize: 11, fontWeight: '700', marginTop: 2, letterSpacing: 0.5 }}>{tr('Help')}</Text>
-        </Pressable>
+        <Image source={require('../../../assets/salon247-monogram-gold.png')} accessible={false}
+          style={{ width: small ? 36 : 46, height: (small ? 36 : 46) * 273 / 240, alignSelf: 'center', marginBottom: small ? space(1) : space(2) }} resizeMode="contain" />
         <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="Salon24/7, salon management app"
           style={{ width: logoW, height: logoW * 0.44, alignSelf: 'center' }} resizeMode="cover" />
         <Body style={{ color: '#fff', marginTop: gap, fontSize: small ? 15 : 17, fontWeight: '600', textAlign: 'center', lineHeight: small ? 22 : 26 }}>

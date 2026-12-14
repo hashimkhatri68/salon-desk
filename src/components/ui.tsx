@@ -375,6 +375,7 @@ export function PoweredBy({ compact, onDark }: { compact?: boolean; onDark?: boo
       <Row gap={14} style={{ marginTop: space(2) }}>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/terms')}><Text style={link}>Terms of Use</Text></Pressable>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/privacy')}><Text style={link}>Privacy Policy</Text></Pressable>
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/help')}><Text style={link}>Help</Text></Pressable>
       </Row>
     </View>
   );
