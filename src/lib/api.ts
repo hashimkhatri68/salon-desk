@@ -242,3 +242,12 @@ export async function adminAddAdmin(email: string): Promise<void> {
 export async function adminRemoveAdmin(userId: string): Promise<void> {
   await unwrap(supabase.rpc('admin_remove_admin', { p_user: userId }));
 }
+
+export type PlatformEvent = {
+  id: number; kind: 'install' | 'signup' | 'salon'; created_at: string; emailed: boolean;
+  info: { email?: string; owner?: string; phone?: string; salon?: string; shop_code?: string; country?: string; platform?: string; version?: string };
+};
+/** Platform admin: installs, sign-ups and new salons, newest first. */
+export async function adminListEvents(kind?: PlatformEvent['kind'] | null): Promise<PlatformEvent[]> {
+  return ((await unwrap(supabase.rpc('admin_list_events', { p_kind: kind ?? null, p_limit: 300 }))) ?? []) as PlatformEvent[];
+}

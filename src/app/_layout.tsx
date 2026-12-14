@@ -17,11 +17,12 @@ import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { SubscriptionProvider } from '@/providers/SubscriptionProvider';
 import { SyncProvider } from '@/providers/SyncProvider';
 import { colors } from '@/theme';
+import { logInstallOnce } from '@/lib/installPing';
 
 export default function RootLayout() {
   const [langReady, setLangReady] = useState(false);
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
-  useEffect(() => { initLang().finally(() => setLangReady(true)); }, []);
+  useEffect(() => { initLang().finally(() => setLangReady(true)); logInstallOnce(); }, []);
   // If the fonts can't load, carry on with the system font rather than blocking the app.
   const ready = langReady && (fontsLoaded || !!fontError);
   if (!ready) return <View style={{ flex: 1, backgroundColor: '#02072F' }} />;
@@ -105,6 +106,7 @@ function AppStack() {
         <Stack.Screen name="admin-shop" options={{ ...adminHeader, title: '' }} />
         <Stack.Screen name="admin-signups" options={{ ...adminHeader, title: tr('Unfinished sign-ups') }} />
         <Stack.Screen name="admin-admins" options={{ ...adminHeader, title: tr('Admins') }} />
+        <Stack.Screen name="admin-activity" options={{ ...adminHeader, title: tr('Activity log') }} />
       </Stack.Protected>
     </Stack>
   );

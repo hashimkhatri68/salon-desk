@@ -372,3 +372,32 @@ select pg_temp.expect_error($$select public.admin_add_admin('trial.owner@example
 reset role;
 delete from platform_admins;
 \echo TRIAL AND ADMIN TESTS PASSED
+
+-- ACTIVITY LOG TESTS
+do $$
+declare n int; r record;
+begin
+  perform public.log_app_install('device-test-0001', 'android', '1.0.70');
+  perform public.log_app_install('device-test-0001', 'android', '1.0.70');
+  select count(*) into n from public.platform_events where kind = 'install' and device_id = 'device-test-0001';
+  if n <> 1 then raise exception 'install should be logged once, got %', n; end if;
+  perform public.log_app_install('x', 'android', '1');
+  select count(*) into n from public.platform_events where device_id = 'x';
+  if n <> 0 then raise exception 'short device id should be ignored'; end if;
+  insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000a0e1', 'newowner@example.com');
+  insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000a0e2', 'abc@staff.salon-app.local');
+  select count(*) into n from public.platform_events where kind = 'signup' and details->>'email' = 'newowner@example.com';
+  if n <> 1 then raise exception 'owner sign-up expected, got %', n; end if;
+  select count(*) into n from public.platform_events where kind = 'signup' and details->>'email' like '%@staff.salon-app.local';
+  if n <> 0 then raise exception 'staff logins should not be logged'; end if;
+  select count(*) into n from public.platform_events where kind = 'salon';
+  if n < 1 then raise exception 'salon created events expected from earlier tests'; end if;
+  select public.platform_event_info(e) as i into r from public.platform_events e where kind = 'salon' order by id limit 1;
+  if r.i->>'salon' is null or r.i->>'shop_code' is null then raise exception 'salon info missing: %', r.i; end if;
+  begin
+    perform public.alert_event_for_email(1, 'wrong');
+    raise exception 'wrong secret should fail';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+\echo ACTIVITY LOG TESTS PASSED

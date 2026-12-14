@@ -367,6 +367,7 @@ export const AR: Record<string, string> = {
   'Admins': 'المشرفون',
   'Help': 'المساعدة',
   'Admin': 'الإدارة',
+  'Activity log': 'سجل النشاط', 'Installs': 'التثبيتات', 'Sign-ups': 'التسجيلات', 'New salons': 'صالونات جديدة', 'App installed': 'تم تثبيت التطبيق', 'Sign-up started': 'بدأ التسجيل', 'No activity yet': 'لا يوجد نشاط بعد', 'Each of these is also emailed to you when it happens.': 'يصلك بريد إلكتروني بكل حدث من هذه عند وقوعه.',
   'Add an admin': 'إضافة مشرف',
   'Their email': 'بريده الإلكتروني',
   'Make admin': 'تعيين كمشرف',

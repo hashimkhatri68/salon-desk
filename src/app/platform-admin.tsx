@@ -120,6 +120,8 @@ export default function PlatformAdmin() {
               onPress={() => router.push('/admin-signups')} style={{ flexGrow: 1 }} />
             <Button title="Admins" icon="shield-checkmark-outline" variant="secondary" size="md"
               onPress={() => router.push('/admin-admins')} style={{ flexGrow: 1 }} />
+            <Button title="Activity log" icon="pulse-outline" variant="secondary" size="md"
+              onPress={() => router.push('/admin-activity')} style={{ flexGrow: 1 }} />
           </Row>
           <ErrorBox message={exportError} />
 
