@@ -9,7 +9,7 @@ if (!dist) { console.error('usage: pwa.js <distDir> <baseUrl> <version>'); proce
 const manifest = {
   name: 'Salon24/7',
   short_name: 'Salon24/7',
-  description: 'Ladies & gents salon management',
+  description: 'Salon management app',
   id: `${base}/`,
   start_url: `${base}/`,
   scope: `${base}/`,

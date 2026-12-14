@@ -26,7 +26,7 @@ export default function Welcome() {
         <View style={{ alignItems: 'flex-end', marginBottom: small ? space(2) : space(4) }}>
           <LanguagePill />
         </View>
-        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="Salon24/7, ladies and gents salon management app"
+        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="Salon24/7, salon management app"
           style={{ width: logoW, height: logoW / 2, borderRadius: 20, alignSelf: 'center' }} resizeMode="cover" />
         <Body style={{ color: colors.inkSoft, marginTop: gap, fontSize: small ? 15 : 17, fontWeight: '600', textAlign: 'center', lineHeight: small ? 22 : 26 }}>
           {'Manage Every Service.\nMonitor Every Payment.\nStay in Control.\nAnytime, Anywhere 24/7'}
