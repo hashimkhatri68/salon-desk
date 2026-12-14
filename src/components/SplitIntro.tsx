@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { colors } from '@/theme';
 
-const BG = '#02072F'; // same navy as the logo banner
+const BG = '#03062F'; // same navy as the logo banner
 let playedThisLaunch = false;
 
 /**

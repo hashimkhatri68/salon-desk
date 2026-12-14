@@ -25,7 +25,7 @@ export default function RootLayout() {
   useEffect(() => { initLang().finally(() => setLangReady(true)); logInstallOnce(); }, []);
   // If the fonts can't load, carry on with the system font rather than blocking the app.
   const ready = langReady && (fontsLoaded || !!fontError);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: '#02072F' }} />;
+  if (!ready) return <View style={{ flex: 1, backgroundColor: '#03062F' }} />;
   return (
     <SafeAreaProvider>
       <DirectionRoot>

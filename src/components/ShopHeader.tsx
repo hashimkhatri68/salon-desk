@@ -37,7 +37,7 @@ function AlertsBell() {
 function PoweredBySalon247() {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={tr('Help')} hitSlop={8} onPress={() => router.push('/help')}
-      style={({ pressed }) => [{ backgroundColor: '#01072F', borderRadius: 8, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(212,165,60,0.5)' }, pressed && { opacity: 0.6 }]}>
+      style={({ pressed }) => [{ backgroundColor: '#03062F', borderRadius: 8, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(212,165,60,0.5)' }, pressed && { opacity: 0.6 }]}>
       <Image source={require('../../assets/salon247-monogram-gold.png')} style={{ width: 19, height: 22 }} resizeMode="contain" />
     </Pressable>
   );

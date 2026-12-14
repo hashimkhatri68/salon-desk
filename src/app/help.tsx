@@ -19,7 +19,7 @@ export default function HelpPage() {
   return (
     <Screen edges={[]}>
       <Stack.Screen options={{ title: tr('Help') }} />
-      <View style={{ alignItems: 'center', backgroundColor: '#02072F', borderRadius: 20, paddingVertical: space(5), paddingHorizontal: space(4), marginBottom: space(4), borderWidth: 1, borderColor: colors.gold }}>
+      <View style={{ alignItems: 'center', backgroundColor: '#03062F', borderRadius: 20, paddingVertical: space(5), paddingHorizontal: space(4), marginBottom: space(4), borderWidth: 1, borderColor: colors.gold }}>
         <Image source={require('../../assets/salon247-monogram-gold.png')} style={{ width: 44, height: 50 }} resizeMode="contain" accessible={false} />
         <Image source={require('../../assets/salon247-wordmark.png')} style={{ width: 170, height: 36, marginTop: space(2) }} resizeMode="contain" accessibilityLabel="Salon24/7" />
         <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14, lineHeight: 21, marginTop: space(3), textAlign: 'center', writingDirection: ar ? 'rtl' : 'ltr' }}>{doc.intro}</Text>

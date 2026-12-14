@@ -41,18 +41,18 @@ export function reportHtml(r: PdfReport) {
 @page { size: A4 portrait; margin: 14mm 12mm 16mm; }
 * { box-sizing: border-box; }
 body { font-family: -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif; color: #0F172A; font-size: 9pt; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.head { background: #050F2E; color: #fff; padding: 10px 14px; border-bottom: 3px solid #D4A53C; border-radius: 6px; display: flex; align-items: center; gap: 12px; }
+.head { background: #03062F; color: #fff; padding: 10px 14px; border-bottom: 3px solid #D4A53C; border-radius: 6px; display: flex; align-items: center; gap: 12px; }
 .head .logo { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #fff; flex: none; }
 .head .shop { font-size: 15pt; font-weight: 800; }
 .head .title { font-size: 11pt; color: #D4A53C; font-weight: 700; margin-top: 2px; }
 .head .period { font-size: 9pt; color: #C9D3E8; margin-top: 2px; }
-h2 { font-size: 11pt; color: #050F2E; margin: 14px 0 6px; padding-inline-start: 7px; border-inline-start: 4px solid #D4A53C; page-break-after: avoid; }
+h2 { font-size: 11pt; color: #03062F; margin: 14px 0 6px; padding-inline-start: 7px; border-inline-start: 4px solid #D4A53C; page-break-after: avoid; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .sum { margin-top: 10px; }
 .sum td { padding: 5px 7px; border: 1px solid #E8E3D6; }
 .sum .k { color: #475569; background: #F6EED5; width: 25%; }
 .sum .v { font-weight: 700; width: 25%; }
-.grid th { background: #050F2E; color: #fff; font-weight: 700; text-align: start; padding: 5px 5px; font-size: 8.5pt; }
+.grid th { background: #03062F; color: #fff; font-weight: 700; text-align: start; padding: 5px 5px; font-size: 8.5pt; }
 .grid td { padding: 4px 5px; font-size: 8.5pt; border-bottom: 1px solid #E8E3D6; vertical-align: top; word-wrap: break-word; overflow-wrap: anywhere; }
 .grid tbody tr:nth-child(even) td { background: #FAF8F3; }
 .grid thead { display: table-header-group; }

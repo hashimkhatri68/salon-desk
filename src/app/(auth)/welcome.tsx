@@ -8,7 +8,7 @@ import { LanguagePill } from '@/components/LanguageSwitch';
 import { Body, Button, Muted, PoweredBy, Screen } from '@/components/ui';
 import { colors, space } from '@/theme';
 
-const NAVY = '#02072F'; // same navy as the logo
+const NAVY = '#03062F'; // same navy as the logo
 
 /** Sized from the screen so everything fits without scrolling on small and large phones. */
 export default function Welcome() {

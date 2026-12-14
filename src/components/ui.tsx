@@ -199,7 +199,7 @@ export function KpiCard({ label, value, sub, icon, tone = 'primary', hero, color
   if (hero) {
     const bg = goldHero ? colors.gold : colors.primary;
     const fg = goldHero ? colors.primary : '#fff';
-    const fgSoft = goldHero ? 'rgba(5,15,46,0.8)' : 'rgba(255,255,255,0.85)';
+    const fgSoft = goldHero ? 'rgba(3,6,47,0.8)' : 'rgba(255,255,255,0.85)';
     return (
       <View onLayout={onCardLayout} style={[styles.card, { padding: space(4), flex: 1, minWidth: 150, backgroundColor: bg, overflow: 'hidden' }, style]}>
         <View style={{ position: 'absolute', right: -45, top: -45, width: 110, height: 110, borderRadius: 55, borderWidth: 12, borderColor: goldHero ? 'rgba(255,255,255,0.25)' : tint(colors.gold, 0.35) }} />
@@ -273,7 +273,7 @@ export function PlatformBadge({ shopName, compact }: { shopName?: string; compac
   const h = compact ? 21 : 27;
   return (
     <Row gap={8} style={{ marginTop: compact ? 4 : 6 }}>
-      <View style={{ backgroundColor: '#01072F', borderRadius: compact ? 6 : 8, paddingHorizontal: compact ? 5 : 6, paddingVertical: compact ? 2 : 3, borderWidth: 1, borderColor: tint(colors.gold, 0.6) }}>
+      <View style={{ backgroundColor: '#03062F', borderRadius: compact ? 6 : 8, paddingHorizontal: compact ? 5 : 6, paddingVertical: compact ? 2 : 3, borderWidth: 1, borderColor: tint(colors.gold, 0.6) }}>
         <Image source={require('../../assets/salon247-wordmark.png')} accessibilityLabel="Salon24/7"
           style={{ width: Math.round(h * 4.66), height: h }} resizeMode="contain" />
       </View>

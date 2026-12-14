@@ -7,7 +7,7 @@ export const colors = {
   inkSoft: '#475569',
   muted: '#94A3B8',
   line: '#E8E3D6',
-  primary: '#050F2E',      // navy (matches logo)
+  primary: '#03062F',      // navy (matches logo)
   primarySoft: '#E3E8F0',
   gold: '#D4A53C',
   goldSoft: '#F6EED5',
