@@ -366,17 +366,17 @@ export function PoweredBy({ compact, onDark, help }: { compact?: boolean; onDark
   const link = { color: onDark ? '#fff' : colors.primary, fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' } as const;
   return (
     <View style={{ alignItems: 'center', paddingVertical: compact ? space(2) : space(4), marginTop: compact ? space(2) : space(4) }}>
-      <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://mhkdigitals.com')} style={({ pressed }) => [{ alignItems: 'center' }, pressed && { opacity: 0.6 }]}>
-        <Text style={{ color: soft, fontSize: 13 }}>
-          Powered by <Text style={{ color: onDark ? colors.gold : colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
-        </Text>
-        <Text style={{ color: soft, fontSize: 12, marginTop: 2 }}>Salon24/7 Ver. {APP_VERSION}</Text>
-      </Pressable>
-      <Row gap={14} style={{ marginTop: space(2) }}>
+      <Row gap={14} style={{ marginBottom: space(2) }}>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/terms')}><Text style={link}>Terms of Use</Text></Pressable>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/privacy')}><Text style={link}>Privacy Policy</Text></Pressable>
         {help && <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/help')}><Text style={link}>Help</Text></Pressable>}
       </Row>
+      <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://mhkdigitals.com')} style={({ pressed }) => [{ alignItems: 'center' }, pressed && { opacity: 0.6 }]}>
+        <Text style={{ color: soft, fontSize: 13 }}>
+          Powered by <Text style={{ color: onDark ? colors.gold : colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
+        </Text>
+        <Text style={{ color: soft, fontSize: 9, marginTop: 2, opacity: 0.8 }}>Salon24/7 Ver. {APP_VERSION}</Text>
+      </Pressable>
     </View>
   );
 }

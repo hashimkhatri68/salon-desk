@@ -33,7 +33,7 @@ export default function Welcome() {
         <Image source={require('../../../assets/salon247-monogram-gold.png')} accessible={false}
           style={{ width: small ? 36 : 46, height: (small ? 36 : 46) * 273 / 240, alignSelf: 'center', marginBottom: small ? space(1) : space(2) }} resizeMode="contain" />
         <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="Salon24/7, salon management app"
-          style={{ width: logoW, height: logoW * 0.44, alignSelf: 'center' }} resizeMode="cover" />
+          style={{ width: logoW, height: logoW * 0.48, alignSelf: 'center' }} resizeMode="cover" />
         <Body style={{ color: '#fff', marginTop: gap, fontSize: small ? 15 : 17, fontWeight: '600', textAlign: 'center', lineHeight: small ? 22 : 26 }}>
           {'Manage Every Service.\nMonitor Every Payment.\nStay in Control.\nAnytime, Anywhere 24/7'}
         </Body>
