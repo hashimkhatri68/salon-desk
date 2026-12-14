@@ -365,7 +365,7 @@ export function PoweredBy({ compact, onDark, help }: { compact?: boolean; onDark
   const soft = onDark ? 'rgba(255,255,255,0.72)' : colors.inkSoft;
   const link = { color: onDark ? '#fff' : colors.primary, fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' } as const;
   return (
-    <View style={{ alignItems: 'center', paddingVertical: compact ? space(2) : space(4), marginTop: compact ? space(2) : space(4) }}>
+    <View style={{ alignItems: 'center', paddingTop: compact ? space(2) : space(4), paddingBottom: compact ? 0 : space(4), marginTop: compact ? space(2) : space(4) }}>
       <Row gap={14} style={{ marginBottom: space(2) }}>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/terms')}><Text style={link}>Terms of Use</Text></Pressable>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/privacy')}><Text style={link}>Privacy Policy</Text></Pressable>
@@ -375,7 +375,7 @@ export function PoweredBy({ compact, onDark, help }: { compact?: boolean; onDark
         <Text style={{ color: soft, fontSize: 13 }}>
           Powered by <Text style={{ color: onDark ? colors.gold : colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
         </Text>
-        <Text style={{ color: soft, fontSize: 9, marginTop: 2, opacity: 0.8 }}>Salon24/7 Ver. {APP_VERSION}</Text>
+        <Text style={{ color: soft, fontSize: 9, marginTop: 2, opacity: 0.8 }}>Ver. {APP_VERSION}</Text>
       </Pressable>
     </View>
   );

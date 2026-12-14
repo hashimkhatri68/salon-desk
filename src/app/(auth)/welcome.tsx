@@ -17,32 +17,33 @@ export default function Welcome() {
   const height = windowH - insets.top - insets.bottom;
   const small = height < 700;
   // Logo gets about a third of the screen height, never wider than the content.
-  const logoW = Math.min(440, width - space(16) - 4, Math.round(height * (small ? 0.26 : 0.3) * 2));
-  const gap = small ? space(2) : space(4);
+  const logoW = Math.min(300, width - space(20), Math.round(height * (small ? 0.4 : 0.42)));
+  const gap = small ? space(3) : space(5);
   return (
     <Screen edges={['top', 'bottom']} dark={NAVY}>
       <StatusBar style="light" />
       {/* Gold frame around the whole landing page. */}
       <View style={{ maxWidth: 480, width: '100%', alignSelf: 'center', minHeight: height - space(8) - space(10),
-        borderWidth: 2, borderColor: colors.gold, borderRadius: 28, padding: space(4), backgroundColor: NAVY,
+        borderWidth: 2, borderColor: colors.gold, borderRadius: 28, padding: space(4), paddingBottom: space(2), backgroundColor: NAVY,
         shadowColor: colors.gold, shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}>
         <View pointerEvents="none" style={{ position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderWidth: 1, borderColor: colors.gold, opacity: 0.45, borderRadius: 23 }} />
         <View style={{ alignItems: 'flex-end', marginBottom: small ? 0 : space(1) }}>
           <LanguagePill />
         </View>
+        <View style={{ flex: 1, minHeight: space(2) }} />
         <Image source={require('../../../assets/salon247-monogram-gold.png')} accessible={false}
-          style={{ width: small ? 36 : 46, height: (small ? 36 : 46) * 273 / 240, alignSelf: 'center', marginBottom: small ? space(1) : space(2) }} resizeMode="contain" />
-        <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="Salon24/7, salon management app"
-          style={{ width: logoW, height: logoW * 0.48, alignSelf: 'center' }} resizeMode="cover" />
-        <Body style={{ color: '#fff', marginTop: gap, fontSize: small ? 15 : 17, fontWeight: '600', textAlign: 'center', lineHeight: small ? 22 : 26 }}>
+          style={{ width: small ? 38 : 48, height: (small ? 38 : 48) * 273 / 240, alignSelf: 'center' }} resizeMode="contain" />
+        <Image source={require('../../../assets/logo-banner-tight.jpg')} accessibilityLabel="Salon24/7, salon management app"
+          style={{ width: logoW, height: logoW * 273 / 910, alignSelf: 'center', marginTop: gap }} resizeMode="contain" />
+        <Body style={{ color: '#fff', marginTop: gap * 1.5, fontSize: small ? 15 : 17, fontWeight: '600', textAlign: 'center', lineHeight: small ? 22 : 26 }}>
           {'Manage Every Service.\nMonitor Every Payment.\nStay in Control.\nAnytime, Anywhere 24/7'}
         </Body>
-        <View style={{ height: small ? space(4) : space(6) }} />
+        <View style={{ height: gap * 1.5 }} />
         <Button title="I'm staff (PIN sign in)" icon="keypad-outline" variant="secondary" onPress={() => router.push('/staff-login')} />
         <View style={{ height: space(3) }} />
         <Button title="I'm the owner" icon="briefcase-outline" variant="success" onPress={() => router.push('/owner-login')} />
         <Muted style={{ textAlign: 'center', marginTop: space(3), color: 'rgba(255,255,255,0.72)' }}>Staff accounts are created by the shop owner.</Muted>
-        <View style={{ flex: 1 }} />
+        <View style={{ flex: 1, minHeight: space(3) }} />
         <PoweredBy compact onDark help />
       </View>
     </Screen>
