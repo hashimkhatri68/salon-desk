@@ -55,8 +55,9 @@ function NewSaleForm() {
   const [lines, setLines] = useState<BillLine[]>([]);
   const [discountText, setDiscountText] = useState('');
   const [discountMode, setDiscountMode] = useState<'amount' | 'percent'>('amount');
-  const [payMode, setPayMode] = useState<PayMode>('now');
-  const [method, setMethod] = useState<PaymentMethod>('cash');
+  // Nothing is chosen for payment until the person picks it, so a sale is never saved as cash by mistake.
+  const [payMode, setPayMode] = useState<PayMode | null>(null);
+  const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [tenderedText, setTenderedText] = useState('');
   const [note, setNote] = useState('');
   const [priceEdit, setPriceEdit] = useState<{ line: BillLine; text: string } | null>(null);
@@ -85,12 +86,14 @@ function NewSaleForm() {
   const reset = () => {
     if (me.role === 'cashier') setEmployeeId('');
     setLines([]); setDiscountText(''); setTenderedText(''); setNote(''); setError(null); setDone(null);
-    setPayMode('now'); setMethod('cash');
+    setPayMode(null); setMethod(null);
   };
 
   const save = async () => {
     const problem = !employeeId ? 'Choose who did the service' : validateBill(lines, discount);
     if (problem) { setError(problem); return; }
+    if (!payMode) { setError('Choose Paid now or Pay later'); return; }
+    if (payMode === 'now' && !method) { setError('Choose how the customer paid'); return; }
     if (payMode === 'now' && method === 'cash' && tendered !== null && tendered < totals.total) {
       setError('Cash given is less than the total. Use "Pay later" for part payments.'); return;
     }
@@ -99,7 +102,7 @@ function NewSaleForm() {
     try {
       const saleId = sync.newId();
       const payments = payMode === 'now' && totals.total > 0
-        ? [{ id: sync.newId(), method, amount: totals.total }] : [];
+        ? [{ id: sync.newId(), method: method as PaymentMethod, amount: totals.total }] : [];
       const r = await sync.recordSale({
         id: saleId,
         employee_id: employeeId,
@@ -144,20 +147,27 @@ function NewSaleForm() {
 
   const tileWidth = `${100 / columns - 2}%` as const;
 
+  const methodLabel = method ? PAYMENT_METHODS.find((m) => m.key === method)?.label : null;
+  const ready = lines.length > 0 && (payMode === 'later' || (payMode === 'now' && !!method));
+  const saveTitle = lines.length === 0 ? 'Add a service to start'
+    : !payMode ? 'Choose payment to save'
+    : payMode === 'now' && !method ? 'Choose how they paid'
+    : payMode === 'now' ? `Save & mark paid (${methodLabel})` : 'Save as unpaid';
   const footer = (
-    <View style={{ backgroundColor: colors.card, padding: space(4), borderTopWidth: 1, borderTopColor: colors.line, ...shadow }}>
+    <View style={{ backgroundColor: colors.card, paddingHorizontal: space(4), paddingVertical: space(3), borderTopWidth: 1, borderTopColor: colors.line, ...shadow }}>
       <View style={{ maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
-        <Row style={{ justifyContent: 'space-between', marginBottom: space(3) }}>
+        <Row style={{ justifyContent: 'space-between', alignItems: 'center', marginBottom: space(2) }}>
           <Muted>{totals.serviceCount} {totals.serviceCount === 1 ? 'service' : 'services'}{totals.discount > 0 ? ` · ${money(totals.discount)} off` : ''}</Muted>
-          <Text style={{ fontSize: 26, fontWeight: '800', color: colors.ink }}>{money(totals.total)}</Text>
+          <Text style={{ fontSize: 22, fontWeight: '800', color: colors.ink }}>{money(totals.total)}</Text>
         </Row>
         <Button
-          title={payMode === 'now' ? `Save & mark paid (${PAYMENT_METHODS.find((m) => m.key === method)?.label})` : 'Save as unpaid'}
-          icon="checkmark-circle"
-          variant={payMode === 'now' ? 'success' : 'primary'}
+          title={saveTitle}
+          icon={ready ? 'checkmark-circle' : undefined}
+          variant={payMode === 'later' ? 'primary' : 'success'}
+          size="md"
           onPress={save}
           loading={saving}
-          disabled={lines.length === 0}
+          disabled={!ready}
         />
       </View>
     </View>
@@ -270,17 +280,17 @@ function NewSaleForm() {
           <Spacer h={space(4)} />
           <Card>
             <H2>Payment</H2>
-            <Spacer h={space(2)} />
+            <Muted style={{ marginTop: space(1), marginBottom: space(2) }}>Choose one before you save.</Muted>
             <Segmented
               options={[{ key: 'now', label: 'Paid now' }, { key: 'later', label: 'Pay later' }]}
-              value={payMode}
-              onChange={setPayMode}
+              value={(payMode ?? '') as PayMode}
+              onChange={(v) => { setPayMode(v); setError(null); }}
             />
             {payMode === 'now' && (
               <>
                 <Row style={{ flexWrap: 'wrap', marginTop: space(3) }}>
                   {PAYMENT_METHODS.map((m) => (
-                    <Chip key={m.key} label={m.label} icon={m.icon as never} selected={method === m.key} onPress={() => setMethod(m.key)} />
+                    <Chip key={m.key} label={m.label} icon={m.icon as never} selected={method === m.key} onPress={() => { setMethod(m.key); setError(null); }} />
                   ))}
                 </Row>
                 {method === 'cash' && (

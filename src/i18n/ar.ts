@@ -88,6 +88,7 @@ export const AR: Record<string, string> = {
   'Cash given is less than the total. Use "Pay later" for part payments.': 'المبلغ المستلم أقل من الإجمالي. استخدم "الدفع لاحقاً" للدفع الجزئي.',
   'The bill stays open. The cashier records the payment later.': 'تبقى الفاتورة مفتوحة، ويسجل أمين الصندوق الدفعة لاحقاً.',
   'Save as unpaid': 'حفظ كغير مدفوعة', 'Sale recorded': 'تم تسجيل البيع', 'Saved and synced to all devices.': 'تم الحفظ والمزامنة مع كل الأجهزة.',
+  'Choose payment to save': 'اختر طريقة الدفع للحفظ', 'Choose how they paid': 'اختر طريقة الدفع', 'Add a service to start': 'أضف خدمة للبدء', 'Choose one before you save.': 'اختر واحداً قبل الحفظ.', 'Choose Paid now or Pay later': 'اختر مدفوع الآن أو الدفع لاحقاً', 'Choose how the customer paid': 'اختر كيف دفع العميل',
   'Saved as unpaid. The cashier can take payment.': 'تم الحفظ كغير مدفوعة. يمكن لأمين الصندوق تحصيل الدفعة.',
   'Saved on this phone. It will sync automatically when online.': 'تم الحفظ على هذا الهاتف، وسيتزامن تلقائياً عند الاتصال.',
   'No services yet': 'لا توجد خدمات بعد', 'No services yet.': 'لا توجد خدمات بعد.', 'The owner can add services and prices in Settings.': 'يمكن للمالك إضافة الخدمات والأسعار من الإعدادات.',
