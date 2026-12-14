@@ -83,6 +83,7 @@ function AppStack() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="legal/[doc]" options={{ title: '' }} />
+      <Stack.Screen name="help" options={{ title: tr('Help') }} />
       <Stack.Protected guard={!!employee}>
         <Stack.Screen name="(owner)" options={{ headerShown: false }} />
         <Stack.Screen name="(staff)" options={{ headerShown: false }} />

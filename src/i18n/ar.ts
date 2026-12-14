@@ -365,6 +365,7 @@ export const AR: Record<string, string> = {
   'Your free trial has ended. Call or WhatsApp {phone} to subscribe.': 'انتهت تجربتك المجانية. اتصل أو راسلنا واتساب على {phone} للاشتراك.',
   'To keep using Salon24/7, subscribe with MHK Digital Solutions. Your data is safe and still visible.': 'لمواصلة استخدام Salon24/7، اشترك مع MHK Digital Solutions. بياناتك آمنة وما زالت ظاهرة.',
   'Admins': 'المشرفون',
+  'Help': 'المساعدة',
   'Admin': 'الإدارة',
   'Add an admin': 'إضافة مشرف',
   'Their email': 'بريده الإلكتروني',
