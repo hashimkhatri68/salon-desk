@@ -22,10 +22,12 @@ export function useLayout() {
 }
 
 export function Screen({
-  children, scroll = true, refreshing, onRefresh, padded = true, edges = ['top'], footer,
+  children, scroll = true, refreshing, onRefresh, padded = true, edges = ['top'], footer, dark,
 }: {
   children: React.ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void;
   padded?: boolean; edges?: ('top' | 'bottom')[]; footer?: React.ReactNode;
+  /** navy page with no cream band (welcome page) */
+  dark?: string;
 }) {
   const { contentWidth } = useLayout();
   const pinned = React.useContext(PinnedHeaderContext);
@@ -37,12 +39,12 @@ export function Screen({
   const bottomGap = edges.includes('bottom') || inTabs ? 0 : insets.bottom;
   const inner = (
     <View>
-      {padded && <View pointerEvents="none" style={styles.band} />}
+      {padded && !dark && <View pointerEvents="none" style={styles.band} />}
       <View style={[{ width: contentWidth, alignSelf: 'center' }, padded && { padding: space(4) }]}>{children}</View>
     </View>
   );
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: dark ?? colors.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (
           <ScrollView
@@ -359,15 +361,16 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space(5), paddingBottom: space(8) },
 });
 
-export function PoweredBy({ compact }: { compact?: boolean } = {}) {
-  const link = { color: colors.primary, fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' } as const;
+export function PoweredBy({ compact, onDark }: { compact?: boolean; onDark?: boolean } = {}) {
+  const soft = onDark ? 'rgba(255,255,255,0.72)' : colors.inkSoft;
+  const link = { color: onDark ? '#fff' : colors.primary, fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' } as const;
   return (
     <View style={{ alignItems: 'center', paddingVertical: compact ? space(2) : space(4), marginTop: compact ? space(2) : space(4) }}>
       <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://mhkdigitals.com')} style={({ pressed }) => [{ alignItems: 'center' }, pressed && { opacity: 0.6 }]}>
-        <Text style={{ color: colors.inkSoft, fontSize: 13 }}>
-          Powered by <Text style={{ color: colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
+        <Text style={{ color: soft, fontSize: 13 }}>
+          Powered by <Text style={{ color: onDark ? colors.gold : colors.goldDeep, fontWeight: '700', textDecorationLine: 'underline' }}>MHK Digital Solutions</Text>
         </Text>
-        <Text style={{ color: colors.inkSoft, fontSize: 12, marginTop: 2 }}>Salon24/7 Ver. {APP_VERSION}</Text>
+        <Text style={{ color: soft, fontSize: 12, marginTop: 2 }}>Salon24/7 Ver. {APP_VERSION}</Text>
       </Pressable>
       <Row gap={14} style={{ marginTop: space(2) }}>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/legal/terms')}><Text style={link}>Terms of Use</Text></Pressable>
