@@ -32,11 +32,11 @@ function AlertsBell() {
   );
 }
 
-/** Small Salon24/7 wordmark: the platform the salon runs on. */
+/** Small gold Salon24/7 "S" badge: the platform the salon runs on. */
 function PoweredBySalon247() {
   return (
-    <View accessibilityLabel="Powered by Salon24/7" style={{ backgroundColor: '#01072F', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2 }}>
-      <Image source={require('../../assets/salon247-wordmark.png')} style={{ width: 70, height: 15 }} resizeMode="contain" />
+    <View accessibilityLabel="Powered by Salon24/7" style={{ backgroundColor: '#01072F', borderRadius: 8, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(212,165,60,0.5)' }}>
+      <Image source={require('../../assets/salon247-monogram-gold.png')} style={{ width: 19, height: 22 }} resizeMode="contain" />
     </View>
   );
 }

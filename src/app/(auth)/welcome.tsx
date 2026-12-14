@@ -30,6 +30,8 @@ export default function Welcome() {
         <View style={{ alignItems: 'flex-end', marginBottom: small ? space(2) : space(4) }}>
           <LanguagePill />
         </View>
+        <Image source={require('../../../assets/salon247-monogram-gold.png')} accessible={false}
+          style={{ width: small ? 46 : 58, height: (small ? 46 : 58) * 273 / 240, alignSelf: 'center', marginBottom: small ? space(1) : space(2) }} resizeMode="contain" />
         <Image source={require('../../../assets/logo-banner.jpg')} accessibilityLabel="Salon24/7, salon management app"
           style={{ width: logoW, height: logoW / 2, alignSelf: 'center' }} resizeMode="cover" />
         <Body style={{ color: '#fff', marginTop: gap, fontSize: small ? 15 : 17, fontWeight: '600', textAlign: 'center', lineHeight: small ? 22 : 26 }}>
