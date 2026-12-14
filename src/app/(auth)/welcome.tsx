@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GlowLogo } from '@/components/GlowLogo';
 import { LanguagePill } from '@/components/LanguageSwitch';
 import { Body, Button, Muted, PoweredBy, Screen } from '@/components/ui';
 import { colors, space } from '@/theme';
@@ -31,10 +32,9 @@ export default function Welcome() {
           <LanguagePill />
         </View>
         <View style={{ flex: 1, minHeight: space(2) }} />
-        <Image source={require('../../../assets/salon247-monogram-gold.png')} accessible={false}
-          style={{ width: small ? 38 : 48, height: (small ? 38 : 48) * 273 / 240, alignSelf: 'center' }} resizeMode="contain" />
+        <GlowLogo size={small ? 38 : 48} />
         <Image source={require('../../../assets/logo-banner-tight.jpg')} accessibilityLabel="Salon24/7, salon management app"
-          style={{ width: logoW, height: logoW * 273 / 910, alignSelf: 'center', marginTop: gap }} resizeMode="contain" />
+          style={{ width: logoW, height: logoW * 269 / 910, alignSelf: 'center', marginTop: gap * 0.5 }} resizeMode="contain" />
         <Body style={{ color: '#fff', marginTop: gap * 1.5, fontSize: small ? 15 : 17, fontWeight: '600', textAlign: 'center', lineHeight: small ? 22 : 26 }}>
           {'Manage Every Service.\nMonitor Every Payment.\nStay in Control.\nAnytime, Anywhere 24/7'}
         </Body>
