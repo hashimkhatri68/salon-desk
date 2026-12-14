@@ -45,7 +45,7 @@ export default function HelpPage() {
       ))}
       </View>
       <Card style={{ marginBottom: space(3), alignItems: 'center' }}>
-        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink }}>{ar ? 'تحتاج مساعدة؟' : 'Need help?'}</Text>
+        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink }}>{ar ? 'تحتاج مساعدة إضافية؟' : 'Need more help?'}</Text>
         <Text style={{ fontSize: 14, color: colors.inkSoft, marginTop: 4, textAlign: 'center' }}>{ar ? 'اتصل أو راسلنا على واتساب' : 'Call or WhatsApp MHK Digital Solutions'}</Text>
         <Text style={{ fontSize: 20, fontWeight: '800', color: colors.goldDeep, marginTop: 6 }}>{SUPPORT_PHONE}</Text>
         <Row gap={10} style={{ marginTop: space(3) }}>
