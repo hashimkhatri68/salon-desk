@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, LayoutChangeEvent, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, TextInput, TextInputProps, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { Text } from '@/components/Text';
-import { tr, useDirection } from '@/i18n';
+import { tr, useDirection, useLang } from '@/i18n';
+import { withBrandFont } from '@/lib/fonts';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 import { PinnedHeaderContext } from '@/components/pinnedHeader';
@@ -146,10 +147,11 @@ export function IconButton({ icon, onPress, color = colors.primary, label }: { i
 }
 
 export function Field({ label, hint, error, style, ...props }: TextInputProps & { label: string; hint?: string; error?: string | null }) {
+  const lang = useLang();
   return (
     <View style={[{ marginBottom: space(3) }, style as StyleProp<ViewStyle>]}>
       <Label>{label}</Label>
-      <TextInput placeholderTextColor={colors.muted} {...props} placeholder={props.placeholder ? tr(props.placeholder) : undefined} style={[styles.input, error ? { borderColor: colors.danger } : null]} />
+      <TextInput placeholderTextColor={colors.muted} {...props} placeholder={props.placeholder ? tr(props.placeholder) : undefined} style={withBrandFont([styles.input, error ? { borderColor: colors.danger } : null], lang === 'ar')} />
       {error ? <Text style={styles.error}>{error}</Text> : hint ? <Muted style={{ marginTop: 4 }}>{hint}</Muted> : null}
     </View>
   );

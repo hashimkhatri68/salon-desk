@@ -5,6 +5,8 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View } from 'react-native';
+import { useFonts } from 'expo-font';
+import { FONT_FILES, brandFamily } from '@/lib/fonts';
 import { Loading } from '@/components/ui';
 import { LegalGate } from '@/components/LegalGate';
 import { UpdatePrompt } from '@/components/UpdatePrompt';
@@ -15,8 +17,11 @@ import { SyncProvider } from '@/providers/SyncProvider';
 import { colors } from '@/theme';
 
 export default function RootLayout() {
-  const [ready, setReady] = useState(false);
-  useEffect(() => { initLang().finally(() => setReady(true)); }, []);
+  const [langReady, setLangReady] = useState(false);
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  useEffect(() => { initLang().finally(() => setLangReady(true)); }, []);
+  // If the fonts can't load, carry on with the system font rather than blocking the app.
+  const ready = langReady && (fontsLoaded || !!fontError);
   if (!ready) return <View style={{ flex: 1, backgroundColor: '#02072F' }} />;
   return (
     <SafeAreaProvider>
@@ -45,7 +50,7 @@ function DirectionRoot({ children }: { children: React.ReactNode }) {
 
 /** Shop screens only exist for a signed-in, active employee; anything else goes back to the start. */
 function AppStack() {
-  useLang();
+  const lang = useLang();
   const { loading, employee, isPlatformAdmin } = useAuth();
   if (loading) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.bg }}><Loading /></View>;
   return (
@@ -55,7 +60,7 @@ function AppStack() {
         headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
         headerTintColor: colors.primary,
-        headerTitleStyle: { color: colors.ink, fontWeight: '700' },
+        headerTitleStyle: { color: colors.ink, fontFamily: brandFamily('700', lang === 'ar') },
         contentStyle: { backgroundColor: colors.bg },
         headerBackTitle: 'Back',
       }}

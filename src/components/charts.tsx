@@ -72,7 +72,7 @@ export function LineChart({ points, format, height = 170, summary }: {
         {points.map((p, i) =>
           // anchor labels on the latest point so "today" is always labelled
           (points.length - 1 - i) % labelEvery === 0 ? (
-            <SvgText key={i} x={x(i)} y={height - 6} fontSize={10} fill={AXIS}
+            <SvgText key={i} x={x(i)} y={height - 6} fontSize={10} fontFamily="Inter_400Regular" fill={AXIS}
               textAnchor={i === points.length - 1 && points.length > 1 ? 'end' : i === 0 ? 'start' : 'middle'}>{p.label}</SvgText>
           ) : null,
         )}
@@ -130,7 +130,7 @@ export function BarChart({ points, format, height = 170, summary, compareLabel, 
               {hasCompare && bar(cx - barW - 1, pt.compare ?? 0, chartNeutral, `c${i}`)}
               {pt.value !== null && bar(hasCompare ? cx + 1 : cx - barW / 2, pt.value, chartColors[0], `v${i}`)}
               {(points.length - 1 - i) % barLabelEvery === 0 && (
-                <SvgText x={i === points.length - 1 && slot < longest * 5.8 + 8 ? (i + 1) * slot : cx} y={height - 6} fontSize={10} fill={AXIS}
+                <SvgText x={i === points.length - 1 && slot < longest * 5.8 + 8 ? (i + 1) * slot : cx} y={height - 6} fontSize={10} fontFamily="Inter_400Regular" fill={AXIS}
                   textAnchor={i === points.length - 1 && slot < longest * 5.8 + 8 ? 'end' : 'middle'}>{pt.label}</SvgText>
               )}
               <Rect x={i * slot} y={0} width={slot} height={height} fill="transparent"

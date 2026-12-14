@@ -6,6 +6,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import React from 'react';
 import { PinnedHeaderContext, ShopHeader } from '@/components/ShopHeader';
 import { useAuth } from '@/providers/AuthProvider';
+import { brandFamily } from '@/lib/fonts';
 import { colors } from '@/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -13,7 +14,7 @@ const icon = (name: IconName) => ({ color, size }: { color: ColorValue; size: nu
 
 export default function OwnerTabs() {
   const { employee, loading } = useAuth();
-  useLang();
+  const lang = useLang();
   if (!loading && employee?.role !== 'owner') return <Redirect href="/" />;
   return (
     <PinnedHeaderContext.Provider value={true}>
@@ -23,7 +24,7 @@ export default function OwnerTabs() {
         header: () => <ShopHeader showAlerts />,
         tabBarActiveTintColor: colors.gold,
         tabBarInactiveTintColor: '#AFC0D8',
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: brandFamily('700', lang === 'ar') },
         tabBarStyle: { minHeight: 60, backgroundColor: colors.primary, borderTopColor: colors.gold, borderTopWidth: 2 },
       }}
     >
